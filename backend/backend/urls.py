@@ -20,8 +20,10 @@ from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
+from html import escape
 import os
+import re
 
 
 def get_frontend_dist_path(*paths):
@@ -31,10 +33,63 @@ def get_frontend_dist_path(*paths):
     return os.path.join(settings.BASE_DIR, os.pardir, 'frontend', 'dist', *paths)
 
 
+# Balises de partage propres à certaines pages (WhatsApp, Facebook, X, LinkedIn
+# ne lisent pas le JavaScript : elles doivent être présentes dans le HTML servi).
+PAGE_SHARE_META = {
+    '/christmas-in-the-bush-2026': {
+        'title': 'Noël en brousse 2026 | OPTINET',
+        'description': (
+            "Noël en brousse 2026 : OPTINET apporte cadeaux, repas partagés, "
+            "fournitures scolaires et activités éducatives aux enfants et aux "
+            "communautés rurales du Togo. Ensemble, apportons le sourire à chaque village !"
+        ),
+        'image': '/noel-en-brousse-2026-partage.jpg',
+    },
+}
+
+_SHARE_TAG_RE = re.compile(
+    r'\s*<meta\s+(?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*>'
+    r'|\s*<title>.*?</title>',
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _inject_share_meta(html, request, meta):
+    base = f"https://{request.get_host()}"
+    url = base + request.path.rstrip('/')
+    image = base + meta['image']
+    t, d = escape(meta['title']), escape(meta['description'])
+    block = (
+        f'\n    <title>{t}</title>'
+        f'\n    <meta name="description" content="{d}" />'
+        f'\n    <meta property="og:type" content="website" />'
+        f'\n    <meta property="og:site_name" content="OPTINET SARL U" />'
+        f'\n    <meta property="og:locale" content="fr_FR" />'
+        f'\n    <meta property="og:title" content="{t}" />'
+        f'\n    <meta property="og:description" content="{d}" />'
+        f'\n    <meta property="og:url" content="{escape(url)}" />'
+        f'\n    <meta property="og:image" content="{escape(image)}" />'
+        f'\n    <meta property="og:image:width" content="1200" />'
+        f'\n    <meta property="og:image:height" content="630" />'
+        f'\n    <meta name="twitter:card" content="summary_large_image" />'
+        f'\n    <meta name="twitter:title" content="{t}" />'
+        f'\n    <meta name="twitter:description" content="{d}" />'
+        f'\n    <meta name="twitter:image" content="{escape(image)}" />'
+        f'\n    <link rel="canonical" href="{escape(url)}" />\n  '
+    )
+    html = _SHARE_TAG_RE.sub('', html)
+    return html.replace('</head>', block + '</head>', 1)
+
+
 def serve_index(request):
     """Serve index.html for frontend SPA"""
     index_path = get_frontend_dist_path('index.html')
     if os.path.exists(index_path):
+        meta = PAGE_SHARE_META.get(request.path.rstrip('/').lower())
+        if meta:
+            with open(index_path, encoding='utf-8') as f:
+                html = _inject_share_meta(f.read(), request, meta)
+            return HttpResponse(html, content_type='text/html; charset=utf-8')
         return FileResponse(open(index_path, 'rb'), content_type='text/html')
     from django.http import HttpResponseServerError
     return HttpResponseServerError(

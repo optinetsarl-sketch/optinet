@@ -6,6 +6,17 @@ import { useLanguage } from "../../context/LanguageContext";
 import "./christmas.css";
 
 const PAYPAL_DONATION_URL = "https://www.paypal.com/ncp/payment/462YTWR7AWK6N";
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@OptinetSarlu";
+// Mettre l'identifiant d'une vidéo (ex. "dQw4w9WgXcQ") pour l'afficher sur la page ; vide = bouton vers la chaîne.
+const YOUTUBE_VIDEO_ID = "";
+const SHARE_IMAGE_PATH = "/noel-en-brousse-2026-partage.jpg";
+// Mobile Money Togo — un numéro vide masque l'opérateur sur la page.
+const MOBILE_MONEY_HOLDER = "OPTINET SARL U";
+const MOBILE_MONEY = [
+  { id: "mixx", name: "Mixx by Yas", note: "ex-T-Money", number: "", color: "#0b3c8c" },
+  { id: "flooz", name: "Flooz", note: "Moov Africa", number: "", color: "#f28c00" },
+];
+const MOBILE_MONEY_CONFIRM_WHATSAPP = "22890748465";
 const CHRISTMAS_BACKGROUND_IMAGES = [
   "/christmas-bg-2.jpeg",
   "/christmas-bg-5.jpeg",
@@ -89,6 +100,14 @@ const christmasContent = {
     paymentDetails: "Le paiement et les coordonnées nécessaires sont saisis directement sur PayPal.",
     westernUnion: "Western Union :",
     westernUnionText: "Les détails seront ajoutés une fois le compte Business configuré.",
+    mobileMoneyTitle: "Mobile Money (Togo)",
+    mobileMoneyText: "Vous êtes au Togo ? Envoyez votre contribution par Mobile Money au numéro ci-dessous.",
+    mobileMoneyHolder: "Nom du compte",
+    mobileMoneyReason: "Si possible, indiquez « Noël en brousse » en motif.",
+    mobileMoneyCopy: "Copier le numéro",
+    mobileMoneyCopied: "Numéro copié",
+    mobileMoneyConfirm: "Confirmer mon don sur WhatsApp",
+    mobileMoneyConfirmMessage: "Bonjour OPTINET, je viens d'envoyer une contribution par Mobile Money pour Noël en brousse 2026.",
     impactMessageEyebrow: "Impact",
     impactMessageTitle: "Votre soutien fait une différence",
     impactMessageParagraphs: [
@@ -147,6 +166,13 @@ const christmasContent = {
     shareButton: "Partager le projet",
     shareCopied: "Lien du projet copié.",
     shareError: "Le lien n'a pas pu être partagé.",
+    shareWhatsapp: "Partager sur WhatsApp",
+    whatsappMessage: "🎄 Noël en brousse 2026 — OPTINET apporte cadeaux, repas partagés et fournitures scolaires aux enfants des villages du Togo. Découvrez le projet et partagez-le autour de vous :",
+    youtubeEyebrow: "YouTube",
+    youtubeTitle: "Suivez le projet en vidéo",
+    youtubeText: "Préparatifs, coulisses et moments forts de Noël en brousse 2026 : abonnez-vous à la chaîne YouTube d'OPTINET pour ne rien manquer.",
+    youtubeButton: "Voir la chaîne YouTube",
+    youtubeVideoTitle: "Vidéo Noël en brousse 2026",
     projectName: "Noël en brousse 2026"
   },
   en: {
@@ -223,6 +249,14 @@ const christmasContent = {
     paymentDetails: "Payment and any required details are entered directly on PayPal.",
     westernUnion: "Western Union:",
     westernUnionText: "Details to be added once the Business account is configured.",
+    mobileMoneyTitle: "Mobile Money (Togo)",
+    mobileMoneyText: "In Togo? Send your contribution by Mobile Money to the number below.",
+    mobileMoneyHolder: "Account name",
+    mobileMoneyReason: "If possible, write \u201cNoël en brousse\u201d as the reason.",
+    mobileMoneyCopy: "Copy number",
+    mobileMoneyCopied: "Number copied",
+    mobileMoneyConfirm: "Confirm my gift on WhatsApp",
+    mobileMoneyConfirmMessage: "Hello OPTINET, I have just sent a Mobile Money contribution for Christmas in the Bush 2026.",
     impactMessageEyebrow: "Impact",
     impactMessageTitle: "Your Support Makes a Difference",
     impactMessageParagraphs: [
@@ -281,6 +315,13 @@ const christmasContent = {
     shareButton: "Share this project",
     shareCopied: "Project link copied.",
     shareError: "The project link could not be shared.",
+    shareWhatsapp: "Share on WhatsApp",
+    whatsappMessage: "🎄 Christmas in the Bush 2026 — OPTINET brings gifts, shared meals and school supplies to children in rural villages of Togo. Discover the project and share it:",
+    youtubeEyebrow: "YouTube",
+    youtubeTitle: "Follow the project on video",
+    youtubeText: "Preparations, behind the scenes and highlights of Christmas in the Bush 2026: subscribe to OPTINET's YouTube channel so you don't miss a thing.",
+    youtubeButton: "Visit the YouTube channel",
+    youtubeVideoTitle: "Christmas in the Bush 2026 video",
     projectName: "Christmas in the Bush 2026"
   },
   zh: {
@@ -357,6 +398,14 @@ const christmasContent = {
     paymentDetails: "付款及所需信息将直接在 PayPal 页面填写。",
     westernUnion: "西联汇款：",
     westernUnionText: "待商务账户配置完成后，将补充详细信息。",
+    mobileMoneyTitle: "移动支付（多哥）",
+    mobileMoneyText: "在多哥？请通过移动支付向以下号码转账。",
+    mobileMoneyHolder: "账户名",
+    mobileMoneyReason: "如可以，请在备注中填写 \u201cNoël en brousse\u201d。",
+    mobileMoneyCopy: "复制号码",
+    mobileMoneyCopied: "号码已复制",
+    mobileMoneyConfirm: "通过 WhatsApp 确认捐款",
+    mobileMoneyConfirmMessage: "Bonjour OPTINET, je viens d'envoyer une contribution par Mobile Money pour Noël en brousse 2026.",
     impactMessageEyebrow: "影响",
     impactMessageTitle: "您的支持能带来改变",
     impactMessageParagraphs: [
@@ -415,6 +464,13 @@ const christmasContent = {
     shareButton: "分享项目",
     shareCopied: "项目链接已复制。",
     shareError: "无法分享项目链接。",
+    shareWhatsapp: "通过 WhatsApp 分享",
+    whatsappMessage: "🎄 丛林圣诞2026 — OPTINET 为多哥乡村的孩子们送去礼物、共享餐食和学习用品。了解并分享这个项目：",
+    youtubeEyebrow: "YouTube",
+    youtubeTitle: "通过视频关注项目",
+    youtubeText: "丛林圣诞2026 的筹备、幕后和精彩瞬间：订阅 OPTINET 的 YouTube 频道。",
+    youtubeButton: "访问 YouTube 频道",
+    youtubeVideoTitle: "丛林圣诞2026 视频",
     projectName: "丛林圣诞2026"
   }
 };
@@ -429,6 +485,18 @@ export default function ChristmasInTheBushPage() {
   const [activeFlyerIndex, setActiveFlyerIndex] = useState(0);
   const [activeBackgroundIndex, setActiveBackgroundIndex] = useState(0);
   const [shareStatus, setShareStatus] = useState("");
+  const [copiedOperator, setCopiedOperator] = useState("");
+  const mobileMoneyOperators = MOBILE_MONEY.filter((operator) => operator.number);
+  const formatTogoNumber = (number) => `+228 ${number.replace(/\D/g, "").replace(/(\d{2})(?=\d)/g, "$1 ")}`;
+  const handleCopyNumber = async (operator) => {
+    try {
+      await navigator.clipboard.writeText(operator.number.replace(/\D/g, ""));
+      setCopiedOperator(operator.id);
+      window.setTimeout(() => setCopiedOperator(""), 2500);
+    } catch {
+      setCopiedOperator("");
+    }
+  };
   const activeFlyer = flyerSlides[activeFlyerIndex];
   const seasonalTextStyles = [
     { title: "#fffaf0", accent: "#f7d78c", panel: "rgba(22, 18, 15, 0.38)" },
@@ -458,6 +526,10 @@ export default function ChristmasInTheBushPage() {
       if (error.name !== "AbortError") setShareStatus(content.shareError);
     }
   };
+
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    `${content.whatsappMessage} ${typeof window !== "undefined" ? window.location.origin + window.location.pathname : ""}`
+  )}`;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -496,8 +568,16 @@ export default function ChristmasInTheBushPage() {
     setMeta("og:title", `${content.title} | OPTINET`, "property");
     setMeta("og:description", content.metaOgDescription, "property");
     setMeta("og:type", "website", "property");
-    setMeta("og:image", "", "property");
+    const pageUrl = window.location.origin + window.location.pathname;
+    const imageUrl = window.location.origin + SHARE_IMAGE_PATH;
+    setMeta("og:url", pageUrl, "property");
+    setMeta("og:image", imageUrl, "property");
+    setMeta("og:image:width", "1200", "property");
+    setMeta("og:image:height", "630", "property");
     setMeta("twitter:card", "summary_large_image");
+    setMeta("twitter:title", `${content.title} | OPTINET`);
+    setMeta("twitter:description", content.metaOgDescription);
+    setMeta("twitter:image", imageUrl);
   }, [content]);
 
   return (
@@ -680,11 +760,46 @@ export default function ChristmasInTheBushPage() {
               <span className="help-action-card__number">03</span>
               <h4>{content.shareTitle}</h4>
               <p>{content.shareText}</p>
-              <button className="help-action-card__link" type="button" onClick={handleShare}>
-                {content.shareButton}
-              </button>
+              <div className="share-actions">
+                <a
+                  className="help-action-card__link share-whatsapp"
+                  href={whatsappShareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {content.shareWhatsapp}
+                </a>
+                <button className="help-action-card__link" type="button" onClick={handleShare}>
+                  {content.shareButton}
+                </button>
+              </div>
               <span className="share-status" role="status" aria-live="polite">{shareStatus}</span>
             </article>
+          </div>
+        </section>
+
+        <section id="project-youtube" className="christmas-section christmas-youtube">
+          <div className="section-heading">
+            <span className="eyebrow">{content.youtubeEyebrow}</span>
+            <h3>{content.youtubeTitle}</h3>
+          </div>
+          {YOUTUBE_VIDEO_ID ? (
+            <div className="christmas-youtube__video">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}`}
+                title={content.youtubeVideoTitle}
+                loading="lazy"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          ) : null}
+          <div className="christmas-youtube__cta">
+            <p>{content.youtubeText}</p>
+            <a className="btn christmas-youtube__button" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              {content.youtubeButton}
+            </a>
           </div>
         </section>
 
@@ -713,6 +828,37 @@ export default function ChristmasInTheBushPage() {
               <div className="donation-box__provider">PayPal</div>
             </div>
           </div>
+          {mobileMoneyOperators.length > 0 ? (
+            <div className="mobile-money">
+              <h4>{content.mobileMoneyTitle}</h4>
+              <p>{content.mobileMoneyText}</p>
+              <div className="mobile-money__grid">
+                {mobileMoneyOperators.map((operator) => (
+                  <div key={operator.id} className="mobile-money__card" style={{ "--momo-color": operator.color }}>
+                    <span className="mobile-money__name">
+                      {operator.name} <small>{operator.note}</small>
+                    </span>
+                    <strong className="mobile-money__number">{formatTogoNumber(operator.number)}</strong>
+                    <span className="mobile-money__holder">
+                      {content.mobileMoneyHolder} : {MOBILE_MONEY_HOLDER}
+                    </span>
+                    <button type="button" className="mobile-money__copy" onClick={() => handleCopyNumber(operator)}>
+                      {copiedOperator === operator.id ? content.mobileMoneyCopied : content.mobileMoneyCopy}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <p className="mobile-money__note">{content.mobileMoneyReason}</p>
+              <a
+                className="mobile-money__confirm"
+                href={`https://wa.me/${MOBILE_MONEY_CONFIRM_WHATSAPP}?text=${encodeURIComponent(content.mobileMoneyConfirmMessage)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {content.mobileMoneyConfirm}
+              </a>
+            </div>
+          ) : null}
           <p className="donation-western-union">
             <strong>{content.westernUnion}</strong> {content.westernUnionText}
           </p>
