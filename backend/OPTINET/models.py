@@ -162,6 +162,7 @@ class Actualite(models.Model):
         ("realisation", "Réalisation"),
         ("actualite", "Actualité"),
         ("annonce", "Annonce & Info"),
+        ("noel", "Noël en brousse"),
     ]
     SERVICE_CHOICES = [
         ("reseaux", "Réseaux & Infrastructure"),

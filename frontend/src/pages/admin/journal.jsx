@@ -16,6 +16,7 @@ const CATEGORIES = [
   { value: 'realisation', label: 'Réalisation' },
   { value: 'actualite', label: 'Actualité' },
   { value: 'annonce', label: 'Annonce & Info' },
+  { value: 'noel', label: 'Noël en brousse' },
 ];
 const SERVICES = [
   { value: '', label: '— Aucun —' },

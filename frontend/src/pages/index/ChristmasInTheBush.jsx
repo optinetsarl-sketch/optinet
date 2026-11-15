@@ -2,7 +2,17 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import christmasFlyerEn from "../../assets/christmas-flyer-en.jpg";
 import christmasFlyerFr from "../../assets/christmas-flyer-fr.jpg";
+import logoMissionSurLeRocher from "../../assets/partenaires/mission-sur-le-rocher.jpg";
+import galEmerveillement from "../../assets/galerie-noel/01-emerveillement.jpg";
+import galCrepuscule from "../../assets/galerie-noel/02-seance-au-crepuscule.jpg";
+import galProjection from "../../assets/galerie-noel/03-projection-plein-air.jpg";
+import galCinemaLune from "../../assets/galerie-noel/05-cinema-sous-la-lune.jpg";
+import galSourires from "../../assets/galerie-noel/07-sourires-de-noel.jpg";
+import galJoieVillage from "../../assets/galerie-noel/08-joie-au-village.jpg";
+import galRemiseCadeaux from "../../assets/galerie-noel/09-remise-de-cadeaux.jpg";
+import galOuvertureCadeaux from "../../assets/galerie-noel/10-ouverture-des-cadeaux.jpg";
 import { useLanguage } from "../../context/LanguageContext";
+import { getActualites } from "../../services/authService";
 import "./christmas.css";
 
 const PAYPAL_DONATION_URL = "https://www.paypal.com/ncp/payment/462YTWR7AWK6N";
@@ -17,6 +27,65 @@ const MOBILE_MONEY = [
   { id: "flooz", name: "Flooz", note: "Moov Africa", number: "", color: "#f28c00" },
 ];
 const MOBILE_MONEY_CONFIRM_WHATSAPP = "22890748465";
+// Résultats à remplir après l'événement (laisser null tant que le bilan n'est pas fait)
+const IMPACT_RESULTS = {
+  children: null,
+  families: null,
+  gifts: null,
+  kits: null,
+  meals: null,
+  volunteers: null,
+  villages: null,
+};
+const CONTACT_PHONE = "+22890748465";
+const CONTACT_PHONE_DISPLAY = "+228 90 74 84 65";
+const CONTACT_EMAIL = "optinetsarl@gmail.com";
+
+// Icônes au trait (couleur héritée du texte)
+const ICON_PATHS = {
+  children: "M9 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2",
+  families: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5",
+  gifts: "M3 9h18v4H3zM5 13h14v8H5zM12 9v12M12 9c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1",
+  kits: "M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z",
+  meals: "M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10",
+  volunteers: "M7 11l3-3a2 2 0 0 1 3 0l4 4M3 13l4 4 3-1 3 3 4-4 4-4M14 8l2-2 5 5",
+  villages: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
+  solidarity: "M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10z",
+  sharing: "M3 9h18v4H3zM5 13h14v8H5zM12 9v12M12 9c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1",
+  proximity: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
+  dignity: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4",
+  commitment: "M7 11l3-3a2 2 0 0 1 3 0l4 4M3 13l4 4 3-1 3 3 4-4 4-4M14 8l2-2 5 5",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+  mail: "M3 6h18v12H3zM3 7l9 6 9-6",
+  pin: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
+};
+function LineIcon({ name, size = 24 }) {
+  const d = ICON_PATHS[name];
+  if (!d) return null;
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+// Photos de la galerie (fournies par OPTINET). Les légendes sont dans galleryCaptions.
+const GALLERY_PHOTOS = [
+  { id: "sourires", src: galSourires },
+  { id: "remise", src: galRemiseCadeaux },
+  { id: "projection", src: galProjection },
+  { id: "joie", src: galJoieVillage },
+  { id: "ouverture", src: galOuvertureCadeaux },
+  { id: "cinema", src: galCinemaLune },
+  { id: "emerveillement", src: galEmerveillement },
+  { id: "crepuscule", src: galCrepuscule },
+];
+
+// Partenaires affichés sur la page (ajouter une entrée par nouveau partenaire)
+const PARTNERS = [
+  { id: "mission-sur-le-rocher", name: "Ministère Mission Sur Le Rocher International", logo: logoMissionSurLeRocher },
+];
 const CHRISTMAS_BACKGROUND_IMAGES = [
   "/christmas-bg-2.jpeg",
   "/christmas-bg-5.jpeg",
@@ -124,20 +193,36 @@ const christmasContent = {
       { label: "Organisateur", value: "OPTINET SARL-U" }
     ],
     infoNote: "Le village exact sera communiqué ultérieurement lorsqu'il sera officiellement sélectionné.",
+    partnersEyebrow: "Partenaires",
+    partnersTitle: "Ils nous accompagnent",
+    partnersText: "Noël en brousse 2026 se prépare avec le soutien de partenaires engagés auprès des communautés rurales.",
+    partnerRoles: { "mission-sur-le-rocher": "Partenaire local — Région de la Kara, préfecture de Bassar" },
+    partnersCtaText: "Entreprise, association ou institution : vous souhaitez soutenir le projet ?",
+    partnersCta: "Devenir partenaire",
     galleryEyebrow: "Galerie",
     galleryTitle: "Galerie",
+    galleryIntro: "Des sourires, du partage et des projections sous les étoiles : l'esprit de Noël en brousse en images.",
+    galleryCaptions: {
+      sourires: "Sourires de Noël", remise: "Remise de cadeaux", projection: "Projection éducative en plein air",
+      joie: "Joie partagée au village", ouverture: "Ouverture des cadeaux", cinema: "Cinéma sous la lune",
+      emerveillement: "Émerveillement devant l'écran", crepuscule: "Séance au crépuscule"
+    },
+    galleryOpen: "Agrandir la photo",
+    galleryClose: "Fermer",
+    galleryPrev: "Photo précédente",
+    galleryNext: "Photo suivante",
     galleryCards: ["Préparatifs", "Dons", "Activités enfants", "Partage communautaire", "Moments de l'événement", "Projection éducative sous la lune"],
     galleryNote: "Les photos et vidéos d'enfants doivent être publiées en respectant leur dignité et leur vie privée, et uniquement avec l'autorisation appropriée lorsque cela est nécessaire.",
     impactEyebrow: "Impact",
     impactTitle: "Notre impact",
     impactStats: [
-      { label: "Enfants soutenus", value: "À venir" },
-      { label: "Familles touchées", value: "À venir" },
-      { label: "Cadeaux distribués", value: "À venir" },
-      { label: "Kits scolaires fournis", value: "À venir" },
-      { label: "Repas partagés", value: "À venir" },
-      { label: "Bénévoles impliqués", value: "À venir" },
-      { label: "Villages touchés", value: "À venir" }
+      { label: "Enfants soutenus", key: "children" },
+      { label: "Familles touchées", key: "families" },
+      { label: "Cadeaux distribués", key: "gifts" },
+      { label: "Kits scolaires fournis", key: "kits" },
+      { label: "Repas partagés", key: "meals" },
+      { label: "Bénévoles impliqués", key: "volunteers" },
+      { label: "Villages touchés", key: "villages" }
     ],
     futureEyebrow: "Avenir",
     futureTitle: "À l'avenir",
@@ -149,17 +234,35 @@ const christmasContent = {
     valuesEyebrow: "Valeurs",
     valuesTitle: "Nos valeurs",
     values: [
-      { title: "Solidarité", text: "Soutenir les personnes et les communautés.", icon: "" },
-      { title: "Partage", text: "Créer des moments de générosité et de cohésion.", icon: "" },
-      { title: "Proximité", text: "Être proche des communautés rurales et de leurs besoins.", icon: "" },
-      { title: "Dignité", text: "Respecter chaque bénéficiaire, surtout les enfants.", icon: "" },
-      { title: "Engagement", text: "Travailler ensemble pour créer un impact significatif et durable.", icon: "" }
+      { title: "Solidarité", text: "Soutenir les personnes et les communautés.", icon: "solidarity" },
+      { title: "Partage", text: "Créer des moments de générosité et de cohésion.", icon: "sharing" },
+      { title: "Proximité", text: "Être proche des communautés rurales et de leurs besoins.", icon: "proximity" },
+      { title: "Dignité", text: "Respecter chaque bénéficiaire, surtout les enfants.", icon: "dignity" },
+      { title: "Engagement", text: "Travailler ensemble pour créer un impact significatif et durable.", icon: "commitment" }
     ],
     contactEyebrow: "Contact",
     contactTitle: "Contactez-nous",
     phone: "Téléphone : +228 90 74 84 65",
     location: "Localisation : Agoè-Nyivé – Togo",
     cta: "Contact OPTINET",
+    impactIntro: "Ce que Noël en brousse 2026 apportera concrètement aux enfants et aux familles.",
+    impactPending: "Bilan à venir",
+    impactNote: "Les chiffres réels seront publiés ici après la journée du 24–25 décembre 2026.",
+    futureIntro: "Noël en brousse est pensé comme un rendez-vous annuel, appelé à grandir édition après édition.",
+    futureSteps: [
+      { tag: "2026", title: "Première édition", text: "Une journée de fête et de partage dans un village rural du Togo, avec notre partenaire local." },
+      { tag: "Prochaines éditions", title: "Plus de villages", text: "Étendre l'initiative à davantage de villages et d'enfants, avec de nouveaux partenaires." },
+      { tag: "Toute l'année", title: "Au-delà de Noël", text: "Des actions éducatives, scolaires, sanitaires, d'hygiène et d'environnement." }
+    ],
+    contactIntro: "Une question, une proposition d'aide ou de partenariat ? Notre équipe vous répond.",
+    contactPhoneLabel: "Téléphone / WhatsApp",
+    contactEmailLabel: "E-mail",
+    contactLocationLabel: "Adresse",
+    contactLocationValue: "Agoè-Nyivé – Togo",
+    contactCall: "Appeler",
+    contactWhatsapp: "Écrire sur WhatsApp",
+    contactWhatsappMessage: "Bonjour OPTINET, je vous contacte au sujet de Noël en brousse 2026.",
+    contactForm: "Formulaire de contact",
     shareEyebrow: "Partager",
     shareTitle: "Partager le projet",
     shareText: "Ensemble, apportons le sourire à chaque village !",
@@ -273,20 +376,36 @@ const christmasContent = {
       { label: "Organizer", value: "OPTINET SARL-U" }
     ],
     infoNote: "The exact village will be communicated later when officially selected.",
+    partnersEyebrow: "Partners",
+    partnersTitle: "Our partners",
+    partnersText: "Christmas in the Bush 2026 is being prepared with the support of partners committed to rural communities.",
+    partnerRoles: { "mission-sur-le-rocher": "Local partner — Kara region, Bassar prefecture" },
+    partnersCtaText: "Company, association or institution: would you like to support the project?",
+    partnersCta: "Become a partner",
     galleryEyebrow: "Gallery",
     galleryTitle: "Gallery",
+    galleryIntro: "Smiles, sharing and screenings under the stars: the spirit of Christmas in the Bush in pictures.",
+    galleryCaptions: {
+      sourires: "Christmas smiles", remise: "Gift giving", projection: "Open-air educational screening",
+      joie: "Shared joy in the village", ouverture: "Opening the gifts", cinema: "Cinema under the moon",
+      emerveillement: "Wonder in front of the screen", crepuscule: "Screening at dusk"
+    },
+    galleryOpen: "Enlarge photo",
+    galleryClose: "Close",
+    galleryPrev: "Previous photo",
+    galleryNext: "Next photo",
     galleryCards: ["Preparations", "Donations", "Children Activities", "Community Sharing", "Event Moments", "Moonlight Educational Screening"],
     galleryNote: "Photos and videos of children must be published with respect for their dignity and privacy, and only with appropriate authorization when necessary.",
     impactEyebrow: "Impact",
     impactTitle: "Our Impact",
     impactStats: [
-      { label: "Children supported", value: "Coming Soon" },
-      { label: "Families reached", value: "Coming Soon" },
-      { label: "Gifts distributed", value: "Coming Soon" },
-      { label: "School kits provided", value: "Coming Soon" },
-      { label: "Meals shared", value: "Coming Soon" },
-      { label: "Volunteers involved", value: "Coming Soon" },
-      { label: "Villages reached", value: "Coming Soon" }
+      { label: "Children supported", key: "children" },
+      { label: "Families reached", key: "families" },
+      { label: "Gifts distributed", key: "gifts" },
+      { label: "School kits provided", key: "kits" },
+      { label: "Meals shared", key: "meals" },
+      { label: "Volunteers involved", key: "volunteers" },
+      { label: "Villages reached", key: "villages" }
     ],
     futureEyebrow: "Future",
     futureTitle: "Looking Ahead",
@@ -298,17 +417,35 @@ const christmasContent = {
     valuesEyebrow: "Values",
     valuesTitle: "Our Values",
     values: [
-      { title: "Solidarity", text: "Supporting people and communities.", icon: "" },
-      { title: "Sharing", text: "Creating moments of generosity and togetherness.", icon: "" },
-      { title: "Proximity", text: "Being close to rural communities and their needs.", icon: "" },
-      { title: "Dignity", text: "Respecting every beneficiary, especially children.", icon: "" },
-      { title: "Commitment", text: "Working together to create meaningful and lasting impact.", icon: "" }
+      { title: "Solidarity", text: "Supporting people and communities.", icon: "solidarity" },
+      { title: "Sharing", text: "Creating moments of generosity and togetherness.", icon: "sharing" },
+      { title: "Proximity", text: "Being close to rural communities and their needs.", icon: "proximity" },
+      { title: "Dignity", text: "Respecting every beneficiary, especially children.", icon: "dignity" },
+      { title: "Commitment", text: "Working together to create meaningful and lasting impact.", icon: "commitment" }
     ],
     contactEyebrow: "Contact",
     contactTitle: "Contact Us",
     phone: "Phone: +228 90 74 84 65",
     location: "Location: Agoè-Nyivé – Togo",
     cta: "Contact OPTINET",
+    impactIntro: "What Christmas in the Bush 2026 will concretely bring to children and families.",
+    impactPending: "Results coming",
+    impactNote: "Actual figures will be published here after the December 24–25, 2026 event.",
+    futureIntro: "Christmas in the Bush is designed as an annual event, set to grow with each edition.",
+    futureSteps: [
+      { tag: "2026", title: "First edition", text: "A day of celebration and sharing in a rural village in Togo, with our local partner." },
+      { tag: "Next editions", title: "More villages", text: "Extending the initiative to more villages and children, with new partners." },
+      { tag: "All year round", title: "Beyond Christmas", text: "Educational, school, health, hygiene and environmental initiatives." }
+    ],
+    contactIntro: "A question, an offer of help or a partnership proposal? Our team will get back to you.",
+    contactPhoneLabel: "Phone / WhatsApp",
+    contactEmailLabel: "Email",
+    contactLocationLabel: "Address",
+    contactLocationValue: "Agoè-Nyivé – Togo",
+    contactCall: "Call",
+    contactWhatsapp: "Message on WhatsApp",
+    contactWhatsappMessage: "Hello OPTINET, I am contacting you about Christmas in the Bush 2026.",
+    contactForm: "Contact form",
     shareEyebrow: "Share",
     shareTitle: "Share the Project",
     shareText: "Together, Bringing Smiles to Every Village!",
@@ -422,20 +559,36 @@ const christmasContent = {
       { label: "主办方", value: "OPTINET SARL-U" }
     ],
     infoNote: "具体村庄名称将在正式选定后另行公布。",
+    partnersEyebrow: "合作伙伴",
+    partnersTitle: "我们的合作伙伴",
+    partnersText: "丛林圣诞2026 在致力于乡村社区的合作伙伴支持下筹备。",
+    partnerRoles: { "mission-sur-le-rocher": "当地合作伙伴 — 卡拉大区，巴萨尔省" },
+    partnersCtaText: "企业、协会或机构：希望支持本项目？",
+    partnersCta: "成为合作伙伴",
     galleryEyebrow: "相册",
     galleryTitle: "相册",
+    galleryIntro: "笑容、分享和星空下的放映：用图片呈现丛林圣诞的精神。",
+    galleryCaptions: {
+      sourires: "圣诞笑容", remise: "分发礼物", projection: "户外教育放映",
+      joie: "村庄里的欢乐", ouverture: "打开礼物", cinema: "月光下的电影",
+      emerveillement: "银幕前的惊喜", crepuscule: "黄昏放映"
+    },
+    galleryOpen: "放大照片",
+    galleryClose: "关闭",
+    galleryPrev: "上一张",
+    galleryNext: "下一张",
     galleryCards: ["筹备工作", "捐赠", "儿童活动", "社区共享", "活动瞬间", "月光下的教育电影放映"],
     galleryNote: "儿童照片和视频必须尊重其尊严和隐私，并在必要时仅在获得适当授权后发布。",
     impactEyebrow: "影响",
     impactTitle: "我们的影响",
     impactStats: [
-      { label: "受助儿童", value: "即将公布" },
-      { label: "覆盖家庭", value: "即将公布" },
-      { label: "分发礼物", value: "即将公布" },
-      { label: "提供学习包", value: "即将公布" },
-      { label: "共享餐食", value: "即将公布" },
-      { label: "参与志愿者", value: "即将公布" },
-      { label: "覆盖村庄", value: "即将公布" }
+      { label: "受助儿童", key: "children" },
+      { label: "覆盖家庭", key: "families" },
+      { label: "分发礼物", key: "gifts" },
+      { label: "提供学习包", key: "kits" },
+      { label: "共享餐食", key: "meals" },
+      { label: "参与志愿者", key: "volunteers" },
+      { label: "覆盖村庄", key: "villages" }
     ],
     futureEyebrow: "展望",
     futureTitle: "展望未来",
@@ -447,17 +600,35 @@ const christmasContent = {
     valuesEyebrow: "价值观",
     valuesTitle: "我们的价值观",
     values: [
-      { title: "团结", text: "支持人们与社区。", icon: "" },
-      { title: "分享", text: "创造慷慨与团结的时刻。", icon: "" },
-      { title: "贴近", text: "靠近农村社区及其需求。", icon: "" },
-      { title: "尊严", text: "尊重每位受益人，尤其是儿童。", icon: "" },
-      { title: "承诺", text: "共同努力，创造有意义且持久的影响。", icon: "" }
+      { title: "团结", text: "支持人们与社区。", icon: "solidarity" },
+      { title: "分享", text: "创造慷慨与团结的时刻。", icon: "sharing" },
+      { title: "贴近", text: "靠近农村社区及其需求。", icon: "proximity" },
+      { title: "尊严", text: "尊重每位受益人，尤其是儿童。", icon: "dignity" },
+      { title: "承诺", text: "共同努力，创造有意义且持久的影响。", icon: "commitment" }
     ],
     contactEyebrow: "联系我们",
     contactTitle: "联系我们",
     phone: "电话：+228 90 74 84 65",
     location: "地点：Agoè-Nyivé – 多哥",
     cta: "联系 OPTINET",
+    impactIntro: "丛林圣诞2026 将为儿童和家庭带来的具体帮助。",
+    impactPending: "成果即将公布",
+    impactNote: "实际数据将在 2026 年 12 月 24–25 日活动结束后在此公布。",
+    futureIntro: "丛林圣诞被设计为一年一度的活动，并将逐届发展。",
+    futureSteps: [
+      { tag: "2026", title: "首届活动", text: "与当地合作伙伴一起，在多哥乡村举办一天的庆祝与分享活动。" },
+      { tag: "未来各届", title: "更多村庄", text: "将活动扩展到更多村庄和儿童，并吸纳新的合作伙伴。" },
+      { tag: "全年", title: "圣诞之外", text: "开展教育、学校、健康、卫生和环境方面的行动。" }
+    ],
+    contactIntro: "有问题、想提供帮助或合作？我们的团队会回复您。",
+    contactPhoneLabel: "电话 / WhatsApp",
+    contactEmailLabel: "电子邮件",
+    contactLocationLabel: "地址",
+    contactLocationValue: "Agoè-Nyivé – 多哥",
+    contactCall: "致电",
+    contactWhatsapp: "WhatsApp 留言",
+    contactWhatsappMessage: "Bonjour OPTINET, je vous contacte au sujet de Noël en brousse 2026.",
+    contactForm: "联系表单",
     shareEyebrow: "分享",
     shareTitle: "分享项目",
     shareText: "一起，让每个村庄都充满笑声！",
@@ -485,6 +656,20 @@ export default function ChristmasInTheBushPage() {
   const [activeFlyerIndex, setActiveFlyerIndex] = useState(0);
   const [activeBackgroundIndex, setActiveBackgroundIndex] = useState(0);
   const [shareStatus, setShareStatus] = useState("");
+  // Photos de la campagne : publications du Journal dans la catégorie « Noël en brousse »
+  const [campaignPhotos, setCampaignPhotos] = useState([]);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    getActualites("noel")
+      .then((res) => {
+        const items = Array.isArray(res.data) ? res.data : (res.data && res.data.results) || [];
+        const photos = items.filter((item) => item.est_publie !== false && item.image_principale);
+        if (!cancelled) setCampaignPhotos(photos);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
   const [copiedOperator, setCopiedOperator] = useState("");
   const mobileMoneyOperators = MOBILE_MONEY.filter((operator) => operator.number);
   const formatTogoNumber = (number) => `+228 ${number.replace(/\D/g, "").replace(/(\d{2})(?=\d)/g, "$1 ")}`;
@@ -526,6 +711,23 @@ export default function ChristmasInTheBushPage() {
       if (error.name !== "AbortError") setShareStatus(content.shareError);
     }
   };
+
+  // Galerie : d'abord les photos publiées dans le Journal (catégorie Noël en brousse), puis les photos fournies
+  const galleryItems = [
+    ...campaignPhotos.map((photo) => ({ id: `journal-${photo.id}`, src: photo.image_principale, caption: photo.titre, link: `/journal/${photo.id}` })),
+    ...GALLERY_PHOTOS.map((photo) => ({ id: photo.id, src: photo.src, caption: content.galleryCaptions[photo.id] })),
+  ];
+
+  useEffect(() => {
+    if (lightboxIndex === null) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setLightboxIndex(null);
+      if (event.key === "ArrowRight") setLightboxIndex((i) => (i + 1) % galleryItems.length);
+      if (event.key === "ArrowLeft") setLightboxIndex((i) => (i - 1 + galleryItems.length) % galleryItems.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIndex, galleryItems.length]);
 
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
     `${content.whatsappMessage} ${typeof window !== "undefined" ? window.location.origin + window.location.pathname : ""}`
@@ -892,64 +1094,126 @@ export default function ChristmasInTheBushPage() {
           <p className="project-info__note">{content.infoNote}</p>
         </section>
 
+        <section id="project-partners" className="christmas-section christmas-partners">
+          <div className="section-heading">
+            <span className="eyebrow">{content.partnersEyebrow}</span>
+            <h3>{content.partnersTitle}</h3>
+          </div>
+          <p className="christmas-partners__intro">{content.partnersText}</p>
+          <div className="christmas-partners__grid">
+            {PARTNERS.map((partner) => (
+              <figure key={partner.id} className="partner-card">
+                <img src={partner.logo} alt={partner.name} loading="lazy" />
+                <figcaption>
+                  <strong>{partner.name}</strong>
+                  <span>{content.partnerRoles[partner.id]}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="christmas-partners__cta">
+            <p>{content.partnersCtaText}</p>
+            <Link to="/contact" className="btn btn-secondary">{content.partnersCta}</Link>
+          </div>
+        </section>
+
         <section className="christmas-section">
           <div className="section-heading">
             <span className="eyebrow">{content.galleryEyebrow}</span>
             <h3>{content.galleryTitle}</h3>
           </div>
-          <div className="gallery-grid">
-            {content.galleryCards.map((label, index) => (
-              <div key={label} className="gallery-item">
-                <div
-                  className="gallery-item__placeholder"
-                  style={{
-                    backgroundImage: `linear-gradient(rgba(7, 24, 39, 0.12), rgba(7, 24, 39, 0.78)), url(${CHRISTMAS_BACKGROUND_IMAGES[index % CHRISTMAS_BACKGROUND_IMAGES.length]})`,
-                  }}
-                >
-                  {label}
-                </div>
-              </div>
+          <p className="section-intro">{content.galleryIntro}</p>
+          <div className="photo-gallery">
+            {galleryItems.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`photo-gallery__item${index === 0 ? " photo-gallery__item--wide" : ""}`}
+                style={index > 0 && index === galleryItems.length - 1 ? { "--span": 1 + ((4 - ((galleryItems.length + 3) % 4)) % 4) } : undefined}
+                onClick={() => setLightboxIndex(index)}
+                aria-label={`${content.galleryOpen} : ${item.caption}`}
+              >
+                <img src={item.src} alt={item.caption} loading="lazy" />
+                <span className="photo-gallery__caption">{item.caption}</span>
+              </button>
             ))}
           </div>
+          {lightboxIndex !== null && galleryItems[lightboxIndex] ? (
+            <div className="lightbox" role="dialog" aria-modal="true" aria-label={galleryItems[lightboxIndex].caption}
+              onClick={() => setLightboxIndex(null)}>
+              <figure className="lightbox__figure" onClick={(event) => event.stopPropagation()}>
+                <img src={galleryItems[lightboxIndex].src} alt={galleryItems[lightboxIndex].caption} />
+                <figcaption>
+                  {galleryItems[lightboxIndex].caption}
+                  {galleryItems[lightboxIndex].link ? (
+                    <Link to={galleryItems[lightboxIndex].link} onClick={() => setLightboxIndex(null)}> →</Link>
+                  ) : null}
+                  <span className="lightbox__count">{lightboxIndex + 1} / {galleryItems.length}</span>
+                </figcaption>
+                <button type="button" className="lightbox__btn lightbox__close" onClick={() => setLightboxIndex(null)} aria-label={content.galleryClose}>×</button>
+                <button type="button" className="lightbox__btn lightbox__prev" aria-label={content.galleryPrev}
+                  onClick={() => setLightboxIndex((lightboxIndex - 1 + galleryItems.length) % galleryItems.length)}>‹</button>
+                <button type="button" className="lightbox__btn lightbox__next" aria-label={content.galleryNext}
+                  onClick={() => setLightboxIndex((lightboxIndex + 1) % galleryItems.length)}>›</button>
+              </figure>
+            </div>
+          ) : null}
           <p className="gallery-note">{content.galleryNote}</p>
         </section>
 
-        <section className="christmas-section">
+        <section id="project-impact" className="christmas-section christmas-impact">
           <div className="section-heading">
             <span className="eyebrow">{content.impactEyebrow}</span>
             <h3>{content.impactTitle}</h3>
           </div>
-          <div className="impact-grid">
-            {content.impactStats.map(({ label, value }) => (
-              <div key={label} className="impact-card">
-                <strong>{value}</strong>
-                <span>{label}</span>
-              </div>
-            ))}
+          <p className="section-intro">{content.impactIntro}</p>
+          <div className="impact-tiles">
+            {content.impactStats.map(({ key, label }) => {
+              const result = IMPACT_RESULTS[key];
+              const hasResult = result !== null && result !== undefined && result !== "";
+              return (
+                <div key={key} className={`impact-tile${hasResult ? " impact-tile--done" : ""}`}>
+                  <span className="impact-tile__icon"><LineIcon name={key} /></span>
+                  <strong className="impact-tile__value">
+                    {hasResult ? Number(result).toLocaleString(language === "fr" ? "fr-FR" : "en-US") : content.impactPending}
+                  </strong>
+                  <span className="impact-tile__label">{label}</span>
+                </div>
+              );
+            })}
           </div>
+          <p className="impact-note">{content.impactNote}</p>
         </section>
 
-        <section className="christmas-section">
+        <section id="project-future" className="christmas-section christmas-future">
           <div className="section-heading">
             <span className="eyebrow">{content.futureEyebrow}</span>
             <h3>{content.futureTitle}</h3>
           </div>
-          <div className="christmas-copy">
-            {content.futureParagraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+          <p className="section-intro">{content.futureIntro}</p>
+          <ol className="future-steps">
+            {content.futureSteps.map(({ tag, title, text }, index) => (
+              <li key={title} className="future-step">
+                <span className="future-step__number">{index + 1}</span>
+                <div>
+                  <span className="future-step__tag">{tag}</span>
+                  <h4>{title}</h4>
+                  <p>{text}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
-        <section className="christmas-section">
+        <section id="project-values" className="christmas-section christmas-values">
           <div className="section-heading">
             <span className="eyebrow">{content.valuesEyebrow}</span>
             <h3>{content.valuesTitle}</h3>
           </div>
-          <div className="card-grid values-grid">
+          <div className="values-row">
             {content.values.map(({ title, text, icon }) => (
-              <div key={title} className="value-card">
-                {icon ? <div className="value-card__icon" aria-hidden="true">{icon}</div> : null}
+              <div key={title} className="value-tile">
+                <span className="value-tile__icon"><LineIcon name={icon} size={26} /></span>
                 <h4>{title}</h4>
                 <p>{text}</p>
               </div>
@@ -957,20 +1221,38 @@ export default function ChristmasInTheBushPage() {
           </div>
         </section>
 
-        <section className="christmas-section contact-section">
+        <section id="project-contact" className="christmas-section christmas-contact">
           <div className="section-heading">
             <span className="eyebrow">{content.contactEyebrow}</span>
             <h3>{content.contactTitle}</h3>
           </div>
-          <div className="contact-card">
-            <div>
+          <div className="contact-panel">
+            <div className="contact-panel__info">
               <h4>OPTINET SARL-U</h4>
-              <p>{content.phone}</p>
-              <p>{content.location}</p>
+              <p className="contact-panel__intro">{content.contactIntro}</p>
+              <ul className="contact-panel__list">
+                <li>
+                  <span className="contact-panel__icon"><LineIcon name="phone" size={20} /></span>
+                  <div><small>{content.contactPhoneLabel}</small><a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_DISPLAY}</a></div>
+                </li>
+                <li>
+                  <span className="contact-panel__icon"><LineIcon name="mail" size={20} /></span>
+                  <div><small>{content.contactEmailLabel}</small><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></div>
+                </li>
+                <li>
+                  <span className="contact-panel__icon"><LineIcon name="pin" size={20} /></span>
+                  <div><small>{content.contactLocationLabel}</small><span>{content.contactLocationValue}</span></div>
+                </li>
+              </ul>
             </div>
-            <Link to="/contact" className="btn btn-secondary">
-              {content.cta}
-            </Link>
+            <div className="contact-panel__actions">
+              <a className="contact-action contact-action--whatsapp" target="_blank" rel="noreferrer"
+                href={`https://wa.me/${CONTACT_PHONE.replace("+", "")}?text=${encodeURIComponent(content.contactWhatsappMessage)}`}>
+                {content.contactWhatsapp}
+              </a>
+              <a className="contact-action contact-action--call" href={`tel:${CONTACT_PHONE}`}>{content.contactCall}</a>
+              <Link className="contact-action contact-action--form" to="/contact">{content.contactForm}</Link>
+            </div>
           </div>
         </section>
 
