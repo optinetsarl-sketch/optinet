@@ -21,6 +21,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
 from django.http import FileResponse, HttpResponse
+from django.views.decorators.clickjacking import xframe_options_exempt
 from html import escape
 import os
 import re
@@ -81,6 +82,22 @@ def _inject_share_meta(html, request, meta):
     return html.replace('</head>', block + '</head>', 1)
 
 
+# Pi Network affiche l'app dans une iframe (PiNet) : seules les pages du site
+# public peuvent être intégrées, et uniquement par les domaines Pi.
+# L'admin et l'API gardent X-Frame-Options: DENY.
+PI_FRONTEND_CSP = "; ".join([
+    "frame-ancestors 'self' https://*.pinet.com https://*.minepi.com",
+    "connect-src 'self' https://optinet.ginolux.com https://socialchain.app "
+    "https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com",
+])
+
+
+def _with_pi_headers(response):
+    response['Content-Security-Policy'] = PI_FRONTEND_CSP
+    return response
+
+
+@xframe_options_exempt
 def serve_index(request):
     """Serve index.html for frontend SPA"""
     index_path = get_frontend_dist_path('index.html')
@@ -89,8 +106,12 @@ def serve_index(request):
         if meta:
             with open(index_path, encoding='utf-8') as f:
                 html = _inject_share_meta(f.read(), request, meta)
-            return HttpResponse(html, content_type='text/html; charset=utf-8')
-        return FileResponse(open(index_path, 'rb'), content_type='text/html')
+            return _with_pi_headers(
+                HttpResponse(html, content_type='text/html; charset=utf-8')
+            )
+        return _with_pi_headers(
+            FileResponse(open(index_path, 'rb'), content_type='text/html')
+        )
     from django.http import HttpResponseServerError
     return HttpResponseServerError(
         'Frontend build not found. Run `npm run build` in optinet-site/frontend.'
@@ -118,6 +139,8 @@ if os.path.exists(get_frontend_dist_path()):
     urlpatterns += [
         re_path(r'^(?P<path>assets/.*)$', serve_static_asset, name='frontend-assets'),
         re_path(r'^(?P<path>[^/]+\.(?:svg|ico|png|webp|jpe?g|gif))$', serve_static_asset, name='frontend-static-image'),
+        # Fichiers Pi Network déposés dans frontend/public (servis tels quels, hors fallback SPA)
+        re_path(r'^(?P<path>pi-app-validation\.txt|pi-auth\.js)$', serve_static_asset, name='frontend-pi-files'),
     ]
 
 # Serve frontend for all other routes (SPA fallback)
