@@ -152,7 +152,9 @@ const Sidebar = () => {
         {/* Bouton OPTIPUB */}
         <div className="sidebar__optipub-section">
           <a
-            href="http://localhost:5000"
+            href="https://optipub.ginolux.com/"
+            target="_blank"
+            rel="noopener noreferrer"
             className="sidebar__optipub-btn"
             title="Ouvrir l'administration OPTIPUB"
           >
