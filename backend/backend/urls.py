@@ -118,8 +118,11 @@ def serve_index(request):
     )
 
 
+# L'administration technique Django vit sous /django-admin/ :
+# /admin/... appartient au tableau de bord React (sinon un rechargement de
+# /admin/users tombait sur une erreur 404 de Django).
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('django-admin/', admin.site.urls),
     path("api/", include("OPTINET.urls")),
 ]
 
@@ -145,7 +148,7 @@ if os.path.exists(get_frontend_dist_path()):
 
 # Serve frontend for all other routes (SPA fallback)
 urlpatterns += [
-    re_path(r'^(?!api/|admin/|media/).*$', serve_index, name='frontend'),
+    re_path(r'^(?!api/|django-admin/|media/|static/).*$', serve_index, name='frontend'),
 ]
 
 if settings.DEBUG:
