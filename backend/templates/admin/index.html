@@ -1,0 +1,45 @@
+{% extends 'admin/base.html' %}
+{% load i18n unfold %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block title %}Tableau de bord | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% component "unfold/helpers/site_branding.html" %}{% endcomponent %}
+{% endblock %}
+
+{% block content %}
+    {% component "unfold/components/container.html" %}
+
+        {% component "unfold/components/title.html" with class="mb-2" %}
+            Bonjour {{ request.user.first_name|default:request.user.email }}
+        {% endcomponent %}
+        {% component "unfold/components/text.html" with class="mb-8" %}
+            Voici l'activité réelle du site OPTINET.
+        {% endcomponent %}
+
+        {% component "unfold/components/flex.html" with class="gap-6 mb-8 flex-col lg:flex-row" %}
+            {% for kpi in kpis %}
+                {% component "unfold/components/card.html" with href=kpi.href title=kpi.title title_icon=kpi.icon %}
+                    {% component "unfold/components/title.html" %}{{ kpi.value }}{% endcomponent %}
+                    {% component "unfold/components/text.html" with class="mt-2" %}{{ kpi.footer }}{% endcomponent %}
+                {% endcomponent %}
+            {% endfor %}
+        {% endcomponent %}
+
+        {% component "unfold/components/card.html" with title="Visiteurs uniques — 7 derniers jours" title_icon="bar_chart" class="mb-8" %}
+            {% component "unfold/components/chart/bar.html" with data=chart_visites height=260 %}{% endcomponent %}
+        {% endcomponent %}
+
+        {% component "unfold/components/flex.html" with class="gap-6 flex-col lg:flex-row" %}
+            {% component "unfold/components/card.html" with title="Derniers messages" title_icon="mail" %}
+                {% component "unfold/components/table.html" with table=table_messages card_included=1 striped=1 %}{% endcomponent %}
+            {% endcomponent %}
+            {% component "unfold/components/card.html" with title="Dernières commandes" title_icon="shopping_cart" %}
+                {% component "unfold/components/table.html" with table=table_commandes card_included=1 striped=1 %}{% endcomponent %}
+            {% endcomponent %}
+        {% endcomponent %}
+
+    {% endcomponent %}
+{% endblock %}
