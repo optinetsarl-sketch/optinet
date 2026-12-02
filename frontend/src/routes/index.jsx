@@ -20,6 +20,7 @@ const Journal = lazy(() => import("../pages/index/Journal"));
 const ActualiteDetail = lazy(() => import("../pages/index/ActualiteDetail"));
 const Panier = lazy(() => import("../pages/index/Panier"));
 const ChristmasInTheBush = lazy(() => import("../pages/index/ChristmasInTheBush"));
+const SgpPharma = lazy(() => import("../pages/index/SgpPharma"));
 const Login = lazy(() => import("../pages/Login"));
 const Dashboard = lazy(() => import("../pages/admin/Dashboard"));
 const Users = lazy(() => import("../pages/admin/Users"));
@@ -54,6 +55,7 @@ function App() {
           <Route path="contact" element={<Contact />} />
           <Route path="portfolios" element={<Portfolios />} />
           <Route path="christmas-in-the-bush-2026" element={<ChristmasInTheBush />} />
+          <Route path="sgp-pharma" element={<SgpPharma />} />
 
         </Route>
 

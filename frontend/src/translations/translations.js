@@ -14,6 +14,7 @@ export const translations = {
     quote_request: "Demander un devis",
     projects: "Nos projets",
     christmas_project: "Noël en brousse 2026",
+    sgp_project: "SGP-PHARMA, gestion de pharmacie",
 
     // Banner & Hero (Index)
     hero_location_badge: "🇹🇬 Lomé, Togo • Solutions IT , Télécom & WEB",
@@ -207,6 +208,7 @@ export const translations = {
     quote_request: "Get a Quote",
     projects: "Our Projects",
     christmas_project: "Christmas in the Bush 2026",
+    sgp_project: "SGP-PHARMA, pharmacy management",
 
     // Banner & Hero (Index)
     hero_location_badge: "🇹🇬 Lomé, Togo • IT, Telecom & WEB Solutions",
@@ -400,6 +402,7 @@ export const translations = {
     quote_request: "获取报价",
     projects: "我们的项目",
     christmas_project: "丛林圣诞2026",
+    sgp_project: "SGP-PHARMA 药房管理系统",
 
     // Banner & Hero (Index)
     hero_location_badge: "🇹🇬 多哥洛美 • IT、电信与网络解决方案",

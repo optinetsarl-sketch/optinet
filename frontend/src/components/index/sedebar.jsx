@@ -59,7 +59,10 @@ const Navbar = () => {
     {
       to: "/christmas-in-the-bush-2026",
       label: t("projects"),
-      children: [{ to: "/christmas-in-the-bush-2026", label: t("christmas_project") }],
+      children: [
+        { to: "/sgp-pharma", label: t("sgp_project") },
+        { to: "/christmas-in-the-bush-2026", label: t("christmas_project") },
+      ],
     },
     { to: "/galerie", label: t("articles") },
   ];
