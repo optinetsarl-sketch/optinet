@@ -1,104 +1,223 @@
 #!/bin/bash
 # ============================================================
-#  Déploiement AUTOMATIQUE du site OPTINET (serveur DietPi4)
+#  Déploiement automatique du site OPTINET (serveur DietPi)
 #
-#  Cron (utilisateur hugue), toutes les 2 minutes. Lancer le script DU DÉPÔT
-#  pour que ses propres mises à jour s'appliquent automatiquement :
+#  Installation (une seule fois, utilisateur hugue) :
+#    /home/hugue/optinet_build/deploy.sh --install
+#  -> remplace l'ancienne ligne cron d'OPTINET par :
 #    */2 * * * * /home/hugue/optinet_build/deploy.sh
 #
-#  Pour chaque nouveau commit sur main :
-#    1. build de l'image Docker
-#    2. tests automatiques dans l'image   -> échec : le site n'est pas touché
+#  Autres commandes :
+#    ./deploy.sh --diagnostic   état complet (cron, verrou, disque, Docker...)
+#    ./deploy.sh --force        redéploie origin/main, même déjà en ligne
+#                               ou abandonné après 3 échecs
+#
+#  À chaque passage du cron :
+#    0. contrôles : verrou, git fetch, espace disque, base présente
+#    1. build de l'image (avec délai maximum)
+#    2. tests dans l'image        -> échec : le site n'est pas touché
 #    3. arrêt de l'ancien site + sauvegarde horodatée de la base
 #    4. démarrage de la nouvelle version
-#    5. vérification HTTP réelle (accueil + API), 90 s maximum
-#    6. échec -> rollback : ancienne version ET base d'avant les migrations
-#  Un commit qui échoue 3 fois est abandonné jusqu'au commit suivant.
-#  Relancer à la main : ./deploy.sh --force
+#    5. vérification HTTP (accueil + API), 90 s maximum
+#    6. échec -> retour à l'ancienne version ET à la base d'avant
+#
+#  Chaque passage écrit une ligne dans optinet-deploy.status : on sait
+#  toujours pourquoi un commit n'est pas en ligne, sans lire tout le journal.
 # ============================================================
 set -uo pipefail
 
-REPO=/home/hugue/optinet_build
-MEDIA=/home/hugue/optinet_media
-DBDIR=/home/hugue/optinet_db                    # contient db.sqlite3
-BACKUPS=/home/hugue/optinet_backups             # sauvegardes horodatées de la base
-ENVFILE=/home/hugue/optinet.env                 # secrets de production (hors Git)
-LOG=/home/hugue/optinet-deploy.log
-HEARTBEAT=/home/hugue/optinet-deploy.last       # preuve que le cron tourne
-DEPLOYED=/home/hugue/optinet-deployed.sha       # dernier commit DÉPLOYÉ AVEC SUCCÈS
-ATTEMPTS=/home/hugue/optinet-deploy.attempts    # "<commit> <nombre d'essais>"
+BASE=${OPTINET_HOME:-/home/hugue}
+REPO=$BASE/optinet_build
+MEDIA=$BASE/optinet_media
+DBDIR=$BASE/optinet_db                    # contient db.sqlite3
+BACKUPS=$BASE/optinet_backups             # sauvegardes horodatées de la base
+ENVFILE=$BASE/optinet.env                 # secrets de production (hors Git)
+LOG=$BASE/optinet-deploy.log              # journal détaillé
+STATUS=$BASE/optinet-deploy.status        # dernier état, une ligne
+HEARTBEAT=$BASE/optinet-deploy.last       # date du dernier passage
+DEPLOYED=$BASE/optinet-deployed.sha       # dernier commit déployé avec succès
+ATTEMPTS=$BASE/optinet-deploy.attempts    # "<commit> <nombre d'essais>"
 LOCK=/tmp/optinet-deploy.lock
+
+CONTENEUR=optinet
+RESEAU=optinet
+PORT=8000
 MAX_ESSAIS=3
 GARDER_SAUVEGARDES=10
-VERIF_ESSAIS=30                                 # 30 x 3 s = 90 s pour démarrer
+DISQUE_MIN_MO=3000                        # espace libre exigé avant un build
+DELAI_BUILD=1800                          # 30 min maximum pour le build
+DELAI_TESTS=600                           # 10 min maximum pour les tests
+VERIF_ESSAIS=30                           # 30 x 3 s = 90 s pour démarrer
 VERIF_PAUSE=3
+CRON_LIGNE="*/2 * * * * $REPO/deploy.sh"
 
-FORCE=0
-[ "${1:-}" = "--force" ] && FORCE=1
+# Empreinte du script en cours : sert à voir si un commit le modifie
+SCRIPT_SUM=$(sha1sum < "$0" 2>/dev/null | cut -d' ' -f1)
 
-log() { echo "$(date '+%Y-%m-%d %H:%M:%S') : $*" >> "$LOG"; }
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH
 
-# Empêche deux déploiements simultanés
-exec 9>"$LOCK"
-flock -n 9 || { log "deploiement deja en cours, on saute"; exit 0; }
+MODE=cron
+case "${1:-}" in
+  --force)      MODE=force ;;
+  --diagnostic) MODE=diagnostic ;;
+  --install)    MODE=install ;;
+  "")           ;;
+  *) echo "usage : $0 [--force | --diagnostic | --install]"; exit 2 ;;
+esac
 
-# Battement de coeur (prouve que le script est bien exécuté par cron)
+maintenant() { date '+%Y-%m-%d %H:%M:%S'; }
+log()    { echo "$(maintenant) : $*" >> "$LOG"; }
+statut() { echo "$(maintenant) | $*" > "$STATUS"; log "$*"; }
+dire()   { [ "$MODE" = cron ] || echo "$*"; }
+
+espace_libre_mo() {
+  local dossier
+  dossier=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker)
+  [ -d "$dossier" ] || dossier=/
+  df -Pm "$dossier" 2>/dev/null | awk 'NR==2 {print $4}'
+}
+
+# ------------------------------------------------------------
+#  --install : pose la ligne cron (sans toucher aux autres applis)
+# ------------------------------------------------------------
+if [ "$MODE" = install ]; then
+  chmod +x "$REPO/deploy.sh" 2>/dev/null || true
+  ANCIEN=$(crontab -l 2>/dev/null || true)
+  # On retire uniquement les anciennes lignes de déploiement OPTINET
+  NOUVEAU=$(printf '%s\n' "$ANCIEN" | grep -v -E 'optinet[^ ]*/deploy\.sh|optinet-deploy' | sed '/^$/d')
+  printf '%s\n%s\n' "$NOUVEAU" "$CRON_LIGNE" | sed '/^$/d' | crontab -
+  echo "Lignes OPTINET retirées :"
+  printf '%s\n' "$ANCIEN" | grep -E 'optinet[^ ]*/deploy\.sh|optinet-deploy' || echo "  (aucune)"
+  echo "Ligne installée :"
+  echo "  $CRON_LIGNE"
+  echo
+  echo "Vérification dans 2 minutes : $0 --diagnostic"
+  exit 0
+fi
+
+# ------------------------------------------------------------
+#  --diagnostic : tout ce qu'il faut pour comprendre un blocage
+# ------------------------------------------------------------
+if [ "$MODE" = diagnostic ]; then
+  echo "== Heure du serveur : $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+  echo "== Dernier passage du cron : $(cat "$HEARTBEAT" 2>/dev/null || echo 'JAMAIS')"
+  echo "== Dernier état : $(cat "$STATUS" 2>/dev/null || echo 'aucun')"
+  echo "== Commit en ligne : $(cat "$DEPLOYED" 2>/dev/null || echo 'inconnu')"
+  echo "== Essais en cours : $(cat "$ATTEMPTS" 2>/dev/null || echo 'aucun')"
+  if [ -d "$REPO/.git" ]; then
+    git -C "$REPO" fetch --quiet origin main 2>&1 | sed 's/^/   fetch : /'
+    echo "== origin/main : $(git -C "$REPO" rev-parse --short origin/main 2>/dev/null)  (dépôt local : $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null))"
+  else
+    echo "== DÉPÔT INTROUVABLE : $REPO"
+  fi
+  echo "== Cron OPTINET :"
+  crontab -l 2>/dev/null | grep -i optinet | sed 's/^/   /' || true
+  crontab -l 2>/dev/null | grep -qF "$CRON_LIGNE" || echo "   !!! ligne attendue absente : $0 --install"
+  if [ -e "$LOCK" ] && ! flock -n "$LOCK" true 2>/dev/null; then
+    echo "== Verrou OCCUPÉ (un déploiement tourne) :"
+    pgrep -af 'deploy\.sh|docker build' | sed 's/^/   /' || true
+  else
+    echo "== Verrou : libre"
+  fi
+  echo "== Espace libre pour Docker : $(espace_libre_mo) Mo (minimum $DISQUE_MIN_MO)"
+  docker system df 2>/dev/null | sed 's/^/   /'
+  echo "== Base : $(ls -l "$DBDIR/db.sqlite3" 2>/dev/null || echo 'INTROUVABLE')"
+  echo "== Secrets : $( [ -f "$ENVFILE" ] && echo "présents ($(cut -d= -f1 "$ENVFILE" | grep -v '^#' | tr '\n' ' '))" || echo 'absents')"
+  echo "== Réseau Docker $RESEAU : $(docker network inspect "$RESEAU" >/dev/null 2>&1 && echo présent || echo ABSENT)"
+  echo "== Conteneurs :"
+  docker ps -a --filter "name=$CONTENEUR" --format '   {{.Names}}  {{.Status}}  {{.CreatedAt}}' 2>/dev/null
+  echo "== Port $PORT : $(docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep ":$PORT->" | cut -d' ' -f1 | tr '\n' ' ')"
+  echo "== Fin du journal :"
+  tail -n 25 "$LOG" 2>/dev/null | sed 's/^/   /'
+  exit 0
+fi
+
+# ------------------------------------------------------------
+#  Passage normal (cron) ou --force
+# ------------------------------------------------------------
+touch "$LOG" 2>/dev/null || { echo "journal impossible à écrire : $LOG" >&2; exit 1; }
+
+# Un seul déploiement à la fois. Si le verrou est tenu, on le signale
+# (un build bloqué se voit ainsi dans le statut au lieu de rester muet).
+exec 9>>"$LOCK"
+if ! flock -n 9; then
+  AGE=$(( ( $(date +%s) - $(stat -c %Y "$LOCK" 2>/dev/null || date +%s) ) / 60 ))
+  statut "ATTENTE : un deploiement tourne deja (depuis ~${AGE} min)"
+  dire "Un déploiement tourne déjà (depuis ~${AGE} min)."
+  exit 0
+fi
+touch "$LOCK"
+
 date -u '+%Y-%m-%d %H:%M:%S UTC' > "$HEARTBEAT"
 
-# Journal limité à ~5 Mo (la sortie des builds le fait grossir vite)
-if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 5000000 ]; then
+# Journal limité à ~5 Mo
+if [ "$(stat -c %s "$LOG")" -gt 5000000 ]; then
   tail -n 3000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
 fi
 
-cd "$REPO" || { log "REPO introuvable ($REPO)"; exit 1; }
+cd "$REPO" 2>/dev/null || { statut "ERREUR : depot introuvable ($REPO)"; exit 1; }
 
 if ! git fetch --quiet origin main 2>>"$LOG"; then
-  log "git fetch ECHEC (reseau ?) — on reessaiera"
+  statut "ERREUR : git fetch impossible (reseau ou acces GitHub) - nouvel essai dans 2 min"
   exit 1
 fi
 
 REMOTE=$(git rev-parse origin/main)
 LAST=$(cat "$DEPLOYED" 2>/dev/null || echo "none")
-[ "$REMOTE" = "$LAST" ] && [ "$FORCE" = 0 ] && exit 0   # déjà en ligne
+COURT=${REMOTE:0:7}
 
-# Un commit qui a déjà échoué MAX_ESSAIS fois n'est plus retenté
+if [ "$REMOTE" = "$LAST" ] && [ "$MODE" != force ]; then
+  echo "$(maintenant) | OK : $COURT en ligne" > "$STATUS"   # pas de ligne au journal
+  exit 0
+fi
+
 ESSAIS=0
 if [ -f "$ATTEMPTS" ] && [ "$(cut -d' ' -f1 "$ATTEMPTS")" = "$REMOTE" ]; then
   ESSAIS=$(cut -d' ' -f2 "$ATTEMPTS" | tr -cd '0-9')
   ESSAIS=${ESSAIS:-0}
 fi
-[ "$FORCE" = 1 ] && ESSAIS=0
-[ "$ESSAIS" -ge "$MAX_ESSAIS" ] && exit 0
+[ "$MODE" = force ] && ESSAIS=0
+if [ "$ESSAIS" -ge "$MAX_ESSAIS" ]; then
+  echo "$(maintenant) | ABANDON : $COURT a echoue $MAX_ESSAIS fois - pousser un correctif ou lancer deploy.sh --force" > "$STATUS"
+  exit 0
+fi
 
 git reset --hard --quiet "$REMOTE" >> "$LOG" 2>&1
 
-# Si ce commit modifie deploy.sh, relancer tout de suite la NOUVELLE version
-if [ -z "${OPTINET_DEPLOY_REEXEC:-}" ] && [ "$(readlink -f "$0")" = "$REPO/deploy.sh" ]; then
+# Si ce commit modifie ce script, on relance tout de suite la nouvelle version
+# (le verrou est libéré par exec puis repris par le nouveau script).
+if [ -z "${OPTINET_DEPLOY_REEXEC:-}" ] && [ "$(sha1sum < "$REPO/deploy.sh" | cut -d' ' -f1)" != "$SCRIPT_SUM" ]; then
   export OPTINET_DEPLOY_REEXEC=1
-  exec bash "$REPO/deploy.sh" "$@"
+  log "deploy.sh modifie par $COURT : relance de la nouvelle version"
+  exec 9>&-
+  [ "$MODE" = force ] && exec bash "$REPO/deploy.sh" --force
+  exec bash "$REPO/deploy.sh"
 fi
 
 echo "$REMOTE $((ESSAIS + 1))" > "$ATTEMPTS"
 echo "==================================================" >> "$LOG"
-log "nouveau code $REMOTE (en ligne : $LAST) — essai $((ESSAIS + 1))/$MAX_ESSAIS"
+statut "EN COURS : $COURT (en ligne : ${LAST:0:7}) - essai $((ESSAIS + 1))/$MAX_ESSAIS"
+dire "Déploiement de $COURT, essai $((ESSAIS + 1))/$MAX_ESSAIS. Journal : $LOG"
 
 echec() {
-  log "ECHEC : $*"
+  local msg="ECHEC $COURT (essai $((ESSAIS + 1))/$MAX_ESSAIS) : $*"
   if [ $((ESSAIS + 1)) -ge "$MAX_ESSAIS" ]; then
-    log "ABANDON de $REMOTE apres $MAX_ESSAIS essais : poussez un correctif (ou ./deploy.sh --force)"
+    msg="$msg - ABANDON, pousser un correctif ou deploy.sh --force"
   else
-    log "nouvelle tentative au prochain cycle"
+    msg="$msg - nouvel essai dans 2 min"
   fi
+  statut "$msg"
+  dire "$msg"
   exit 1
 }
 
 relancer_ancien() {
-  docker rm -f optinet >/dev/null 2>&1 || true
-  docker rename optinet_old optinet >/dev/null 2>&1 || true
-  docker start optinet >/dev/null 2>&1 || true
+  docker rm -f "$CONTENEUR" >/dev/null 2>&1 || true
+  docker rename "${CONTENEUR}_old" "$CONTENEUR" >/dev/null 2>&1 || true
+  docker start "$CONTENEUR" >/dev/null 2>&1 || true
 }
 
-# Secrets de production : créés une seule fois, lisibles par ce seul utilisateur
+# Secrets : créés une seule fois, lisibles par ce seul utilisateur
 if [ ! -f "$ENVFILE" ]; then
   ( umask 077
     printf '# Genere par deploy.sh le %s - ne pas versionner\nDJANGO_SECRET_KEY=%s\n' \
@@ -107,28 +226,53 @@ if [ ! -f "$ENVFILE" ]; then
 fi
 
 # La base doit exister : sinon le site repartirait sur une base vide
-mkdir -p "$DBDIR" "$BACKUPS"
-[ -f "$DBDIR/db.sqlite3" ] || echec "base introuvable ($DBDIR/db.sqlite3) — site inchange"
+mkdir -p "$DBDIR" "$BACKUPS" "$MEDIA"
+[ -f "$DBDIR/db.sqlite3" ] || echec "base introuvable ($DBDIR/db.sqlite3) - site inchange"
 
-# 1. Build
-docker build -f Dockerfile -t optinet:new . >> "$LOG" 2>&1 \
-  || echec "build Docker — site inchange"
+# Le réseau Docker est recréé s'il a disparu
+docker network inspect "$RESEAU" >/dev/null 2>&1 \
+  || docker network create "$RESEAU" >> "$LOG" 2>&1 \
+  || echec "reseau Docker $RESEAU impossible a creer - site inchange"
+
+# Espace disque : on fait le ménage des images inutiles avant d'abandonner
+LIBRE=$(espace_libre_mo); LIBRE=${LIBRE:-0}
+if [ "$LIBRE" -lt "$DISQUE_MIN_MO" ]; then
+  log "espace libre faible (${LIBRE} Mo) : nettoyage des images et du cache inutilises"
+  docker image prune -f >> "$LOG" 2>&1 || true
+  docker builder prune -f --filter until=72h >> "$LOG" 2>&1 || true
+  LIBRE=$(espace_libre_mo); LIBRE=${LIBRE:-0}
+  [ "$LIBRE" -ge "$DISQUE_MIN_MO" ] \
+    || echec "disque presque plein (${LIBRE} Mo libres, ${DISQUE_MIN_MO} exiges) - site inchange"
+fi
+
+# 1. Build (délai maximum : un build bloqué ne garde pas le verrou indéfiniment)
+log "build de l'image ($LIBRE Mo libres)"
+timeout "$DELAI_BUILD" docker build -f Dockerfile -t optinet:new . >> "$LOG" 2>&1 \
+  || echec "build Docker (erreur ou plus de $((DELAI_BUILD / 60)) min) - site inchange"
 
 # 2. Tests (base de test en mémoire : la vraie base n'est pas touchée)
-docker run --rm --env-file "$ENVFILE" optinet:new \
+log "tests automatiques"
+timeout "$DELAI_TESTS" docker run --rm --env-file "$ENVFILE" optinet:new \
   python manage.py test OPTINET --noinput >> "$LOG" 2>&1 \
-  || echec "tests automatiques — site inchange"
+  || echec "tests automatiques - site inchange (detail dans $LOG)"
 
 # 3. Arrêt de l'ancien site (gardé en secours) puis sauvegardes
-docker rm -f optinet_old >/dev/null 2>&1 || true
-docker stop optinet      >/dev/null 2>&1 || true
-docker rename optinet optinet_old >/dev/null 2>&1 || true
+docker rm -f "${CONTENEUR}_old" >/dev/null 2>&1 || true
+docker stop "$CONTENEUR"        >/dev/null 2>&1 || true
+docker rename "$CONTENEUR" "${CONTENEUR}_old" >/dev/null 2>&1 || true
+
+# Un autre conteneur sur le port 8000 ferait échouer le démarrage : on le nomme
+OCCUPANT=$(docker ps --format '{{.Names}} {{.Ports}}' | grep ":$PORT->" | cut -d' ' -f1 | head -1)
+if [ -n "$OCCUPANT" ]; then
+  relancer_ancien
+  echec "port $PORT deja pris par le conteneur '$OCCUPANT' - ancienne version relancee"
+fi
 
 # Site arrêté : la copie de la base est cohérente
 SAUVEGARDE="$BACKUPS/db-$(date '+%Y%m%d-%H%M%S')-${LAST:0:7}.sqlite3"
 if ! cp -p "$DBDIR/db.sqlite3" "$SAUVEGARDE"; then
   relancer_ancien
-  echec "sauvegarde de la base impossible — ancienne version relancee"
+  echec "sauvegarde de la base impossible - ancienne version relancee"
 fi
 log "base sauvegardee : $SAUVEGARDE"
 
@@ -137,16 +281,19 @@ cp -r "$MEDIA" "${MEDIA}_prev" 2>/dev/null || true
 
 # 4. Nouvelle version. Le DOSSIER de la base est monté (et pas le fichier seul)
 #    pour que le journal SQLite survive à une coupure de courant.
-docker run -d --name optinet --network optinet -p 8000:8000 --restart unless-stopped \
-  --env-file "$ENVFILE" \
-  -e SQLITE_PATH=/app/data/db.sqlite3 \
-  -v "$MEDIA":/app/media \
-  -v "$DBDIR":/app/data \
-  optinet:new >> "$LOG" 2>&1
+if ! docker run -d --name "$CONTENEUR" --network "$RESEAU" -p "$PORT:8000" --restart unless-stopped \
+      --env-file "$ENVFILE" \
+      -e SQLITE_PATH=/app/data/db.sqlite3 \
+      -v "$MEDIA":/app/media \
+      -v "$DBDIR":/app/data \
+      optinet:new >> "$LOG" 2>&1; then
+  relancer_ancien
+  echec "demarrage du conteneur impossible (voir $LOG) - ancienne version relancee"
+fi
 
 # 5. Vérification réelle : page d'accueil + API (donc base et migrations OK)
 site_repond() {
-  docker exec optinet python -c "
+  docker exec "$CONTENEUR" python -c "
 import urllib.request
 for url in ('http://127.0.0.1:8000/', 'http://127.0.0.1:8000/api/produits/'):
     urllib.request.urlopen(urllib.request.Request(url, headers={'X-Forwarded-Proto': 'https'}), timeout=5)
@@ -158,16 +305,16 @@ for _ in $(seq 1 "$VERIF_ESSAIS"); do
   if site_repond; then EN_LIGNE=1; break; fi
 done
 
-# 6. Rollback : ancienne version + base d'avant les migrations
+# 6. Retour arrière : ancienne version + base d'avant les migrations
 if [ "$EN_LIGNE" != 1 ]; then
-  log "le nouveau site ne repond pas -> ROLLBACK (dernieres lignes du conteneur :)"
-  docker logs --tail 40 optinet >> "$LOG" 2>&1 || true
-  docker rm -f optinet >/dev/null 2>&1 || true
+  log "le nouveau site ne repond pas -> retour arriere (dernieres lignes du conteneur :)"
+  docker logs --tail 40 "$CONTENEUR" >> "$LOG" 2>&1 || true
+  docker rm -f "$CONTENEUR" >/dev/null 2>&1 || true
   rm -f "$DBDIR/db.sqlite3-journal" "$DBDIR/db.sqlite3-wal" "$DBDIR/db.sqlite3-shm"
   cp -p "$SAUVEGARDE" "$DBDIR/db.sqlite3" \
     || log "!!! restauration de la base impossible : copier $SAUVEGARDE a la main"
   relancer_ancien
-  echec "deploiement annule, ancienne version relancee"
+  echec "le nouveau site ne repond pas - ancienne version et ancienne base relancees"
 fi
 
 # Succès : on mémorise le commit et on fait le ménage
@@ -175,4 +322,5 @@ echo "$REMOTE" > "$DEPLOYED"
 rm -f "$ATTEMPTS"
 docker image prune -f >/dev/null 2>&1 || true
 ls -1t "$BACKUPS"/db-*.sqlite3 2>/dev/null | tail -n +$((GARDER_SAUVEGARDES + 1)) | xargs -r rm -f
-log "✅ deploiement reussi ($REMOTE)"
+statut "OK : $COURT deploye avec succes"
+dire "Déploiement réussi : $COURT est en ligne."
