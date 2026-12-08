@@ -124,7 +124,16 @@ npm run dev
 
 ## ⚙️ Variables d'Environnement
 
-### Backend (`backend/.env`)
+### Backend — réglages locaux (`backend/.env.local`, non versionné)
+`DEBUG` est désactivé par défaut. Pour développer, créez `backend/.env.local` :
+```env
+DJANGO_DEBUG=True
+# DJANGO_SECRET_KEY=une-valeur-aleatoire  (facultatif en local)
+```
+En production, `deploy.sh` crée `/home/hugue/optinet.env` (clé secrète générée
+automatiquement) et le passe au conteneur. Voir `backend/.env.example`.
+
+### Backend (`backend/.env`, versionné : aucun secret)
 ```env
 # Utiliser SQLite en local (True) ou PostgreSQL en production (False)
 USE_SQLITE=True

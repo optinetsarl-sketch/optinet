@@ -18,7 +18,6 @@ from django import dispatch
 from django.urls import include, path, re_path
 from django.contrib import admin
 from django.conf import settings
-from django.conf.urls.static import static
 from django.views.generic import TemplateView
 from django.http import FileResponse, HttpResponse
 from django.views.decorators.clickjacking import xframe_options_exempt
@@ -148,8 +147,11 @@ urlpatterns += [
     re_path(r'^(?!api/|admin/|media/).*$', serve_index, name='frontend'),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
+# Médias envoyés par l'admin (photos produits, journal, portfolio).
+# static() ne fonctionne qu'avec DEBUG=True : on déclare la route explicitement
+# pour que les images restent servies en production (DEBUG=False).
+from django.views.static import serve as media_serve
+
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', media_serve, {'document_root': settings.MEDIA_ROOT}),
+]

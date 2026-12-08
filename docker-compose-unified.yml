@@ -10,7 +10,7 @@ services:
       - ./backend/static:/app/static
     environment:
       DJANGO_ALLOWED_HOSTS: "*"
-      DEBUG: "False"
+      DJANGO_DEBUG: "False"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/"]

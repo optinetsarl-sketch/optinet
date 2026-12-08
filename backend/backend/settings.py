@@ -12,23 +12,42 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+import warnings
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from the backend .env file
+# Variables d'environnement, par ordre de priorité :
+#   1. l'environnement réel (en production : docker run --env-file, voir deploy.sh)
+#   2. backend/.env.local — réglages et secrets du poste de développement (non versionné)
+#   3. backend/.env — réglages communs (versionné : n'y mettre AUCUN secret)
+load_dotenv(BASE_DIR / '.env.local')
 load_dotenv(BASE_DIR / '.env')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+def _env_bool(name, default=False):
+    valeur = os.getenv(name)
+    if valeur is None:
+        return default
+    return valeur.strip().lower() in ("1", "true", "yes", "on", "oui")
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-d+!^(#$gu=8%flrx1s680pkn6h2df$d&%9#8@=jk%2*5&ydo6y'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG est désactivé par défaut (production). En local, mettre
+# DJANGO_DEBUG=True dans backend/.env.local.
+DEBUG = _env_bool("DJANGO_DEBUG", default=False)
+
+# La clé secrète signe aussi les jetons JWT : elle doit venir de l'environnement.
+# L'ancienne clé, publiée sur GitHub, ne sert plus que de solution de repli
+# pour ne pas casser un serveur qui n'a pas encore DJANGO_SECRET_KEY.
+_CLE_PUBLIQUE_COMPROMISE = 'django-insecure-d+!^(#$gu=8%flrx1s680pkn6h2df$d&%9#8@=jk%2*5&ydo6y'
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or _CLE_PUBLIQUE_COMPROMISE
+if SECRET_KEY == _CLE_PUBLIQUE_COMPROMISE and not DEBUG:
+    warnings.warn(
+        "DJANGO_SECRET_KEY n'est pas définie : la clé publiée sur GitHub est utilisée. "
+        "N'importe qui peut forger un jeton d'administration tant qu'elle n'est pas remplacée.",
+        RuntimeWarning,
+    )
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
@@ -49,14 +68,26 @@ USE_X_FORWARDED_HOST = True
 # CONFIGURATION POUR PRODUCTION AVEC HTTPS
 # ======================================================
 
-# Pour HTTPS en production
+# Cookies (admin Django) envoyés uniquement en HTTPS en production
 if not DEBUG:
-    SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31536000
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
+
+# Le proxy (nginx) termine déjà le HTTPS. La redirection et HSTS côté Django
+# sont à activer explicitement, une fois vérifié que le proxy transmet bien
+# X-Forwarded-Proto: https (sinon boucle de redirection).
+SECURE_SSL_REDIRECT = _env_bool("DJANGO_SSL_REDIRECT", default=False)
+SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "0"))
+
+# En production, afficher les erreurs serveur dans les logs du conteneur
+# (sans DEBUG, Django ne les écrit plus nulle part par défaut).
+if not DEBUG:
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler", "level": "ERROR"}},
+        "root": {"handlers": ["console"], "level": "WARNING"},
+    }
 
 # Domaines autorisés pour CSRF
 CSRF_TRUSTED_ORIGINS = [
@@ -240,6 +271,10 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
      ),
+    # Fermé par défaut : une vue publique doit déclarer AllowAny explicitement.
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticated",
+    ),
  }
 
 # Configuration du timeout JWT (30 minutes)

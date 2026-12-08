@@ -4,3 +4,5 @@ backend/venv_win/
 __pycache__/
 *.py[cod]
 backend/db.sqlite3
+# Réglages et secrets locaux (voir backend/.env.example)
+.env.local

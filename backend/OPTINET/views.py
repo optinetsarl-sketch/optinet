@@ -19,30 +19,47 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.exceptions import PermissionDenied
+from .permissions import EstAdmin, LectureConnecteEcritureAdmin
 
 # User
+# Les comptes ne sont créés que par un administrateur (plus d'inscription publique).
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
+    permission_classes = [EstAdmin]
 
 class UserCreateView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [EstAdmin]
 
 class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [LectureConnecteEcritureAdmin]
+
+    def perform_update(self, serializer):
+        if serializer.instance.pk == self.request.user.pk and serializer.validated_data.get("is_active") is False:
+            raise PermissionDenied("Vous ne pouvez pas désactiver votre propre compte.")
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        if instance.pk == self.request.user.pk:
+            raise PermissionDenied("Vous ne pouvez pas supprimer votre propre compte.")
+        instance.delete()
 
 class UserToggleStatusView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [EstAdmin]
 
     def post(self, request, pk):
         try:
             user = User.objects.get(pk=pk)
         except User.DoesNotExist:
             return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+        self.check_object_permissions(request, user)
+        if user.pk == request.user.pk:
+            raise PermissionDenied("Vous ne pouvez pas désactiver votre propre compte.")
         user.is_active = not user.is_active
         user.save()
         return Response({"id": user.id, "is_active": user.is_active}, status=status.HTTP_200_OK)
@@ -181,7 +198,7 @@ class CategorieDetailView(generics.RetrieveUpdateDestroyAPIView):
 class PortfolioListCreateView(generics.ListCreateAPIView):
     queryset = Portfolio.objects.all()
     serializer_class = PortfolioSerializer
-    # permission_classes = [IsAuthenticatedOrReadOnly]    
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 class PortfolioDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Portfolio.objects.all()
@@ -213,30 +230,31 @@ class PhotoDeleteView(generics.DestroyAPIView):
     serializer_class = PhotoSerializer
     permission_classes = [IsAuthenticated]    
 
+# Carnet d'adresses : réservé à l'équipe connectée
 class ContactListView(generics.ListAPIView):
-
     queryset = Contact.objects.all().order_by("-created_at")
     serializer_class = ContactSerializer
+    permission_classes = [IsAuthenticated]
 
 class ContactCreateView(generics.CreateAPIView):
-
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
+    permission_classes = [IsAuthenticated]
 
 class ContactDetailView(generics.RetrieveAPIView):
-
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
+    permission_classes = [IsAuthenticated]
 
 class ContactUpdateView(generics.UpdateAPIView):
-
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
+    permission_classes = [IsAuthenticated]
 
 class ContactDeleteView(generics.DestroyAPIView):
-
     queryset = Contact.objects.all()
     serializer_class = ContactSerializer
+    permission_classes = [IsAuthenticated]
 
 
 # ---------- Produits (boutique e-commerce) ----------

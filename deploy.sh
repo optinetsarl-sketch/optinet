@@ -15,6 +15,8 @@ LOG=/home/hugue/optinet-deploy.log
 HEARTBEAT=/home/hugue/optinet-deploy.last     # preuve que le cron tourne
 DEPLOYED=/home/hugue/optinet-deployed.sha     # dernier commit DÉPLOYÉ AVEC SUCCÈS
 LOCK=/tmp/optinet-deploy.lock
+# Secrets de production (hors dépôt Git) passés au conteneur : DJANGO_SECRET_KEY, etc.
+ENVFILE=/home/hugue/optinet.env
 
 # Empêche deux déploiements simultanés (log si déjà en cours)
 exec 9>"$LOCK"
@@ -54,7 +56,18 @@ docker rm -f optinet_old >/dev/null 2>&1 || true
 docker stop optinet    >/dev/null 2>&1 || true
 docker rename optinet optinet_old >/dev/null 2>&1 || true
 mkdir -p /home/hugue/optinet_db
+
+# Premier passage : génère une clé secrète Django propre au serveur (lisible
+# par ce seul utilisateur). Les déploiements suivants réutilisent la même clé.
+if [ ! -f "$ENVFILE" ]; then
+  ( umask 077
+    printf '# Genere par deploy.sh le %s - ne pas versionner\nDJANGO_SECRET_KEY=%s\n' \
+      "$(date -u '+%Y-%m-%d')" "$(head -c 48 /dev/urandom | base64 | tr -d '\n')" > "$ENVFILE" )
+  echo "$(date) : $ENVFILE cree avec une nouvelle DJANGO_SECRET_KEY" >> "$LOG"
+fi
+
 docker run -d --name optinet --network optinet -p 8000:8000 --restart unless-stopped \
+  --env-file "$ENVFILE" \
   -v "$MEDIA":/app/media \
   -v /home/hugue/optinet_db/db.sqlite3:/app/db.sqlite3 optinet:new >> "$LOG" 2>&1
 

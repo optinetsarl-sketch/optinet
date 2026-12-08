@@ -1,3 +1,5 @@
+from django.contrib.auth import password_validation
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from .models import Photo, User,Portfolio, Categorie, Message
 from .models import Contact, Produit, PhotoProduit, Actualite, PhotoActualite
@@ -17,6 +19,19 @@ class RegisterSerializer(serializers.ModelSerializer):
             "role",
             "telephone",
         ]
+
+    def validate(self, attrs):
+        # Applique les règles AUTH_PASSWORD_VALIDATORS (longueur, mots de passe courants...)
+        candidat = User(
+            email=attrs.get("email", ""),
+            first_name=attrs.get("first_name", ""),
+            last_name=attrs.get("last_name", ""),
+        )
+        try:
+            password_validation.validate_password(attrs.get("password"), candidat)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({"password": list(e.messages)})
+        return attrs
 
     def create(self, validated_data):
 
