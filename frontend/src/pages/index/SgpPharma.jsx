@@ -295,6 +295,14 @@ const COPY = {
   },
 };
 
+// Empêche le retour à la ligne au milieu de « SGP-PHARMA » (coupure « SGP- / PHARMA » sur mobile)
+const BRAND = "SGP-PHARMA";
+function nb(text) {
+  return text.split(BRAND).flatMap((part, i) =>
+    i === 0 ? [part] : [<span key={i} className="sgp-nowrap">{BRAND}</span>, part]
+  );
+}
+
 function Dots({ title }) {
   return (
     <div className="sgp-win__bar">
@@ -431,7 +439,7 @@ function StockMock() {
         </div>
         {STOCK.map(([name, lot, date, qty, tag, tone]) => (
           <div key={lot} className="sgp-table__row" role="row">
-            <b>{name}</b><span>{lot}</span><span>{date}</span><span className="r">{qty}</span>
+            <b>{name}</b><span data-label="LOT">{lot}</span><span data-label="PÉR.">{date}</span><span className="r" data-label="QTÉ">{qty}</span>
             <span><Pill tone={tone}>{tag}</Pill></span>
           </div>
         ))}
@@ -492,7 +500,7 @@ export default function SgpPharma() {
           <div className="sgp-hero__text">
             <span className="sgp-badge">{c.pill}</span>
             <h1>{c.h1}</h1>
-            <p>{c.lead}</p>
+            <p>{nb(c.lead)}</p>
             <div className="sgp-actions">
               <a className="sgp-btn sgp-btn--primary" href="#contact">{c.cta1}</a>
               <a className="sgp-btn sgp-btn--ghost" href="#apercu">{c.cta2}</a>
@@ -507,7 +515,7 @@ export default function SgpPharma() {
       <section className="sgp-wrap sgp-promises">
         {c.promises.map(([title, text], i) => (
           <div key={title} className={`sgp-promise${i === 0 ? " is-lead" : ""}`}>
-            <h3>{title}{i === 0 && <span className="sgp-soon">{c.soon}</span>}</h3>
+            <h3 className="sgp-h3-tag">{title}{i === 0 && <span className="sgp-soon">{c.soon}</span>}</h3>
             <p>{text}</p>
           </div>
         ))}
@@ -519,7 +527,7 @@ export default function SgpPharma() {
           <div>
             <span className="sgp-soon sgp-soon--big">{c.soon}</span>
             <h2>{c.insTitle}</h2>
-            <p className="sgp-lead">{c.insLead}</p>
+            <p className="sgp-lead">{nb(c.insLead)}</p>
             <ul className="sgp-checks">
               {c.insItems.map((item) => <li key={item}>{item}</li>)}
             </ul>
@@ -535,8 +543,8 @@ export default function SgpPharma() {
       {/* Pour qui */}
       <section className="sgp-band">
         <div className="sgp-wrap">
-          <h2 className="sgp-center">{c.audTitle}</h2>
-          <div className="sgp-cards sgp-cards--3">
+          <h2 className="sgp-center">{nb(c.audTitle)}</h2>
+          <div className="sgp-cards sgp-cards--3 sgp-cards--trio">
             {c.audiences.map(([title, text]) => (
               <div key={title} className="sgp-card"><h3>{title}</h3><p>{text}</p></div>
             ))}
@@ -559,11 +567,11 @@ export default function SgpPharma() {
         <div className="sgp-wrap">
           <h2 className="sgp-center">{c.modTitle}</h2>
           <p className="sgp-lead sgp-center">{c.modLead}</p>
-          <div className="sgp-cards sgp-cards--3">
+          <div className="sgp-cards sgp-cards--mods">
             {c.modules.map(([title, text], i) => (
-              <div key={title} className={`sgp-card${i === 2 ? " sgp-card--feature" : ""}`}>
+              <div key={title} className={`sgp-card sgp-card--mod${i === 2 ? " sgp-card--feature" : ""}`}>
                 <div className="sgp-icon"><ModuleIcon d={MODULE_ICONS[i]} /></div>
-                <h3>{title}{i === 2 && <span className="sgp-soon">{c.soon}</span>}</h3>
+                <h3 className="sgp-h3-tag">{title}{i === 2 && <span className="sgp-soon">{c.soon}</span>}</h3>
                 <p>{text}</p>
               </div>
             ))}
@@ -587,7 +595,7 @@ export default function SgpPharma() {
         <div className="sgp-offline">
           <div>
             <h2>{c.offTitle}</h2>
-            <p>{c.offText}</p>
+            <p>{nb(c.offText)}</p>
           </div>
           <a className="sgp-btn sgp-btn--light" href="#contact">{c.offCta}</a>
         </div>
@@ -598,7 +606,7 @@ export default function SgpPharma() {
         <div className="sgp-wrap">
           <h2 className="sgp-center">{c.planTitle}</h2>
           <p className="sgp-lead sgp-center">{c.planLead}</p>
-          <div className="sgp-cards sgp-cards--3 sgp-plans">
+          <div className="sgp-cards sgp-cards--3 sgp-cards--trio sgp-plans">
             {c.plans.map((p) => {
               const price = PLAN_PRICES[p.key];
               return (
@@ -619,7 +627,7 @@ export default function SgpPharma() {
 
           <div className="sgp-option">
             <div>
-              <h3>{c.optName}<span className="sgp-soon">{c.soon}</span></h3>
+              <h3 className="sgp-h3-tag">{c.optName}<span className="sgp-soon">{c.soon}</span></h3>
               <p>{c.optText}</p>
               <strong>{c.optIncluded}</strong>
             </div>
@@ -650,7 +658,7 @@ export default function SgpPharma() {
       {/* Contact */}
       <section id="contact" className="sgp-wrap sgp-section sgp-section--tight">
         <div className="sgp-cta">
-          <h2>{c.ctaTitle}</h2>
+          <h2>{nb(c.ctaTitle)}</h2>
           <p>{c.ctaText}</p>
           <div className="sgp-actions sgp-actions--center">
             <a className="sgp-btn sgp-btn--light" href={`tel:${CONTACT_PHONE}`}>{c.ctaCall} {CONTACT_PHONE_DISPLAY}</a>

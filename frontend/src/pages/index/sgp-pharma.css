@@ -17,8 +17,10 @@
   overflow-x: hidden;
 }
 .sgp-page *, .sgp-page *::before, .sgp-page *::after { box-sizing: border-box; }
-.sgp-page h1, .sgp-page h2, .sgp-page h3 { color: var(--sg-white); line-height: 1.2; margin: 0; }
-.sgp-page p { margin: 0; }
+.sgp-page h1, .sgp-page h2, .sgp-page h3 { color: var(--sg-white); line-height: 1.2; }
+/* Remise à zéro à faible priorité : les marges des classes (.sgp-lead, .sgp-note…) doivent pouvoir s'appliquer */
+.sgp-page :where(h1, h2, h3, p) { margin: 0; }
+.sgp-nowrap { white-space: nowrap; }
 .sgp-page h1 { font-size: clamp(2rem, 4.4vw, 3.3rem); font-weight: 800; letter-spacing: -0.02em; }
 .sgp-page h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.01em; }
 .sgp-page h3 { font-size: 1.05rem; font-weight: 700; }
@@ -46,7 +48,8 @@
 .sgp-btn--block { display: flex; width: 100%; margin-top: auto; }
 
 /* Hero */
-.sgp-hero { padding: 64px 0 40px; background: radial-gradient(ellipse at 80% 0%, rgba(34, 197, 94, 0.16), transparent 55%), var(--sg-bg); }
+/* La barre de navigation du site est fixe (≈78 px) : le haut du hero doit passer dessous */
+.sgp-hero { padding: 124px 0 48px; background: radial-gradient(ellipse at 80% 0%, rgba(34, 197, 94, 0.16), transparent 55%), var(--sg-bg); }
 .sgp-hero__grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
 .sgp-hero__text p { margin-top: 18px; font-size: 1.05rem; max-width: 560px; }
 .sgp-hero__by { margin-top: 18px; font-size: 0.85rem; opacity: 0.7; }
@@ -55,6 +58,9 @@
 /* Pastilles et mentions */
 .sgp-soon { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #052e16; background: #86efac; vertical-align: middle; }
 .sgp-soon--big { margin: 0 0 14px; font-size: 0.78rem; padding: 4px 12px; }
+/* Titre suivi d'une pastille : la pastille passe proprement à la ligne, alignée à gauche */
+.sgp-h3-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sgp-h3-tag .sgp-soon { margin-left: 0; }
 .sgp-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
 .sgp-pill--green { background: #dcfce7; color: #14532d; }
 .sgp-pill--orange { background: #fef3c7; color: #92400e; }
@@ -80,6 +86,9 @@
 .sgp-card { background: var(--sg-card); border: 1px solid var(--sg-line); border-radius: 14px; padding: 22px; }
 .sgp-card p { margin-top: 8px; font-size: 0.93rem; }
 .sgp-card--feature { border-color: rgba(34, 197, 94, 0.55); }
+/* Modules (10 cartes) : la dernière ligne incomplète est centrée au lieu de rester collée à gauche */
+.sgp-cards--mods { display: flex; flex-wrap: wrap; justify-content: center; }
+.sgp-cards--mods > * { flex: 0 1 calc((100% - 36px) / 3); }
 .sgp-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; margin-bottom: 14px; color: var(--sg-green); background: rgba(34, 197, 94, 0.12); }
 
 /* Étapes */
@@ -131,7 +140,8 @@
 .sgp-tile.is-selected { border-color: #16a34a; background: #f0fdf4; }
 .sgp-tile b { display: block; font-size: 11px; color: #111827; }
 .sgp-tile small { color: #6b7280; font-size: 9.5px; }
-.sgp-tile div { display: flex; justify-content: space-between; margin-top: 6px; font-size: 9.5px; color: #6b7280; }
+.sgp-tile div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; margin-top: 6px; font-size: 9.5px; color: #6b7280; }
+.sgp-tile em, .sgp-tile span { white-space: nowrap; }
 .sgp-tile em { font-style: normal; font-weight: 800; color: #166534; }
 .sgp-pos__right { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .sgp-cartline { display: flex; justify-content: space-between; gap: 6px; padding-bottom: 5px; border-bottom: 1px dashed #e5e7eb; }
@@ -220,22 +230,69 @@
 .sgp-cta p { margin: 12px auto 0; max-width: 620px; }
 .sgp-cta__addr { margin-top: 22px; font-size: 0.85rem; opacity: 0.8; }
 
-/* Adaptation écrans étroits */
+/* Adaptation écrans */
+
+/* Grand écran, en deux colonnes : les fenêtres de démonstration n'ont que la moitié de la largeur */
+@media (min-width: 1181px) {
+  .sgp-hero .sgp-kpis { grid-template-columns: repeat(2, 1fr); }
+  .sgp-hero .sgp-mock__row { grid-template-columns: 1fr 1fr; }
+  .sgp-shots .sgp-tiles { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Petits écrans d'ordinateur et tablettes paysage : en deux colonnes, les captures
+   du hero et de la caisse sont trop serrées (montants coupés en deux lignes). */
+@media (max-width: 1180px) {
+  .sgp-hero__grid, .sgp-shots { grid-template-columns: 1fr; }
+  .sgp-hero__shot { max-width: 820px; }
+}
 @media (max-width: 980px) {
-  .sgp-hero__grid, .sgp-ins-grid, .sgp-shots { grid-template-columns: 1fr; }
+  .sgp-ins-grid { grid-template-columns: 1fr; }
   .sgp-promises, .sgp-steps, .sgp-cards--4 { grid-template-columns: repeat(2, 1fr); }
   .sgp-cards--3 { grid-template-columns: repeat(2, 1fr); }
+  .sgp-cards--mods > * { flex-basis: calc((100% - 18px) / 2); }
+  /* Trois cartes sur deux colonnes laissaient une carte orpheline : une seule colonne centrée */
+  .sgp-cards--trio { grid-template-columns: 1fr; max-width: 620px; margin-left: auto; margin-right: auto; }
   .sgp-offline, .sgp-option { flex-direction: column; align-items: flex-start; }
   .sgp-option__price { text-align: left; }
 }
 @media (max-width: 640px) {
+  .sgp-hero { padding: 100px 0 32px; }
   .sgp-section, .sgp-band { padding-top: 48px; padding-bottom: 48px; }
   .sgp-promises, .sgp-steps, .sgp-cards--3, .sgp-cards--4 { grid-template-columns: 1fr; }
+  .sgp-cards--mods > * { flex-basis: 100%; }
+
+  /* Boutons pleine largeur : plus faciles à toucher et alignés */
+  .sgp-actions .sgp-btn, .sgp-offline .sgp-btn { width: 100%; }
+  .sgp-badge { font-size: 0.75rem; }
+
+  /* Modules : icône à gauche du titre, la liste de 10 cartes devient deux fois moins haute */
+  .sgp-card--mod { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; align-items: start; padding: 18px; }
+  .sgp-card--mod .sgp-icon { grid-row: span 2; margin-bottom: 0; }
+  .sgp-card--mod p { margin-top: 4px; }
+
+  /* Fenêtres de démonstration */
   .sgp-win__body { grid-template-columns: 1fr; }
   .sgp-win__nav { display: none; }
   .sgp-kpis { grid-template-columns: repeat(2, 1fr); }
   .sgp-pos, .sgp-mock__row { grid-template-columns: 1fr; }
-  .sgp-table__head, .sgp-table__row { grid-template-columns: 1.6fr 0.7fr 1fr 0.5fr; }
-  .sgp-table__head span:last-child, .sgp-table__row span:last-child { display: none; }
+  .sgp-tiles { grid-template-columns: repeat(2, 1fr); }
+
+  /* Tableau des lots : chaque lot sur deux lignes, le statut FEFO reste visible */
+  .sgp-table__head { display: none; }
+  .sgp-table__row {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "name name status" "lot date qty";
+    gap: 4px 10px;
+  }
+  .sgp-table__row > :nth-child(1) { grid-area: name; }
+  .sgp-table__row > :nth-child(2) { grid-area: lot; }
+  .sgp-table__row > :nth-child(3) { grid-area: date; }
+  .sgp-table__row > :nth-child(4) { grid-area: qty; }
+  .sgp-table__row > :nth-child(5) { grid-area: status; justify-self: end; }
+  .sgp-table__row > [data-label] { font-size: 11px; color: #4b5563; }
+  .sgp-table__row > [data-label]::before { content: attr(data-label) " "; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; color: #9ca3af; }
+
   .sgp-offline { padding: 26px; }
+  .sgp-option { padding: 22px 20px; }
+  .sgp-cta { padding: 36px 20px; border-radius: 18px; }
 }
