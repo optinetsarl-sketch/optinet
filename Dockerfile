@@ -8,10 +8,16 @@ RUN npm config set fetch-timeout 120000 && \
     npm config set fetch-retry-maxtimeout 120000 && \
     npm install
 COPY frontend/ .
-RUN npm run build
+# Par défaut, le site appelle l'API définie dans frontend/.env (production).
+# Pour une image de test locale : --build-arg API_LOCALE=1 (le site appelle
+# l'API du même conteneur, quelle que soit son adresse).
+ARG API_LOCALE=0
+RUN if [ "$API_LOCALE" = "1" ]; then VITE_API_URL= npm run build; else npm run build; fi
 
 # Stage 2: Build backend (Django serves both)
-FROM python:3.12-slim
+FROM python:3.13-slim
+
+# 3.13 minimum : exigé par django-unfold 0.111 (voir backend/requirements.txt)
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1

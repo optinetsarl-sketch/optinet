@@ -7,3 +7,5 @@ build
 .DS_Store
 .git
 **/.env.local
+# Base de données : jamais dans l image (montée par deploy.sh)
+**/*.sqlite3

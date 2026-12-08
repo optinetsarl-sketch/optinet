@@ -1,10 +1,15 @@
+from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from .models import Contact, User
 
 MOT_DE_PASSE = "Optinet-Test-2026!"
 
+# Hachage rapide pendant les tests (lancés par deploy.sh sur le Raspberry Pi)
+HACHAGE_RAPIDE = override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 
+
+@HACHAGE_RAPIDE
 class AccesPublicTests(APITestCase):
     """Ce qui doit rester ouvert aux visiteurs, et ce qui ne doit plus l'être."""
 
@@ -51,6 +56,7 @@ class AccesPublicTests(APITestCase):
         self.assertEqual(r.status_code, 401)
 
 
+@HACHAGE_RAPIDE
 class GestionComptesTests(APITestCase):
     def setUp(self):
         self.dg = User.objects.create_user("dg@example.com", MOT_DE_PASSE, role="DG")
