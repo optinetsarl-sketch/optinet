@@ -8,7 +8,7 @@ from unfold.decorators import display
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from .models import (
-    Actualite, Categorie, CategorieProduit, Commande, LigneCommande, Message,
+    Actualite, Categorie, CategorieProduit, Commande, DonMobileMoney, LigneCommande, Message,
     Photo, PhotoActualite, PhotoProduit, Portfolio, Produit, User,
 )
 
@@ -108,6 +108,37 @@ class CommandeAdmin(ModelAdmin):
     @display(description="Articles")
     def nb_articles(self, obj):
         return obj.nb_articles
+
+
+@admin.register(DonMobileMoney)
+class DonMobileMoneyAdmin(ModelAdmin):
+    list_display = ("identifiant", "montant", "statut", "verifie", "moyen_paiement",
+                    "telephone_payeur", "donateur_nom", "created_at")
+    list_filter = ("statut", "verifie", "moyen_paiement", "campagne", "created_at")
+    search_fields = ("identifiant", "tx_reference", "reference_paiement", "telephone_payeur",
+                     "donateur_nom", "donateur_telephone")
+    date_hierarchy = "created_at"
+    readonly_fields = ("identifiant", "campagne", "montant", "statut", "verifie", "tx_reference",
+                       "reference_paiement", "moyen_paiement", "telephone_payeur", "montant_recu",
+                       "paye_le", "created_at")
+    fields = ("identifiant", "campagne", "montant", "donateur_nom", "donateur_telephone", "statut",
+              "verifie", "montant_recu", "moyen_paiement", "telephone_payeur", "tx_reference",
+              "reference_paiement", "paye_le", "created_at")
+    actions = ["verifier_aupres_de_paygate"]
+
+    @admin.action(description="Vérifier auprès de PayGate")
+    def verifier_aupres_de_paygate(self, request, queryset):
+        from . import paygate
+        from .views import verifier_don_aupres_de_paygate
+        if not paygate.peut_verifier():
+            self.message_user(request, "Clé API PayGate absente : vérification impossible.", level="error")
+            return
+        reponses = 0
+        for don in queryset:
+            if verifier_don_aupres_de_paygate(don):
+                reponses += 1
+            don.save()
+        self.message_user(request, f"PayGate a répondu pour {reponses} don(s) sur {queryset.count()}.")
 
 
 # ── Boutique ─────────────────────────────────────────────────────────────

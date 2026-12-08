@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import christmasFlyerEn from "../../assets/christmas-flyer-en.jpg";
 import christmasFlyerFr from "../../assets/christmas-flyer-fr.jpg";
 import logoMissionSurLeRocher from "../../assets/partenaires/mission-sur-le-rocher.jpg";
+import qrMixx from "../../assets/paiement/qr-mixx.png";
+import qrMoov from "../../assets/paiement/qr-moov.png";
+import qrEcobank from "../../assets/paiement/qr-ecobank.png";
 import galEmerveillement from "../../assets/galerie-noel/01-emerveillement.jpg";
 import galCrepuscule from "../../assets/galerie-noel/02-seance-au-crepuscule.jpg";
 import galProjection from "../../assets/galerie-noel/03-projection-plein-air.jpg";
@@ -12,7 +15,7 @@ import galJoieVillage from "../../assets/galerie-noel/08-joie-au-village.jpg";
 import galRemiseCadeaux from "../../assets/galerie-noel/09-remise-de-cadeaux.jpg";
 import galOuvertureCadeaux from "../../assets/galerie-noel/10-ouverture-des-cadeaux.jpg";
 import { useLanguage } from "../../context/LanguageContext";
-import { getActualites } from "../../services/authService";
+import { createDonPaygate, getActualites, getDonPaygate, getPaygateConfig } from "../../services/authService";
 import "./christmas.css";
 
 const PAYPAL_DONATION_URL = "https://www.paypal.com/ncp/payment/462YTWR7AWK6N";
@@ -20,13 +23,23 @@ const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@OptinetSarlu";
 // Mettre l'identifiant d'une vidéo (ex. "dQw4w9WgXcQ") pour l'afficher sur la page ; vide = bouton vers la chaîne.
 const YOUTUBE_VIDEO_ID = "";
 const SHARE_IMAGE_PATH = "/noel-en-brousse-2026-partage.jpg";
-// Mobile Money Togo — un numéro vide masque l'opérateur sur la page.
-const MOBILE_MONEY_HOLDER = "OPTINET SARL U";
-const MOBILE_MONEY = [
-  { id: "mixx", name: "Mixx by Yas", note: "ex-T-Money", number: "", color: "#0b3c8c" },
-  { id: "flooz", name: "Flooz", note: "Moov Africa", number: "", color: "#f28c00" },
+// Transfert par alias PI-SPI (plateforme de paiement instantané de la BCEAO).
+// Les QR codes sont ceux générés par chaque application ; chacun contient l'alias indiqué
+// (sauf Mixx, dont l'alias affiché est le numéro). Retirer une ligne masque le compte.
+const ALIAS_HOLDER = "TASSOUNTI NABINE";
+const PAYMENT_ALIASES = [
+  { id: "mixx", name: "Mixx by Yas", note: "ex-T-Money", alias: "+22890748465", display: "+228 90 74 84 65", qr: qrMixx, color: "#0b3c8c" },
+  { id: "moov", name: "Moov Money", note: "Flooz", alias: "05d63f6d-c9a8-4ab4-8f60-6ff99e553846", qr: qrMoov, color: "#e36c0a" },
+  { id: "ecobank", name: "Ecobank", note: "", alias: "d9140149-1666-4d4d-b932-06a7a9066de5", qr: qrEcobank, color: "#00629b" },
 ];
 const MOBILE_MONEY_CONFIRM_WHATSAPP = "22890748465";
+// Paiement Mobile Money en ligne via PayGate Global (F CFA ; bornes vérifiées aussi par le serveur)
+const PAYGATE_MIN = 100;
+const PAYGATE_MAX = 1000000;
+const PAYGATE_OPERATORS = [
+  { name: "Flooz", color: "#f28c00" },
+  { name: "Mixx by Yas", color: "#0b3c8c" },
+];
 // Résultats à remplir après l'événement (laisser null tant que le bilan n'est pas fait)
 const IMPACT_RESULTS = {
   children: null,
@@ -67,6 +80,34 @@ function LineIcon({ name, size = 24 }) {
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={d} />
     </svg>
+  );
+}
+
+// Fenêtre (pop-up) d'un moyen de don : <dialog> natif, qui gère Échap, le focus et l'arrière-plan.
+function DonationDialog({ id, open, title, closeLabel, onClose, wide = false, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className={`donate-dialog${wide ? " donate-dialog--wide" : ""}`}
+      aria-labelledby={`${id}-title`}
+      onClose={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div className="donate-dialog__panel">
+        <div className="donate-dialog__head">
+          <h4 id={`${id}-title`}>{title}</h4>
+          <button type="button" className="donate-dialog__close" onClick={onClose} aria-label={closeLabel}>×</button>
+        </div>
+        {children}
+      </div>
+    </dialog>
   );
 }
 
@@ -164,19 +205,43 @@ const christmasContent = {
     donationTitle: "Soutenez Noël en brousse 2026",
     donationText: "Chaque contribution, petite ou grande, peut nous aider à apporter des sourires aux enfants et aux familles des communautés rurales du Togo.",
     donationAmountTitle: "Montant libre",
-    donationAmountText: "Choisissez vous-même le montant de votre contribution sur la page sécurisée PayPal.",
-    securePaymentTitle: "Paiement sécurisé par PayPal",
-    paymentDetails: "Le paiement et les coordonnées nécessaires sont saisis directement sur PayPal.",
+    donationOptionsLabel: "Moyens de paiement",
+    optionMomoTitle: "Mobile Money",
+    optionMomoText: "Payez en ligne depuis votre téléphone, du montant de votre choix. Votre don est confirmé automatiquement.",
+    optionAliasTitle: "Transfert par alias",
+    optionAliasText: "Envoyez votre don depuis votre application Moov Money, Mixx by Yas ou Ecobank, grâce à PI-SPI.",
+    optionAliasButton: "Voir les alias",
+    optionPaypalTitle: "PayPal",
+    optionPaypalText: "Idéal depuis l'étranger : choisissez votre montant sur la page sécurisée PayPal.",
+    optionPaypalButton: "Donner avec PayPal",
     westernUnion: "Western Union :",
     westernUnionText: "Les détails seront ajoutés une fois le compte Business configuré.",
-    mobileMoneyTitle: "Mobile Money (Togo)",
-    mobileMoneyText: "Vous êtes au Togo ? Envoyez votre contribution par Mobile Money au numéro ci-dessous.",
-    mobileMoneyHolder: "Nom du compte",
+    mobileMoneyTitle: "Transfert par alias : Moov Money, Mixx by Yas ou Ecobank",
+    mobileMoneyText: "Dans votre application Mobile Money ou bancaire, choisissez « Transfert via alias », puis collez l'un des alias ci-dessous ou scannez son QR code.",
+    mobileMoneyPispi: "Ces transferts passent par PI-SPI, la plateforme de paiement instantané de la BCEAO : vous pouvez envoyer vers l'un de ces alias depuis tout opérateur ou banque raccordé à PI-SPI.",
+    mobileMoneyHolder: "Bénéficiaire",
+    mobileMoneyAlias: "Alias",
+    mobileMoneyQrAlt: "QR code de paiement PI-SPI",
     mobileMoneyReason: "Si possible, indiquez « Noël en brousse » en motif.",
-    mobileMoneyCopy: "Copier le numéro",
-    mobileMoneyCopied: "Numéro copié",
+    mobileMoneyCopy: "Copier l'alias",
+    mobileMoneyCopied: "Alias copié",
     mobileMoneyConfirm: "Confirmer mon don sur WhatsApp",
     mobileMoneyConfirmMessage: "Bonjour OPTINET, je viens d'envoyer une contribution par Mobile Money pour Noël en brousse 2026.",
+    momoPayTitle: "Mobile Money (Togo) : Flooz ou Mixx by Yas",
+    momoPayText: "Payez directement depuis votre téléphone : saisissez le montant de votre choix, puis validez le paiement sur la page sécurisée PayGate Global.",
+    momoAmountLabel: "Montant de votre don (F CFA)",
+    momoAmountPlaceholder: "Saisissez le montant",
+    momoNameLabel: "Votre nom (facultatif)",
+    momoPayButton: "Payer {amount} F CFA",
+    momoPayButtonEmpty: "Payer par Mobile Money",
+    momoSending: "Redirection vers PayGate…",
+    momoRedirectNote: "Vous serez redirigé vers la page de paiement sécurisée PayGate Global, où vous choisirez Flooz ou Mixx by Yas.",
+    momoAmountError: "Indiquez un montant entre 100 et 1 000 000 F CFA.",
+    momoError: "Le paiement Mobile Money est momentanément indisponible. Réessayez plus tard ou utilisez PayPal.",
+    momoReturnPaid: "Merci ! Votre don de {amount} F CFA a bien été reçu.",
+    momoReturnPending: "Votre paiement est en cours de confirmation. Si vous l'avez validé sur votre téléphone, il sera confirmé dans quelques instants.",
+    momoReturnFailed: "Le paiement n'a pas abouti (annulé ou délai dépassé). Vous pouvez réessayer ci-dessous.",
+    momoReturnUnknown: "Nous n'avons pas pu vérifier ce paiement. Si votre compte a été débité, écrivez-nous sur WhatsApp.",
     impactMessageEyebrow: "Impact",
     impactMessageTitle: "Votre soutien fait une différence",
     impactMessageParagraphs: [
@@ -347,19 +412,43 @@ const christmasContent = {
     donationTitle: "Support Christmas in the Bush 2026",
     donationText: "Every contribution, big or small, can help us bring smiles to children and families in rural communities in Togo.",
     donationAmountTitle: "Choose your amount",
-    donationAmountText: "Enter the amount of your choice on the secure PayPal page.",
-    securePaymentTitle: "Secure payment with PayPal",
-    paymentDetails: "Payment and any required details are entered directly on PayPal.",
+    donationOptionsLabel: "Payment methods",
+    optionMomoTitle: "Mobile Money",
+    optionMomoText: "Pay online from your phone, any amount you like. Your donation is confirmed automatically.",
+    optionAliasTitle: "Transfer by alias",
+    optionAliasText: "Send your donation from your Moov Money, Mixx by Yas or Ecobank app, through PI-SPI.",
+    optionAliasButton: "See the aliases",
+    optionPaypalTitle: "PayPal",
+    optionPaypalText: "Best from abroad: choose your amount on the secure PayPal page.",
+    optionPaypalButton: "Give with PayPal",
     westernUnion: "Western Union:",
     westernUnionText: "Details to be added once the Business account is configured.",
-    mobileMoneyTitle: "Mobile Money (Togo)",
-    mobileMoneyText: "In Togo? Send your contribution by Mobile Money to the number below.",
-    mobileMoneyHolder: "Account name",
+    mobileMoneyTitle: "Transfer by alias: Moov Money, Mixx by Yas or Ecobank",
+    mobileMoneyText: "In your Mobile Money or banking app, choose “Transfer via alias”, then paste one of the aliases below or scan its QR code.",
+    mobileMoneyPispi: "These transfers go through PI-SPI, the BCEAO instant payment platform: you can send to any of these aliases from any operator or bank connected to PI-SPI.",
+    mobileMoneyHolder: "Beneficiary",
+    mobileMoneyAlias: "Alias",
+    mobileMoneyQrAlt: "PI-SPI payment QR code",
     mobileMoneyReason: "If possible, write \u201cNoël en brousse\u201d as the reason.",
-    mobileMoneyCopy: "Copy number",
-    mobileMoneyCopied: "Number copied",
+    mobileMoneyCopy: "Copy alias",
+    mobileMoneyCopied: "Alias copied",
     mobileMoneyConfirm: "Confirm my gift on WhatsApp",
     mobileMoneyConfirmMessage: "Hello OPTINET, I have just sent a Mobile Money contribution for Christmas in the Bush 2026.",
+    momoPayTitle: "Mobile Money (Togo): Flooz or Mixx by Yas",
+    momoPayText: "Pay straight from your phone: enter the amount of your choice, then confirm the payment on the secure PayGate Global page.",
+    momoAmountLabel: "Your donation amount (CFA F)",
+    momoAmountPlaceholder: "Enter the amount",
+    momoNameLabel: "Your name (optional)",
+    momoPayButton: "Pay {amount} CFA F",
+    momoPayButtonEmpty: "Pay with Mobile Money",
+    momoSending: "Redirecting to PayGate…",
+    momoRedirectNote: "You will be redirected to the secure PayGate Global payment page, where you choose Flooz or Mixx by Yas.",
+    momoAmountError: "Enter an amount between 100 and 1,000,000 CFA F.",
+    momoError: "Mobile Money payment is temporarily unavailable. Please try again later or use PayPal.",
+    momoReturnPaid: "Thank you! Your donation of {amount} CFA F has been received.",
+    momoReturnPending: "Your payment is being confirmed. If you approved it on your phone, it will be confirmed in a few moments.",
+    momoReturnFailed: "The payment did not go through (cancelled or timed out). You can try again below.",
+    momoReturnUnknown: "We could not check this payment. If your account was debited, please message us on WhatsApp.",
     impactMessageEyebrow: "Impact",
     impactMessageTitle: "Your Support Makes a Difference",
     impactMessageParagraphs: [
@@ -530,19 +619,43 @@ const christmasContent = {
     donationTitle: "支持丛林圣诞2026",
     donationText: "每一份贡献，无论大小，都能帮助我们让多哥乡村社区的儿童和家庭露出笑容。",
     donationAmountTitle: "自选捐赠金额",
-    donationAmountText: "请在 PayPal 安全付款页面输入您希望捐赠的金额。",
-    securePaymentTitle: "PayPal 安全付款",
-    paymentDetails: "付款及所需信息将直接在 PayPal 页面填写。",
+    donationOptionsLabel: "付款方式",
+    optionMomoTitle: "移动支付",
+    optionMomoText: "用手机在线付款，金额自选。您的捐款会自动确认。",
+    optionAliasTitle: "别名转账",
+    optionAliasText: "通过 PI-SPI，从您的 Moov Money、Mixx by Yas 或 Ecobank 应用转账捐款。",
+    optionAliasButton: "查看别名",
+    optionPaypalTitle: "PayPal",
+    optionPaypalText: "适合海外捐赠者：在 PayPal 安全付款页面输入您的金额。",
+    optionPaypalButton: "通过 PayPal 捐赠",
     westernUnion: "西联汇款：",
     westernUnionText: "待商务账户配置完成后，将补充详细信息。",
-    mobileMoneyTitle: "移动支付（多哥）",
-    mobileMoneyText: "在多哥？请通过移动支付向以下号码转账。",
-    mobileMoneyHolder: "账户名",
+    mobileMoneyTitle: "别名转账：Moov Money、Mixx by Yas 或 Ecobank",
+    mobileMoneyText: "在您的移动支付或银行应用中选择“通过别名转账”，然后粘贴下方任一别名或扫描其二维码。",
+    mobileMoneyPispi: "这些转账通过西非国家中央银行（BCEAO）的即时支付平台 PI-SPI 完成：您可以从任何接入 PI-SPI 的运营商或银行向这些别名转账。",
+    mobileMoneyHolder: "收款人",
+    mobileMoneyAlias: "别名",
+    mobileMoneyQrAlt: "PI-SPI 付款二维码",
     mobileMoneyReason: "如可以，请在备注中填写 \u201cNoël en brousse\u201d。",
-    mobileMoneyCopy: "复制号码",
-    mobileMoneyCopied: "号码已复制",
+    mobileMoneyCopy: "复制别名",
+    mobileMoneyCopied: "别名已复制",
     mobileMoneyConfirm: "通过 WhatsApp 确认捐款",
     mobileMoneyConfirmMessage: "Bonjour OPTINET, je viens d'envoyer une contribution par Mobile Money pour Noël en brousse 2026.",
+    momoPayTitle: "移动支付（多哥）：Flooz 或 Mixx by Yas",
+    momoPayText: "直接用手机付款：输入您想捐赠的金额，然后在 PayGate Global 安全支付页面确认付款。",
+    momoAmountLabel: "您的捐款金额（西非法郎）",
+    momoAmountPlaceholder: "请输入金额",
+    momoNameLabel: "您的姓名（选填）",
+    momoPayButton: "支付 {amount} 西非法郎",
+    momoPayButtonEmpty: "使用移动支付付款",
+    momoSending: "正在跳转到 PayGate…",
+    momoRedirectNote: "您将跳转到 PayGate Global 安全支付页面，并在那里选择 Flooz 或 Mixx by Yas。",
+    momoAmountError: "请输入 100 至 1,000,000 西非法郎之间的金额。",
+    momoError: "移动支付暂时无法使用。请稍后再试或使用 PayPal。",
+    momoReturnPaid: "谢谢！我们已收到您 {amount} 西非法郎的捐款。",
+    momoReturnPending: "您的付款正在确认中。如果您已在手机上确认，稍后即可完成。",
+    momoReturnFailed: "付款未完成（已取消或超时）。您可以在下方重试。",
+    momoReturnUnknown: "我们无法核实此笔付款。如果您的账户已被扣款，请通过 WhatsApp 联系我们。",
     impactMessageEyebrow: "影响",
     impactMessageTitle: "您的支持能带来改变",
     impactMessageParagraphs: [
@@ -670,18 +783,92 @@ export default function ChristmasInTheBushPage() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
-  const [copiedOperator, setCopiedOperator] = useState("");
-  const mobileMoneyOperators = MOBILE_MONEY.filter((operator) => operator.number);
-  const formatTogoNumber = (number) => `+228 ${number.replace(/\D/g, "").replace(/(\d{2})(?=\d)/g, "$1 ")}`;
-  const handleCopyNumber = async (operator) => {
+  const [copiedAlias, setCopiedAlias] = useState("");
+  const handleCopyAlias = async (account) => {
     try {
-      await navigator.clipboard.writeText(operator.number.replace(/\D/g, ""));
-      setCopiedOperator(operator.id);
-      window.setTimeout(() => setCopiedOperator(""), 2500);
+      await navigator.clipboard.writeText(account.alias);
+      setCopiedAlias(account.id);
+      window.setTimeout(() => setCopiedAlias(""), 2500);
     } catch {
-      setCopiedOperator("");
+      setCopiedAlias("");
     }
   };
+  // Don Mobile Money en ligne (PayGate Global) : le donateur saisit lui-même le montant
+  const [momoAmountInput, setMomoAmountInput] = useState("");
+  const [momoName, setMomoName] = useState("");
+  const [momoSending, setMomoSending] = useState(false);
+  const [momoError, setMomoError] = useState("");
+  const [donReturn, setDonReturn] = useState(null);
+  const [donateDialog, setDonateDialog] = useState(null); // "momo" | "alias" | null
+  // L'option PayGate n'apparaît que si le serveur la déclare active (compte marchand activé)
+  const [paygateActive, setPaygateActive] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    getPaygateConfig()
+      .then(({ data }) => { if (!cancelled) setPaygateActive(Boolean(data?.actif)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  const donateOptionCount = (paygateActive ? 1 : 0) + (PAYMENT_ALIASES.length > 0 ? 1 : 0) + 1;
+  const momoAmount = Number(momoAmountInput) || 0;
+  const formatAmount = (amount) => Number(amount).toLocaleString(language === "fr" ? "fr-FR" : "en-US");
+  const handleMomoSubmit = async (event) => {
+    event.preventDefault();
+    if (!momoAmount || momoAmount < PAYGATE_MIN || momoAmount > PAYGATE_MAX) {
+      setMomoError(content.momoAmountError);
+      return;
+    }
+    setMomoError("");
+    setMomoSending(true);
+    try {
+      const { data } = await createDonPaygate({
+        montant: momoAmount,
+        nom: momoName.trim(),
+        url_retour: window.location.origin + window.location.pathname,
+      });
+      window.location.assign(data.url_paiement);
+    } catch (error) {
+      setMomoSending(false);
+      setMomoError(error?.response?.status === 400 ? content.momoAmountError : content.momoError);
+    }
+  };
+
+  // Retour de PayGate (?don=…) : on affiche le statut et on le revérifie tant qu'il est en attente
+  useEffect(() => {
+    const identifiant = new URLSearchParams(window.location.search).get("don");
+    if (!identifiant) return undefined;
+    let cancelled = false;
+    let timer;
+    let attempts = 0;
+    const check = () => {
+      getDonPaygate(identifiant)
+        .then(({ data }) => {
+          if (cancelled) return;
+          setDonReturn(data);
+          attempts += 1;
+          if (data.statut === "en_attente" && attempts < 12) timer = window.setTimeout(check, 5000);
+        })
+        .catch(() => {
+          if (!cancelled) setDonReturn({ statut: "inconnu" });
+        });
+    };
+    check();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+  const hasDonReturn = donReturn !== null;
+  useEffect(() => {
+    if (hasDonReturn) document.getElementById("don-retour")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [hasDonReturn]);
+  const donReturnMessage = !donReturn ? "" : {
+    paye: content.momoReturnPaid.replace("{amount}", formatAmount(donReturn.montant)),
+    en_attente: content.momoReturnPending,
+    expire: content.momoReturnFailed,
+    annule: content.momoReturnFailed,
+  }[donReturn.statut] || content.momoReturnUnknown;
+
   const activeFlyer = flyerSlides[activeFlyerIndex];
   const seasonalTextStyles = [
     { title: "#fffaf0", accent: "#f7d78c", panel: "rgba(22, 18, 15, 0.38)" },
@@ -808,12 +995,7 @@ export default function ChristmasInTheBushPage() {
             <h2 style={{ color: activeTextStyle.accent }}>{content.slogan}</h2>
             <p style={{ color: activeTextStyle.title }}>{content.description}</p>
             <div className="christmas-hero__actions">
-              <a
-                className="btn btn-primary"
-                href={PAYPAL_DONATION_URL || "#support-donation"}
-                target={PAYPAL_DONATION_URL ? "_blank" : undefined}
-                rel={PAYPAL_DONATION_URL ? "noreferrer" : undefined}
-              >
+              <a className="btn btn-primary" href="#support-donation">
                 {content.donate}
               </a>
               <a className="btn btn-secondary" href="#about-project">
@@ -941,7 +1123,7 @@ export default function ChristmasInTheBushPage() {
               <span className="help-action-card__number">01</span>
               <h4>{content.donationAmountTitle}</h4>
               <p>{content.donationText}</p>
-              <a className="help-action-card__link" href={PAYPAL_DONATION_URL} target="_blank" rel="noreferrer">
+              <a className="help-action-card__link" href="#support-donation">
                 {content.donate}
               </a>
             </article>
@@ -1010,46 +1192,119 @@ export default function ChristmasInTheBushPage() {
             <span className="eyebrow">{content.donationEyebrow}</span>
             <h3>{content.donationTitle}</h3>
           </div>
-          <div className="donation-box">
-            <div className="donation-box__amount">
-              <h4>{content.donationAmountTitle}</h4>
-              <p>{content.donationText}</p>
-              <p>{content.donationAmountText}</p>
-              <a
-                className="btn btn-primary large"
-                href={PAYPAL_DONATION_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {content.donate}
+          {donReturnMessage ? (
+            <p id="don-retour" className={`momo-return momo-return--${donReturn.statut}`} role="status" aria-live="polite">
+              {donReturnMessage}
+            </p>
+          ) : null}
+          <p className="donate-options__intro">{content.donationText}</p>
+          <div className="donate-options" aria-label={content.donationOptionsLabel}
+            style={{ "--donate-cols": donateOptionCount }}>
+            {paygateActive ? (
+              <article className="donate-option">
+                <div className="donate-option__brands">
+                  {PAYGATE_OPERATORS.map((operator) => (
+                    <span key={operator.name} style={{ "--momo-color": operator.color }}>{operator.name}</span>
+                  ))}
+                </div>
+                <h4>{content.optionMomoTitle}</h4>
+                <p>{content.optionMomoText}</p>
+                <button type="button" className="btn btn-primary donate-option__button" aria-haspopup="dialog"
+                  onClick={() => setDonateDialog("momo")}>
+                  {content.momoPayButtonEmpty}
+                </button>
+              </article>
+            ) : null}
+            {PAYMENT_ALIASES.length > 0 ? (
+              <article className="donate-option">
+                <div className="donate-option__brands">
+                  {PAYMENT_ALIASES.map((account) => (
+                    <span key={account.id} style={{ "--momo-color": account.color }}>{account.name}</span>
+                  ))}
+                </div>
+                <h4>{content.optionAliasTitle}</h4>
+                <p>{content.optionAliasText}</p>
+                <button type="button" className="btn btn-primary donate-option__button" aria-haspopup="dialog"
+                  onClick={() => setDonateDialog("alias")}>
+                  {content.optionAliasButton}
+                </button>
+              </article>
+            ) : null}
+            <article className="donate-option">
+              <div className="donate-option__brands">
+                <span style={{ "--momo-color": "#003087" }}>PayPal</span>
+              </div>
+              <h4>{content.optionPaypalTitle}</h4>
+              <p>{content.optionPaypalText}</p>
+              <a className="btn btn-primary donate-option__button" href={PAYPAL_DONATION_URL} target="_blank" rel="noreferrer">
+                {content.optionPaypalButton}
               </a>
-            </div>
-            <div className="donation-box__details">
-              <h4>{content.securePaymentTitle}</h4>
-              <p>{content.paymentDetails}</p>
-              <div className="donation-box__provider">PayPal</div>
-            </div>
+            </article>
           </div>
-          {mobileMoneyOperators.length > 0 ? (
+
+          <DonationDialog id="don-momo" open={donateDialog === "momo"} title={content.momoPayTitle}
+            closeLabel={content.galleryClose} onClose={() => setDonateDialog(null)}>
+            <form className="momo-pay" onSubmit={handleMomoSubmit} noValidate>
+              <p>{content.momoPayText}</p>
+              <div className="momo-pay__fields">
+                <label>
+                  <span>{content.momoAmountLabel}</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder={content.momoAmountPlaceholder}
+                    value={momoAmountInput}
+                    onChange={(event) => { setMomoAmountInput(event.target.value.replace(/\D/g, "").slice(0, 7)); setMomoError(""); }}
+                  />
+                </label>
+                <label>
+                  <span>{content.momoNameLabel}</span>
+                  <input type="text" maxLength={150} autoComplete="name" value={momoName}
+                    onChange={(event) => setMomoName(event.target.value)} />
+                </label>
+              </div>
+              <button type="submit" className="btn btn-primary momo-pay__submit" disabled={momoSending}>
+                {momoSending
+                  ? content.momoSending
+                  : momoAmount > 0 ? content.momoPayButton.replace("{amount}", formatAmount(momoAmount)) : content.momoPayButtonEmpty}
+              </button>
+              {momoError ? <p className="momo-pay__error" role="alert">{momoError}</p> : null}
+              <p className="momo-pay__note">{content.momoRedirectNote}</p>
+            </form>
+          </DonationDialog>
+
+          <DonationDialog id="don-alias" wide open={donateDialog === "alias"} title={content.mobileMoneyTitle}
+            closeLabel={content.galleryClose} onClose={() => setDonateDialog(null)}>
             <div className="mobile-money">
-              <h4>{content.mobileMoneyTitle}</h4>
               <p>{content.mobileMoneyText}</p>
               <div className="mobile-money__grid">
-                {mobileMoneyOperators.map((operator) => (
-                  <div key={operator.id} className="mobile-money__card" style={{ "--momo-color": operator.color }}>
+                {PAYMENT_ALIASES.map((account) => (
+                  <div key={account.id} className="mobile-money__card" style={{ "--momo-color": account.color }}>
                     <span className="mobile-money__name">
-                      {operator.name} <small>{operator.note}</small>
+                      {account.name} {account.note ? <small>{account.note}</small> : null}
                     </span>
-                    <strong className="mobile-money__number">{formatTogoNumber(operator.number)}</strong>
-                    <span className="mobile-money__holder">
-                      {content.mobileMoneyHolder} : {MOBILE_MONEY_HOLDER}
-                    </span>
-                    <button type="button" className="mobile-money__copy" onClick={() => handleCopyNumber(operator)}>
-                      {copiedOperator === operator.id ? content.mobileMoneyCopied : content.mobileMoneyCopy}
+                    <img
+                      className="mobile-money__qr"
+                      src={account.qr}
+                      alt={`${content.mobileMoneyQrAlt} ${account.name}`}
+                      width="360"
+                      height="360"
+                      loading="lazy"
+                    />
+                    <span className="mobile-money__label">{content.mobileMoneyAlias}</span>
+                    <strong className={`mobile-money__alias${account.display ? "" : " mobile-money__alias--long"}`}>
+                      {account.display || account.alias}
+                    </strong>
+                    <button type="button" className="mobile-money__copy" onClick={() => handleCopyAlias(account)}>
+                      {copiedAlias === account.id ? content.mobileMoneyCopied : content.mobileMoneyCopy}
                     </button>
                   </div>
                 ))}
               </div>
+              <p className="mobile-money__holder">
+                {content.mobileMoneyHolder} : <strong>{ALIAS_HOLDER}</strong>
+              </p>
+              <p className="mobile-money__note">{content.mobileMoneyPispi}</p>
               <p className="mobile-money__note">{content.mobileMoneyReason}</p>
               <a
                 className="mobile-money__confirm"
@@ -1060,7 +1315,8 @@ export default function ChristmasInTheBushPage() {
                 {content.mobileMoneyConfirm}
               </a>
             </div>
-          ) : null}
+          </DonationDialog>
+
           <p className="donation-western-union">
             <strong>{content.westernUnion}</strong> {content.westernUnionText}
           </p>

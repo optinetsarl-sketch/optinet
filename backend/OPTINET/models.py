@@ -242,6 +242,42 @@ class Commande(models.Model):
         return sum(l.quantite for l in self.lignes.all())
 
 
+class DonMobileMoney(models.Model):
+    """Don « Noël en brousse » payé par Mobile Money (Flooz, Mixx by Yas) via PayGate Global."""
+    STATUT_CHOICES = [
+        ("en_attente", "En attente"),
+        ("paye", "Payé"),
+        ("expire", "Expiré"),
+        ("annule", "Annulé"),
+    ]
+    identifiant = models.CharField(max_length=40, unique=True, help_text="Identifiant envoyé à PayGate")
+    campagne = models.CharField(max_length=60, default="noel-en-brousse-2026")
+    montant = models.PositiveIntegerField(help_text="Montant demandé, en F CFA")
+    donateur_nom = models.CharField("Nom du donateur", max_length=150, blank=True)
+    donateur_telephone = models.CharField("Téléphone du donateur", max_length=30, blank=True)
+    statut = models.CharField(max_length=12, choices=STATUT_CHOICES, default="en_attente")
+    verifie = models.BooleanField(
+        "Vérifié", default=False,
+        help_text="Paiement confirmé par l'API PayGate (et pas seulement par la notification reçue)",
+    )
+    tx_reference = models.CharField("Référence PayGate", max_length=60, blank=True)
+    reference_paiement = models.CharField("Référence opérateur", max_length=120, blank=True)
+    moyen_paiement = models.CharField("Moyen de paiement", max_length=30, blank=True)
+    telephone_payeur = models.CharField("Numéro qui a payé", max_length=30, blank=True)
+    montant_recu = models.PositiveIntegerField("Montant reçu", null=True, blank=True)
+    paye_le = models.DateTimeField("Payé le", null=True, blank=True)
+    derniere_verification = models.DateTimeField(null=True, blank=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Don Mobile Money"
+        verbose_name_plural = "Dons Mobile Money"
+
+    def __str__(self):
+        return f"{self.identifiant} — {self.montant} F ({self.get_statut_display()})"
+
+
 class LigneCommande(models.Model):
     """Un article d'une commande (photo instantanée du produit au moment de l'achat)."""
     commande = models.ForeignKey(Commande, related_name="lignes", on_delete=models.CASCADE)

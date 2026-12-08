@@ -22,6 +22,7 @@ from .views import UserListView
 from .views import UserCreateView, UserDetailView, UserToggleStatusView
 from .views import TrackVisiteView, StatsVisitesView
 from .views import RegisterView
+from .views import DonPaygateConfigView, DonPaygateCreateView, DonPaygateStatutView, PaygateCallbackView
 from django.urls import path
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -140,4 +141,10 @@ urlpatterns = [
         ContactDeleteView.as_view(),
         name="contact-delete"
     ),
+
+    # Dons Mobile Money « Noël en brousse » (PayGate Global)
+    path("dons/paygate/", DonPaygateCreateView.as_view(), name="don-paygate-create"),
+    path("dons/paygate/config/", DonPaygateConfigView.as_view(), name="don-paygate-config"),
+    path("dons/paygate/callback/", PaygateCallbackView.as_view(), name="don-paygate-callback"),
+    path("dons/paygate/<str:identifiant>/", DonPaygateStatutView.as_view(), name="don-paygate-statut"),
 ]

@@ -1,7 +1,11 @@
-from django.test import override_settings
-from rest_framework.test import APITestCase
+from unittest import mock
+from urllib.parse import parse_qs, urlparse
 
-from .models import Contact, User
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+from rest_framework.test import APIClient, APITestCase
+
+from .models import Contact, DonMobileMoney, User
 
 MOT_DE_PASSE = "Optinet-Test-2026!"
 
@@ -110,3 +114,103 @@ class GestionComptesTests(APITestCase):
         self.assertEqual(self.client.delete(f"/api/users/{self.root.pk}/").status_code, 403)
         self.client.force_authenticate(self.root)
         self.assertEqual(self.client.post(f"/api/users/{self.dg.pk}/toggle-status/").status_code, 200)
+
+
+# ---------- Dons Mobile Money (PayGate) ----------
+
+PAYGATE = dict(PAYGATE_ACTIVE=True, PAYGATE_PAYMENT_TOKEN="pl_test", PAYGATE_API_KEY="cle-test",
+               PAYGATE_BASE_URL="https://paygate.test")
+STATUT = "OPTINET.paygate.statut_par_identifiant"
+
+
+@override_settings(**PAYGATE)
+class DonPaygateTests(TestCase):
+    def setUp(self):
+        cache.clear()  # remet à zéro la limite de 20 dons par heure
+        self.client = APIClient()
+
+    def creer_don(self, **extra):
+        data = {"montant": 2000, "url_retour": "http://127.0.0.1:5173/christmas-in-the-bush-2026", **extra}
+        return self.client.post("/api/dons/paygate/", data, format="json")
+
+    def test_creation_renvoie_le_lien_de_paiement(self):
+        reponse = self.creer_don(nom="Awa")
+        self.assertEqual(reponse.status_code, 201)
+        lien = urlparse(reponse.data["url_paiement"])
+        params = parse_qs(lien.query)
+        self.assertEqual(f"{lien.scheme}://{lien.netloc}{lien.path}", "https://paygate.test/v1/page")
+        self.assertEqual(params["token"], ["pl_test"])
+        self.assertEqual(params["amount"], ["2000"])
+        self.assertEqual(params["identifier"], [reponse.data["identifiant"]])
+        self.assertEqual(
+            params["url"], [f"http://127.0.0.1:5173/christmas-in-the-bush-2026?don={reponse.data['identifiant']}"]
+        )
+        self.assertNotIn("cle-test", reponse.data["url_paiement"])
+        don = DonMobileMoney.objects.get(identifiant=reponse.data["identifiant"])
+        self.assertEqual((don.montant, don.donateur_nom, don.statut), (2000, "Awa", "en_attente"))
+
+    def test_montant_hors_limites_refuse(self):
+        for montant in (50, 2_000_000, "abc", None):
+            self.assertEqual(self.creer_don(montant=montant).status_code, 400)
+        self.assertFalse(DonMobileMoney.objects.exists())
+
+    def test_url_de_retour_externe_remplacee(self):
+        reponse = self.creer_don(url_retour="https://site-pirate.example/merci")
+        url = parse_qs(urlparse(reponse.data["url_paiement"]).query)["url"][0]
+        self.assertTrue(url.startswith("https://optinet.ginolux.com/christmas-in-the-bush-2026?don="))
+
+    @override_settings(PAYGATE_PAYMENT_TOKEN="")
+    def test_indisponible_sans_identifiant_de_paiement(self):
+        self.assertEqual(self.creer_don().status_code, 503)
+
+    def test_interrupteur_compte_inactif(self):
+        self.assertEqual(self.client.get("/api/dons/paygate/config/").data, {"actif": True})
+        with override_settings(PAYGATE_ACTIVE=False):
+            self.assertEqual(self.client.get("/api/dons/paygate/config/").data, {"actif": False})
+            self.assertEqual(self.creer_don().status_code, 503)
+        self.assertFalse(DonMobileMoney.objects.exists())
+
+    def test_notification_confirmee_par_paygate(self):
+        identifiant = self.creer_don().data["identifiant"]
+        reponse_api = {"status": 0, "tx_reference": "123", "payment_reference": "OP-9",
+                       "payment_method": "FLOOZ", "amount": 2000}
+        with mock.patch(STATUT, return_value=reponse_api):
+            self.client.post("/api/dons/paygate/callback/", {"identifier": identifiant}, format="json")
+        don = DonMobileMoney.objects.get(identifiant=identifiant)
+        self.assertEqual((don.statut, don.verifie), ("paye", True))
+        self.assertEqual((don.tx_reference, don.moyen_paiement, don.montant_recu), ("123", "FLOOZ", 2000))
+        self.assertIsNotNone(don.paye_le)
+
+    def test_fausse_notification_ignoree(self):
+        """PayGate ne connaît pas la transaction : la notification ne vaut pas paiement."""
+        identifiant = self.creer_don().data["identifiant"]
+        with mock.patch(STATUT, return_value={"error_code": 403, "error_message": "Transaction non trouvée."}):
+            self.client.post("/api/dons/paygate/callback/", {"identifier": identifiant}, format="json")
+        don = DonMobileMoney.objects.get(identifiant=identifiant)
+        self.assertEqual((don.statut, don.verifie), ("en_attente", False))
+
+    def test_notification_gardee_si_paygate_injoignable(self):
+        identifiant = self.creer_don().data["identifiant"]
+        with mock.patch(STATUT, return_value=None):
+            self.client.post("/api/dons/paygate/callback/", {"identifier": identifiant}, format="json")
+        don = DonMobileMoney.objects.get(identifiant=identifiant)
+        self.assertEqual((don.statut, don.verifie), ("paye", False))
+
+    def test_paiement_verifie_jamais_retrograde(self):
+        identifiant = self.creer_don().data["identifiant"]
+        with mock.patch(STATUT, return_value={"status": 0}):
+            self.client.post("/api/dons/paygate/callback/", {"identifier": identifiant}, format="json")
+        don = DonMobileMoney.objects.get(identifiant=identifiant)
+        with mock.patch(STATUT, return_value={"status": 6}):
+            from .views import verifier_don_aupres_de_paygate
+            verifier_don_aupres_de_paygate(don)
+        self.assertEqual((don.statut, don.verifie), ("paye", True))
+
+    def test_statut_public_sans_donnees_personnelles(self):
+        identifiant = self.creer_don(nom="Awa", telephone="90000000").data["identifiant"]
+        with mock.patch(STATUT, return_value={"status": 2}):
+            reponse = self.client.get(f"/api/dons/paygate/{identifiant}/")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(set(reponse.data), {"identifiant", "montant", "statut", "verifie"})
+        self.assertEqual(reponse.data["statut"], "en_attente")
+        self.assertEqual(self.client.get("/api/dons/paygate/INCONNU/").status_code, 404)

@@ -170,6 +170,22 @@ export const createCommande = async (data) => {
     return await publicApi.post("/api/commandes/create/", data);
 };
 
+// --- Dons Mobile Money « Noël en brousse » (PayGate Global : Flooz, Mixx by Yas) ---
+
+// → { actif } : false tant que le compte marchand PayGate n'est pas activé
+export const getPaygateConfig = async () => {
+    return await publicApi.get("/api/dons/paygate/config/");
+};
+
+// data = { montant, nom?, telephone?, url_retour } → { identifiant, montant, url_paiement }
+export const createDonPaygate = async (data) => {
+    return await publicApi.post("/api/dons/paygate/", data);
+};
+
+export const getDonPaygate = async (identifiant) => {
+    return await publicApi.get(`/api/dons/paygate/${encodeURIComponent(identifiant)}/`);
+};
+
 export const getCommandes = async () => {
     return await api.get("/api/commandes/");
 };

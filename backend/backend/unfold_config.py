@@ -50,6 +50,7 @@ UNFOLD = {
                 _nav("Tableau de bord", "dashboard", "admin:index"),
                 _nav("Messages clients", "mail", "admin:OPTINET_message_changelist"),
                 _nav("Commandes", "shopping_cart", "admin:OPTINET_commande_changelist"),
+                _nav("Dons Mobile Money", "volunteer_activism", "admin:OPTINET_donmobilemoney_changelist"),
             ]},
             {"title": "Boutique", "separator": True, "items": [
                 _nav("Articles", "inventory_2", "admin:OPTINET_produit_changelist"),

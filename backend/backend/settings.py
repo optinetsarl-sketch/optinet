@@ -332,6 +332,20 @@ DEFAULT_FROM_EMAIL = f'OPTINET SARLU <{EMAIL_HOST_USER}>'
 OPTINET_EMAIL_DESTINATAIRE = os.getenv('OPTINET_EMAIL_DESTINATAIRE', 'optinetsarl@gmail.com')
 
 
+# ======================================================
+# PAYGATE GLOBAL — Mobile Money Togo (Flooz, Mixx by Yas / T-Money)
+# ======================================================
+# Identifiant pour liens de paiement (pl_…) : public, prévu pour le paramètre token=.
+PAYGATE_PAYMENT_TOKEN = os.getenv('PAYGATE_PAYMENT_TOKEN', '')
+# Clé API : SECRÈTE. Uniquement dans backend/.env.local ou les variables du serveur,
+# jamais dans un fichier versionné. Sert à vérifier les paiements auprès de PayGate.
+PAYGATE_API_KEY = os.getenv('PAYGATE_API_KEY', '')
+PAYGATE_BASE_URL = os.getenv('PAYGATE_BASE_URL', 'https://paygateglobal.com')
+# Interrupteur : True seulement quand le compte marchand PayGate est activé.
+# Désactivé, l'option « Mobile Money » est masquée sur le site et aucun don n'est créé.
+PAYGATE_ACTIVE = _env_bool('PAYGATE_ACTIVE', default=False)
+
+
 
 
 

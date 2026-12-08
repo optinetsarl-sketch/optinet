@@ -21,6 +21,17 @@ from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.exceptions import PermissionDenied
 from .permissions import EstAdmin, LectureConnecteEcritureAdmin
+import json
+import logging
+import secrets
+from urllib.parse import urlencode, urlparse
+from django.conf import settings
+from django.utils import timezone
+from rest_framework.throttling import AnonRateThrottle
+from . import paygate
+from .models import DonMobileMoney
+
+logger = logging.getLogger(__name__)
 
 # User
 # Les comptes ne sont créés que par un administrateur (plus d'inscription publique).
@@ -783,3 +794,179 @@ class StatsVisitesView(APIView):
             "navigateurs": panneau("navigateur"),
             "pays": panneau("pays"),
         })
+
+
+# ---------- Dons Mobile Money « Noël en brousse » (PayGate Global) ----------
+
+DON_MONTANT_MIN = 100
+DON_MONTANT_MAX = 1_000_000
+DON_DESCRIPTION = "Don Noel en brousse 2026 - OPTINET"
+DON_RETOUR_DEFAUT = "https://optinet.ginolux.com/christmas-in-the-bush-2026"
+STATUTS_PAYGATE = {
+    paygate.STATUS_REUSSI: "paye",
+    paygate.STATUS_EN_COURS: "en_attente",
+    paygate.STATUS_EXPIRE: "expire",
+    paygate.STATUS_ANNULE: "annule",
+}
+
+
+class DonPaygateThrottle(AnonRateThrottle):
+    scope = "don_paygate"
+    rate = "20/hour"
+
+
+def _entier(valeur):
+    try:
+        return int(float(str(valeur).replace(" ", "")))
+    except (TypeError, ValueError):
+        return None
+
+
+def _texte(valeur, longueur):
+    return str(valeur or "").strip()[:longueur]
+
+
+def _url_retour(url, identifiant):
+    """Page où PayGate renvoie le donateur : uniquement sur un domaine du site."""
+    url = str(url or "")
+    morceaux = urlparse(url)
+    if f"{morceaux.scheme}://{morceaux.netloc}" not in settings.CORS_ALLOWED_ORIGINS:
+        url = DON_RETOUR_DEFAUT
+    base = url.split("#")[0].split("?")[0]
+    return f"{base}?{urlencode({'don': identifiant})}"
+
+
+def _enregistrer_infos_paygate(don, data):
+    """Copie les informations de paiement reçues de PayGate (notification ou API de statut)."""
+    if data.get("tx_reference"):
+        don.tx_reference = _texte(data["tx_reference"], 60)
+    if data.get("payment_reference"):
+        don.reference_paiement = _texte(data["payment_reference"], 120)
+    if data.get("payment_method"):
+        don.moyen_paiement = _texte(data["payment_method"], 30)
+    if data.get("phone_number"):
+        don.telephone_payeur = _texte(data["phone_number"], 30)
+    montant = _entier(data.get("amount"))
+    if montant is not None:
+        don.montant_recu = montant
+
+
+def _marquer_paye(don, verifie):
+    if don.statut != "paye":
+        don.paye_le = timezone.now()
+    don.statut = "paye"
+    don.verifie = don.verifie or verifie
+
+
+def verifier_don_aupres_de_paygate(don):
+    """Met le don à jour avec l'API de statut PayGate.
+
+    Renvoie True si PayGate a répondu (même « transaction non trouvée »),
+    False si la vérification est impossible (clé API absente, PayGate injoignable).
+    """
+    don.derniere_verification = timezone.now()
+    data = paygate.statut_par_identifiant(don.identifiant)
+    if data is None:
+        return False
+    code = _entier(data.get("status"))
+    if code not in STATUTS_PAYGATE:
+        logger.warning("PayGate : pas de statut pour %s (%s)", don.identifiant, data)
+        return True
+    _enregistrer_infos_paygate(don, data)
+    if STATUTS_PAYGATE[code] == "paye":
+        _marquer_paye(don, verifie=True)
+    elif not don.verifie:
+        # Un paiement confirmé par l'API n'est jamais rétrogradé
+        don.statut = STATUTS_PAYGATE[code]
+    return True
+
+
+class DonPaygateConfigView(APIView):
+    """Indique au site si le paiement Mobile Money (PayGate) est proposé."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        return Response({"actif": paygate.est_configure()})
+
+
+class DonPaygateCreateView(APIView):
+    """Créer un don et obtenir le lien de la page de paiement PayGate (Flooz, Mixx by Yas)."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [DonPaygateThrottle]
+
+    def post(self, request):
+        if not paygate.est_configure():
+            return Response({"detail": "Le paiement Mobile Money n'est pas encore disponible."}, status=503)
+        montant = _entier(request.data.get("montant"))
+        if montant is None or not DON_MONTANT_MIN <= montant <= DON_MONTANT_MAX:
+            return Response(
+                {"detail": f"Le montant doit être compris entre {DON_MONTANT_MIN} et {DON_MONTANT_MAX} F CFA."},
+                status=400,
+            )
+        don = DonMobileMoney.objects.create(
+            identifiant=f"NEB26-{secrets.token_hex(6).upper()}",
+            montant=montant,
+            donateur_nom=_texte(request.data.get("nom"), 150),
+            donateur_telephone=_texte(request.data.get("telephone"), 30),
+        )
+        lien = paygate.url_paiement(
+            montant, don.identifiant, DON_DESCRIPTION, _url_retour(request.data.get("url_retour"), don.identifiant)
+        )
+        return Response({"identifiant": don.identifiant, "montant": montant, "url_paiement": lien}, status=201)
+
+
+class DonPaygateStatutView(APIView):
+    """Statut d'un don (page de retour après paiement). Ne renvoie aucune donnée personnelle."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request, identifiant):
+        don = DonMobileMoney.objects.filter(identifiant=identifiant).first()
+        if not don:
+            return Response({"detail": "Don introuvable."}, status=404)
+        a_verifier = don.statut in ("en_attente", "paye") and not don.verifie
+        recent = don.derniere_verification and (timezone.now() - don.derniere_verification).total_seconds() < 5
+        if a_verifier and paygate.peut_verifier() and not recent:
+            verifier_don_aupres_de_paygate(don)
+            don.save()
+        return Response({
+            "identifiant": don.identifiant,
+            "montant": don.montant,
+            "statut": don.statut,
+            "verifie": don.verifie,
+        })
+
+
+class PaygateCallbackView(APIView):
+    """Notification de paiement envoyée par PayGate.
+
+    URL à déclarer dans l'espace marchand PayGate :
+    https://optinet.ginolux.com/api/dons/paygate/callback/
+    La notification n'est pas signée : elle est confirmée auprès de l'API de statut.
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        brut = request.body
+        try:
+            data = dict(request.data.items())
+        except Exception:
+            data = {}
+        if not data:
+            try:
+                data = json.loads(brut.decode("utf-8") or "{}")
+            except (ValueError, UnicodeDecodeError):
+                data = {}
+        identifiant = _texte(data.get("identifier"), 40)
+        logger.info("PayGate : notification reçue pour %s", identifiant or "(sans identifiant)")
+        don = DonMobileMoney.objects.filter(identifiant=identifiant).first() if identifiant else None
+        if don and not don.verifie:
+            _enregistrer_infos_paygate(don, data)
+            if not verifier_don_aupres_de_paygate(don):
+                # Clé API absente ou PayGate injoignable : on garde la notification, marquée « non vérifiée »
+                _marquer_paye(don, verifie=False)
+            don.save()
+        return Response({"success": True})
