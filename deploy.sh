@@ -17,6 +17,7 @@
 #    1. build de l'image (avec délai maximum)
 #    2. tests dans l'image        -> échec : le site n'est pas touché
 #    3. arrêt de l'ancien site + sauvegarde horodatée de la base
+#       (PostgreSQL si optinet.env contient USE_SQLITE=False, sinon SQLite)
 #    4. démarrage de la nouvelle version
 #    5. vérification HTTP (accueil + API), 90 s maximum
 #    6. échec -> retour à l'ancienne version ET à la base d'avant
@@ -121,7 +122,12 @@ if [ "$MODE" = diagnostic ]; then
   fi
   echo "== Espace libre pour Docker : $(espace_libre_mo) Mo (minimum $DISQUE_MIN_MO)"
   docker system df 2>/dev/null | sed 's/^/   /'
-  echo "== Base : $(ls -l "$DBDIR/db.sqlite3" 2>/dev/null || echo 'INTROUVABLE')"
+  if grep -qiE '^USE_SQLITE=false' "$ENVFILE" 2>/dev/null; then
+    echo "== Base : PostgreSQL ($(grep -E '^DB_HOST=' "$ENVFILE" | cut -d= -f2 || true), kinera_db par defaut)"
+  else
+    echo "== Base : SQLite $(ls -l "$DBDIR/db.sqlite3" 2>/dev/null || echo 'INTROUVABLE')"
+  fi
+  echo "== Fichiers Git ignorés localement : $(git -C "$REPO" ls-files -v 2>/dev/null | grep -v '^H' | tr '\n' ' ')"
   echo "== Secrets : $( [ -f "$ENVFILE" ] && echo "présents ($(cut -d= -f1 "$ENVFILE" | grep -v '^#' | tr '\n' ' '))" || echo 'absents')"
   echo "== Réseau Docker $RESEAU : $(docker network inspect "$RESEAU" >/dev/null 2>&1 && echo présent || echo ABSENT)"
   echo "== Conteneurs :"
@@ -182,7 +188,13 @@ if [ "$ESSAIS" -ge "$MAX_ESSAIS" ]; then
   exit 0
 fi
 
-git reset --hard --quiet "$REMOTE" >> "$LOG" 2>&1
+# Un fichier suivi marqué « skip-worktree » ou modifié sur le serveur bloquerait
+# la mise à jour : on le signale au lieu de reconstruire l'ancien code.
+if ! ERREUR_GIT=$(git reset --hard --quiet "$REMOTE" 2>&1); then
+  echo "$ERREUR_GIT" >> "$LOG"
+  statut "ERREUR : git reset vers $COURT impossible ($(echo "$ERREUR_GIT" | head -1)) - voir git ls-files -v | grep -v '^H'"
+  exit 1
+fi
 
 # Si ce commit modifie ce script, on relance tout de suite la nouvelle version
 # (le verrou est libéré par exec puis repris par le nouveau script).
@@ -225,9 +237,26 @@ if [ ! -f "$ENVFILE" ]; then
   log "$ENVFILE cree avec une nouvelle DJANGO_SECRET_KEY"
 fi
 
-# La base doit exister : sinon le site repartirait sur une base vide
+# Base de production : PostgreSQL si optinet.env contient USE_SQLITE=False,
+# sinon SQLite (fichier $DBDIR/db.sqlite3). Les variables de optinet.env
+# passent avant backend/.env (load_dotenv ne remplace pas une variable existante).
+env_val() { grep -E "^$1=" "$ENVFILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"'\r'; }
+if [ "$(env_val USE_SQLITE | tr 'A-Z' 'a-z')" = "false" ]; then
+  BASE_MODE=postgres
+  PG_CONTENEUR=$(env_val DB_HOST); PG_CONTENEUR=${PG_CONTENEUR:-kinera_db}
+  PG_BASE=$(env_val DB_NAME);      PG_BASE=${PG_BASE:-optinet_db}
+  PG_USER=$(env_val DB_USER);      PG_USER=${PG_USER:-kinera_user}
+else
+  BASE_MODE=sqlite
+fi
+
 mkdir -p "$DBDIR" "$BACKUPS" "$MEDIA"
-[ -f "$DBDIR/db.sqlite3" ] || echec "base introuvable ($DBDIR/db.sqlite3) - site inchange"
+if [ "$BASE_MODE" = sqlite ]; then
+  [ -f "$DBDIR/db.sqlite3" ] || echec "base introuvable ($DBDIR/db.sqlite3) - site inchange"
+else
+  docker exec "$PG_CONTENEUR" pg_isready -q >/dev/null 2>&1 \
+    || echec "PostgreSQL ($PG_CONTENEUR) ne repond pas - site inchange"
+fi
 
 # Le réseau Docker est recréé s'il a disparu
 docker network inspect "$RESEAU" >/dev/null 2>&1 \
@@ -252,7 +281,7 @@ timeout "$DELAI_BUILD" docker build -f Dockerfile -t optinet:new . >> "$LOG" 2>&
 
 # 2. Tests (base de test en mémoire : la vraie base n'est pas touchée)
 log "tests automatiques"
-timeout "$DELAI_TESTS" docker run --rm --env-file "$ENVFILE" optinet:new \
+timeout "$DELAI_TESTS" docker run --rm --env-file "$ENVFILE" -e USE_SQLITE=True optinet:new \
   python manage.py test OPTINET --noinput >> "$LOG" 2>&1 \
   || echec "tests automatiques - site inchange (detail dans $LOG)"
 
@@ -269,12 +298,20 @@ if [ -n "$OCCUPANT" ]; then
 fi
 
 # Site arrêté : la copie de la base est cohérente
-SAUVEGARDE="$BACKUPS/db-$(date '+%Y%m%d-%H%M%S')-${LAST:0:7}.sqlite3"
-if ! cp -p "$DBDIR/db.sqlite3" "$SAUVEGARDE"; then
-  relancer_ancien
-  echec "sauvegarde de la base impossible - ancienne version relancee"
+HORODATE="$(date '+%Y%m%d-%H%M%S')-${LAST:0:7}"
+if [ "$BASE_MODE" = sqlite ]; then
+  SAUVEGARDE="$BACKUPS/db-$HORODATE.sqlite3"
+  cp -p "$DBDIR/db.sqlite3" "$SAUVEGARDE" || SAUVEGARDE=""
+else
+  SAUVEGARDE="$BACKUPS/pg-$PG_BASE-$HORODATE.sql.gz"
+  docker exec "$PG_CONTENEUR" pg_dump -U "$PG_USER" -d "$PG_BASE" --clean --if-exists 2>>"$LOG" \
+    | gzip > "$SAUVEGARDE" && [ "$(gzip -dc "$SAUVEGARDE" | head -c 1 | wc -c)" = 1 ] || SAUVEGARDE=""
 fi
-log "base sauvegardee : $SAUVEGARDE"
+if [ -z "$SAUVEGARDE" ]; then
+  relancer_ancien
+  echec "sauvegarde de la base ($BASE_MODE) impossible - ancienne version relancee"
+fi
+log "base ($BASE_MODE) sauvegardee : $SAUVEGARDE"
 
 rm -rf "${MEDIA}_prev"
 cp -r "$MEDIA" "${MEDIA}_prev" 2>/dev/null || true
@@ -310,9 +347,14 @@ if [ "$EN_LIGNE" != 1 ]; then
   log "le nouveau site ne repond pas -> retour arriere (dernieres lignes du conteneur :)"
   docker logs --tail 40 "$CONTENEUR" >> "$LOG" 2>&1 || true
   docker rm -f "$CONTENEUR" >/dev/null 2>&1 || true
-  rm -f "$DBDIR/db.sqlite3-journal" "$DBDIR/db.sqlite3-wal" "$DBDIR/db.sqlite3-shm"
-  cp -p "$SAUVEGARDE" "$DBDIR/db.sqlite3" \
-    || log "!!! restauration de la base impossible : copier $SAUVEGARDE a la main"
+  if [ "$BASE_MODE" = sqlite ]; then
+    rm -f "$DBDIR/db.sqlite3-journal" "$DBDIR/db.sqlite3-wal" "$DBDIR/db.sqlite3-shm"
+    cp -p "$SAUVEGARDE" "$DBDIR/db.sqlite3" \
+      || log "!!! restauration de la base impossible : copier $SAUVEGARDE a la main"
+  else
+    gzip -dc "$SAUVEGARDE" | docker exec -i "$PG_CONTENEUR" psql -q -U "$PG_USER" -d "$PG_BASE" >> "$LOG" 2>&1 \
+      || log "!!! restauration PostgreSQL impossible : restaurer $SAUVEGARDE a la main"
+  fi
   relancer_ancien
   echec "le nouveau site ne repond pas - ancienne version et ancienne base relancees"
 fi
@@ -321,6 +363,9 @@ fi
 echo "$REMOTE" > "$DEPLOYED"
 rm -f "$ATTEMPTS"
 docker image prune -f >/dev/null 2>&1 || true
-ls -1t "$BACKUPS"/db-*.sqlite3 2>/dev/null | tail -n +$((GARDER_SAUVEGARDES + 1)) | xargs -r rm -f
+for motif in 'db-*.sqlite3' 'pg-*.sql.gz'; do
+  # shellcheck disable=SC2012
+  ls -1t "$BACKUPS"/$motif 2>/dev/null | tail -n +$((GARDER_SAUVEGARDES + 1)) | xargs -r rm -f
+done
 statut "OK : $COURT deploye avec succes"
 dire "Déploiement réussi : $COURT est en ligne."
