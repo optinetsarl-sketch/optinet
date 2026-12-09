@@ -200,7 +200,7 @@ const Dashboard = () => {
         <Kpi icon="mail" tone={msgATraiter ? "warning" : "success"} label="Messages à traiter" value={fmt(msgATraiter)}
           hint={messages ? `sur ${fmt(messages.length)} messages reçus` : "Chargement…"} to="/admin/message" />
         <Kpi icon="cart" tone={cmdATraiter ? "warning" : "success"} label="Commandes nouvelles" value={fmt(cmdATraiter)}
-          hint={commandes ? `sur ${fmt(commandes.length)} commandes` : "Chargement…"} href="/admin/OPTINET/commande/" />
+          hint={commandes ? `sur ${fmt(commandes.length)} commandes` : "Chargement…"} href="/django-admin/OPTINET/commande/" />
         <Kpi icon="users" tone="neutral" label="Comptes utilisateurs" value={fmt(users?.length)}
           hint={users ? `${fmt(usersActifs)} actifs` : "Chargement…"} to="/admin/users" />
       </div>
@@ -300,7 +300,7 @@ const Dashboard = () => {
               { to: "/admin/portfolio", icon: "folder", label: "Mettre à jour le portfolio" },
               { to: "/admin/galerie", icon: "image", label: "Gérer la galerie" },
               { to: "/admin/users", icon: "users", label: "Gérer les comptes" },
-              { href: "/admin/", icon: "settings", label: "Administration technique" },
+              { href: "/django-admin/", icon: "settings", label: "Administration technique" },
               { href: "https://optipub.ginolux.com/", icon: "chart", label: "Espace OPTIPUB", ext: true },
             ].map((s) => {
               const inner = (<><span className="dbx-shortcut__icon"><Icon d={ICONS[s.icon]} size={18} /></span>{s.label}{s.ext && <span className="dbx-shortcut__ext"><Icon d={ICONS.ext} size={14} /></span>}</>);
