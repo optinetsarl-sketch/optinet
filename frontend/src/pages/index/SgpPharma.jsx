@@ -8,13 +8,21 @@ const CONTACT_PHONE_DISPLAY = "+228 90 74 84 65";
 const CONTACT_EMAIL = "optinetsarl@gmail.com";
 const WHATSAPP_URL = "https://wa.me/22890748465";
 
-// Prix proposés : à ajuster ici, ils alimentent toute la page.
+// Prix des packs, payés une seule fois (HT, TVA 18 % en sus) : à ajuster ici, ils alimentent
+// toute la page. Un pack = licence définitive + matériel de caisse + mise en route + formation
+// + première année de maintenance. Le prix du matériel n'est jamais affiché séparément.
 const PLAN_PRICES = {
-  officine: { price: "22 000 F", ttc: "25 960 F", setup: "100 000 F" },
-  gestion: { price: "32 000 F", ttc: "37 760 F", setup: "150 000 F" },
-  complet: { price: "45 000 F", ttc: "53 100 F", setup: "200 000 F" },
+  pharmacie: { price: "650 000 F", ttc: "767 000 F" },
+  centre: { price: "950 000 F", ttc: "1 121 000 F" },
+  complet: { price: "1 400 000 F", ttc: "1 652 000 F" },
 };
-const OPTION_ASSURANCES = { price: "10 000 F", ttc: "11 800 F", setup: "25 000 F" };
+const OPTION_ASSURANCES = { price: "150 000 F", ttc: "177 000 F" };
+// Contrat de maintenance, facultatif, à partir de la deuxième année (prix annuel : un mois offert)
+const MAINTENANCE_PRICES = {
+  essentiel: { month: "10 000 F", year: "110 000 F" },
+  confort: { month: "20 000 F", year: "220 000 F" },
+  premium: { month: "35 000 F", year: "385 000 F" },
+};
 
 // Textes de démonstration des écrans (données fictives)
 const APP_NAV = ["Tableau de bord", "Caisse", "Produits", "Stock et lots", "Réception", "Commandes", "Fournisseurs", "Pertes", "Rapports"];
@@ -131,28 +139,37 @@ const COPY = {
     offText: "SGP-PHARMA s'appuie sur une base installée dans votre pharmacie : on continue de vendre, de réceptionner et de contrôler le stock, réseau ou pas. Chaque opération attend son tour dans une file, puis part vers votre base Cloud au retour de la connexion, sans être enregistrée deux fois. Votre base reste la vôtre, isolée de toutes les autres.",
     offCta: "Discuter de votre situation",
     planTitle: "Choisir sa formule",
-    planLead: "Trois niveaux selon ce que vous gérez. Mise en route, formation et assistance sont comprises dans chacun.",
-    perMonth: "par mois HT, soit",
+    planLead: "Trois packs payés une seule fois : le logiciel vous appartient, sans abonnement. Le matériel de caisse, l'installation, la formation et la première année de maintenance sont compris.",
+    priceTail: "HT, payé une seule fois, soit",
     ttc: "TTC",
-    setupLabel: "Installation",
-    setupTail: "HT, réglée une seule fois.",
+    packLabel: "Matériel compris",
     quote: "Recevoir un devis",
     plans: [
-      { key: "officine", name: "Officine", for: "Pour vendre et tenir son stock", lead: "Le socle du quotidien :", items: ["Caisse et pré-vente", "Stock par lots FEFO", "Commandes et réception", "Rapports de vente"] },
-      { key: "gestion", name: "Gestion", for: "Pour piloter pharmacie ou dépôt", lead: "Le socle, et en plus :", items: ["Actes médicaux et prestations", "Marges et meilleures ventes", "Rôles et journal d'audit", "Pertes et inventaire"], featured: true },
-      { key: "complet", name: "Complet", for: "Pour centres de santé et groupes", lead: "Gestion, et en plus :", items: ["Laboratoire d'analyses", "Plusieurs pharmacies reliées", "Supervision depuis un compte central", "Option Assurances incluse (dès sa sortie)"] },
+      { key: "pharmacie", name: "Pharmacie simple", for: "Officine", lead: "Le quotidien de la pharmacie :", items: ["Caisse, pré-vente, dettes et avoirs", "Stock par lots FEFO, commandes et réception", "Liste AMU des médicaments", "2 postes inclus"], pack: "1 imprimante ticket thermique 80 mm et 1 lecteur code-barres 2D" },
+      { key: "centre", name: "Centre de santé", for: "USP, CMS, polyclinique avec dépôt de médicaments", lead: "La pharmacie, et en plus :", items: ["Actes et soins au barème AMU", "Laboratoire d'analyses", "Option Assurances incluse (dès sa sortie)", "3 postes inclus"], pack: "1 imprimante ticket thermique 80 mm et 1 lecteur code-barres 2D", featured: true },
+      { key: "complet", name: "Complet", for: "Pharmacie + centre, ou plusieurs sites", lead: "Le centre de santé, et en plus :", items: ["Plusieurs pharmacies ou centres reliés", "Supervision depuis un compte central", "Barèmes pharmacie et centre de santé", "5 postes inclus"], pack: "2 imprimantes ticket thermiques 80 mm et 2 lecteurs code-barres 2D" },
     ],
-    planNote: "TVA de 18 % en sus des prix HT. Réglez 12 mois d'un coup : 2 mois offerts. Plus de postes, ou plusieurs pharmacies à relier ? Nous établissons un devis adapté.",
+    planNote: "TVA de 18 % en sus des prix HT. Postes ou caisses supplémentaires, déplacement hors de Lomé : nous établissons un devis adapté.",
     optName: "Option Assurances : INAM, CNSS et mutuelles",
     optText: "Le tiers payant à la caisse, le suivi des créances par organisme et les bordereaux mensuels.",
-    optSetup: "Paramétrage des conventions :",
-    optIncluded: "Incluse dans la formule Complet.",
-    includedTitle: "Dans toutes les formules",
+    optSetup: "Paramétrage des conventions compris.",
+    optIncluded: "Incluse dans les formules Centre de santé et Complet. En option pour la Pharmacie simple.",
+    mntTitle: "Après la première année : le contrat de maintenance",
+    mntLead: "Le logiciel continue de fonctionner sans contrat. Le contrat garde vos sauvegardes Cloud actives, vos listes AMU à jour et une équipe à votre écoute. Il est facultatif et se discute selon vos besoins.",
+    mntPerMonth: "par mois HT",
+    mntPerYear: "ou par an HT, un mois offert",
+    mntTiers: [
+      { key: "essentiel", name: "Essentiel", items: ["Assistance par téléphone et WhatsApp", "Correctifs", "Sauvegarde Cloud surveillée", "Intervention à distance sous 72 h"] },
+      { key: "confort", name: "Confort", items: ["Tout l'Essentiel", "Nouvelles versions et nouveaux modules", "Listes AMU et CAMEG mises à jour", "Intervention à distance sous 24 h", "Une visite sur site par an"], featured: true },
+      { key: "premium", name: "Premium", items: ["Tout le Confort", "Assistance prioritaire", "Intervention à distance sous 4 h", "Deux visites par an, urgences sur site sous 48 h", "Formation des nouveaux employés"] },
+    ],
+    mntNote: "Sans contrat : intervention à la demande, sur devis.",
+    includedTitle: "Dans tous les packs",
     included: [
-      ["Mise en route", "Installation et chargement du catalogue de départ."],
+      ["Matériel de caisse", "Imprimante ticket thermique 80 mm et lecteur code-barres 2D, installés et réglés."],
+      ["Mise en route", "Installation et chargement des listes AMU et CAMEG."],
       ["Formation de l'équipe", "Caisse, stock et direction, chacun à son poste."],
-      ["Base Cloud dédiée", "Vos données se synchronisent vers un espace à vous."],
-      ["Assistance directe", "Par téléphone, auprès de ceux qui ont conçu le logiciel."],
+      ["Première année de maintenance", "Assistance, mises à jour et sauvegarde Cloud pendant 12 mois."],
     ],
     faqTitle: "Ce que l'on nous demande souvent",
     faq: [
@@ -160,9 +177,10 @@ const COPY = {
       ["Gérez-vous les assurés de l'INAM et de la CNSS ?", "Le module de tiers payant est en préparation. Il calculera la part de l'assureur et le ticket modérateur du patient à la caisse, et suivra ce que chaque organisme vous doit. Dites-nous quels organismes vous facturez : cela guide l'ordre de nos priorités."],
       ["Mes données sont-elles séparées de celles des autres pharmacies ?", "Oui. Chaque pharmacie a sa propre base, avec ses utilisateurs, ses produits, ses fournisseurs, ses stocks et ses historiques."],
       ["Comment sont gérées les dates de péremption ?", "Chaque réception enregistre le lot et sa date. À la vente, le système propose d'abord le lot qui périme le plus tôt (méthode FEFO) et signale en orange ou en rouge ce qui approche de l'échéance ou la dépasse déjà."],
-      ["Puis-je imprimer mes tickets sur une imprimante thermique ?", "Oui, le ticket est prévu pour du papier de 80 mm. L'imprimante doit être installée avec son pilote d'origine, et nous la réglons avec vous lors de l'installation."],
+      ["Dois-je payer chaque mois ?", "Non. Le pack se paie une seule fois et le logiciel vous appartient. La première année de maintenance est comprise ; ensuite, le contrat de maintenance est facultatif et se discute selon vos besoins."],
+      ["Le matériel est-il fourni ?", "Oui. Chaque pack comprend une imprimante ticket thermique 80 mm et un lecteur code-barres 2D (deux de chaque dans le Complet), que nous installons et réglons avec vous."],
       ["Quels médicaments trouve-t-on dès le départ ?", "Le logiciel arrive avec un catalogue de médicaments CAMEG, des catégories thérapeutiques, des fournisseurs, des actes médicaux et des analyses de laboratoire. Les stocks démarrent à zéro : vous saisissez les vôtres."],
-      ["Combien de personnes peuvent travailler en même temps ?", "Le nombre dépend de votre formule. Chacun a son compte et un rôle précis, et ses actions sont consignées dans le journal d'audit."],
+      ["Combien de personnes peuvent travailler en même temps ?", "Deux postes sont inclus dans la Pharmacie simple, trois dans le Centre de santé et cinq dans le Complet ; d'autres peuvent être ajoutés sur devis. Chacun a son compte et un rôle précis, et ses actions sont consignées dans le journal d'audit."],
     ],
     ctaTitle: "Voyons si SGP-PHARMA convient à votre pharmacie",
     ctaText: "Appelez-nous ou écrivez-nous. Nous vous présentons le logiciel avec vos propres produits et répondons à toutes vos questions.",
@@ -244,28 +262,37 @@ const COPY = {
     offText: "SGP-PHARMA relies on a database installed in your pharmacy: you keep selling, receiving and checking stock, network or not. Each operation waits its turn in a queue, then goes to your Cloud database when the connection returns, without being recorded twice. Your database stays yours, isolated from all the others.",
     offCta: "Talk about your situation",
     planTitle: "Choose your plan",
-    planLead: "Three levels depending on what you manage. Setup, training and support are included in each.",
-    perMonth: "per month excl. VAT, i.e.",
+    planLead: "Three packs paid once: the software is yours, with no subscription. Till hardware, installation, training and the first year of maintenance are included.",
+    priceTail: "excl. VAT, paid once, i.e.",
     ttc: "incl. VAT",
-    setupLabel: "Installation",
-    setupTail: "excl. VAT, paid once.",
+    packLabel: "Hardware included",
     quote: "Get a quote",
     plans: [
-      { key: "officine", name: "Pharmacy", for: "To sell and keep your stock", lead: "The everyday base:", items: ["Till and pre-sale", "FEFO batch stock", "Orders and receiving", "Sales reports"] },
-      { key: "gestion", name: "Management", for: "To run a pharmacy or depot", lead: "The base, plus:", items: ["Medical acts and services", "Margins and best sellers", "Roles and audit log", "Losses and inventory"], featured: true },
-      { key: "complet", name: "Complete", for: "For health centres and groups", lead: "Management, plus:", items: ["Laboratory tests", "Several pharmacies linked", "Supervision from a central account", "Insurance option included (once released)"] },
+      { key: "pharmacie", name: "Pharmacy", for: "Retail pharmacy", lead: "The pharmacy's daily work:", items: ["Till, pre-sale, debts and credit notes", "FEFO batch stock, orders and receiving", "AMU medicine list", "2 workstations included"], pack: "1 80 mm thermal receipt printer and 1 2D barcode scanner" },
+      { key: "centre", name: "Health centre", for: "Health unit, medical centre, polyclinic with a medicine depot", lead: "The pharmacy, plus:", items: ["Medical acts on the AMU scale", "Laboratory tests", "Insurance option included (once released)", "3 workstations included"], pack: "1 80 mm thermal receipt printer and 1 2D barcode scanner", featured: true },
+      { key: "complet", name: "Complete", for: "Pharmacy + health centre, or several sites", lead: "The health centre, plus:", items: ["Several pharmacies or centres linked", "Supervision from a central account", "Pharmacy and health centre scales", "5 workstations included"], pack: "2 80 mm thermal receipt printers and 2 2D barcode scanners" },
     ],
-    planNote: "18% VAT is added to prices excluding VAT. Pay 12 months at once: 2 months free. More workstations, or several pharmacies to link? We will draw up a tailored quote.",
+    planNote: "18% VAT is added to prices excluding VAT. Extra workstations or tills, travel outside Lomé: we will draw up a tailored quote.",
     optName: "Insurance option: INAM, CNSS and private insurers",
     optText: "Third-party payment at the till, follow-up of amounts owed per insurer and monthly statements.",
-    optSetup: "Setting up the agreements:",
-    optIncluded: "Included in the Complete plan.",
-    includedTitle: "In every plan",
+    optSetup: "Setting up the agreements included.",
+    optIncluded: "Included in the Health centre and Complete plans. Optional for the Pharmacy plan.",
+    mntTitle: "After the first year: the maintenance contract",
+    mntLead: "The software keeps working without a contract. The contract keeps your Cloud backups active, your AMU lists up to date and a team at your service. It is optional and discussed according to your needs.",
+    mntPerMonth: "per month excl. VAT",
+    mntPerYear: "or per year excl. VAT, one month free",
+    mntTiers: [
+      { key: "essentiel", name: "Essential", items: ["Phone and WhatsApp support", "Bug fixes", "Monitored Cloud backup", "Remote intervention within 72 h"] },
+      { key: "confort", name: "Comfort", items: ["Everything in Essential", "New versions and new modules", "Updated AMU and CAMEG lists", "Remote intervention within 24 h", "One on-site visit per year"], featured: true },
+      { key: "premium", name: "Premium", items: ["Everything in Comfort", "Priority support", "Remote intervention within 4 h", "Two visits per year, on-site emergencies within 48 h", "Training for new staff"] },
+    ],
+    mntNote: "Without a contract: on-demand intervention, on quotation.",
+    includedTitle: "In every pack",
     included: [
-      ["Getting started", "Installation and loading of the starting catalogue."],
+      ["Till hardware", "80 mm thermal receipt printer and 2D barcode scanner, installed and set up."],
+      ["Getting started", "Installation and loading of the AMU and CAMEG lists."],
       ["Team training", "Till, stock and management, each at their post."],
-      ["Dedicated Cloud database", "Your data synchronises to a space of your own."],
-      ["Direct support", "By phone, with the people who designed the software."],
+      ["First year of maintenance", "Support, updates and Cloud backup for 12 months."],
     ],
     faqTitle: "What people often ask us",
     faq: [
@@ -273,9 +300,10 @@ const COPY = {
       ["Do you handle INAM and CNSS insured patients?", "The third-party payment module is in preparation. It will calculate the insurer's share and the patient's co-payment at the till, and track what each insurer owes you. Tell us which insurers you bill: it guides the order of our priorities."],
       ["Is my data kept apart from other pharmacies' data?", "Yes. Each pharmacy has its own database, with its own users, products, suppliers, stocks and histories."],
       ["How are expiry dates handled?", "Each receipt records the batch and its date. At the point of sale, the system offers the batch that expires first (FEFO method) and flags in orange or red what is close to or past its deadline."],
-      ["Can I print receipts on a thermal printer?", "Yes, the receipt is designed for 80 mm paper. The printer must be installed with its original driver, and we set it up with you during installation."],
+      ["Do I have to pay every month?", "No. The pack is paid once and the software is yours. The first year of maintenance is included; after that, the maintenance contract is optional and discussed according to your needs."],
+      ["Is the hardware provided?", "Yes. Each pack includes an 80 mm thermal receipt printer and a 2D barcode scanner (two of each in the Complete plan), which we install and set up with you."],
       ["Which medicines are there from the start?", "The software comes with a CAMEG medicine catalogue, therapeutic categories, suppliers, medical acts and laboratory tests. Stock starts at zero: you enter your own."],
-      ["How many people can work at the same time?", "It depends on your plan. Each person has an account and a precise role, and their actions are recorded in the audit log."],
+      ["How many people can work at the same time?", "Two workstations are included in the Pharmacy plan, three in the Health centre plan and five in the Complete plan; more can be added on quotation. Each person has an account and a precise role, and their actions are recorded in the audit log."],
     ],
     ctaTitle: "Let's see if SGP-PHARMA suits your pharmacy",
     ctaText: "Call us or write to us. We show you the software with your own products and answer all your questions.",
@@ -614,10 +642,10 @@ export default function SgpPharma() {
                   <h3>{p.name}</h3>
                   <div className="sgp-plan__for">{p.for}</div>
                   <div className="sgp-plan__price">{price.price}</div>
-                  <div className="sgp-plan__sub">{c.perMonth} {price.ttc} {c.ttc}</div>
+                  <div className="sgp-plan__sub">{c.priceTail} {price.ttc} {c.ttc}</div>
                   <strong>{p.lead}</strong>
                   <ul>{p.items.map((it) => <li key={it}>{it}</li>)}</ul>
-                  <div className="sgp-plan__setup">{c.setupLabel} : {price.setup} {c.setupTail}</div>
+                  <div className="sgp-plan__setup">{c.packLabel} : {p.pack}</div>
                   <a className={`sgp-btn ${p.featured ? "sgp-btn--primary" : "sgp-btn--ghost"} sgp-btn--block`} href="#contact">{c.quote}</a>
                 </div>
               );
@@ -633,10 +661,28 @@ export default function SgpPharma() {
             </div>
             <div className="sgp-option__price">
               <b>{OPTION_ASSURANCES.price}</b>
-              <span>{c.perMonth} {OPTION_ASSURANCES.ttc} {c.ttc}</span>
-              <small>{c.optSetup} {OPTION_ASSURANCES.setup} {c.setupTail}</small>
+              <span>{c.priceTail} {OPTION_ASSURANCES.ttc} {c.ttc}</span>
+              <small>{c.optSetup}</small>
             </div>
           </div>
+
+          {/* Contrat de maintenance, à partir de la deuxième année */}
+          <h3 className="sgp-center sgp-included-title">{c.mntTitle}</h3>
+          <p className="sgp-lead sgp-center">{c.mntLead}</p>
+          <div className="sgp-cards sgp-cards--3 sgp-cards--trio sgp-plans">
+            {c.mntTiers.map((t) => {
+              const price = MAINTENANCE_PRICES[t.key];
+              return (
+                <div key={t.key} className={`sgp-plan${t.featured ? " is-featured" : ""}`}>
+                  <h3>{t.name}</h3>
+                  <div className="sgp-plan__price">{price.month}</div>
+                  <div className="sgp-plan__sub">{c.mntPerMonth}, {c.mntPerYear} : {price.year}</div>
+                  <ul>{t.items.map((it) => <li key={it}>{it}</li>)}</ul>
+                </div>
+              );
+            })}
+          </div>
+          <p className="sgp-note sgp-center">{c.mntNote}</p>
 
           <h3 className="sgp-center sgp-included-title">{c.includedTitle}</h3>
           <div className="sgp-cards sgp-cards--4">
