@@ -124,7 +124,7 @@ const Sidebar = () => {
       <div className="sidebar__divider" />
 
       {/* ── Liens rapides / applications ── */}
-      <p className="sidebar__section-label">Raccourcis & Accès</p>
+      <p className="sidebar__section-label">Raccourcis et Accès</p>
       <div className="sidebar__quick-actions">
         {/* Lien site public */}
         <a

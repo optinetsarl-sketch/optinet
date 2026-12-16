@@ -271,7 +271,7 @@ const Settings = () => {
           {/* ══ SÉCURITÉ ══ */}
           {tab === "securite" && (
             <SectionCard
-              title="Sécurité & Mot de passe"
+              title="Sécurité et Mot de passe"
               icon={<Icon d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" size={17} />}
             >
               <form onSubmit={handlePwdSubmit} className="sett-form">
@@ -392,7 +392,7 @@ const Settings = () => {
           {/* ══ APPARENCE ══ */}
           {tab === "apparence" && (
             <SectionCard
-              title="Apparence & Interface"
+              title="Apparence et Interface"
               icon={<Icon d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" size={17} />}
             >
               <SettingRow

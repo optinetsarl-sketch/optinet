@@ -250,7 +250,7 @@ export default function Galerie() {
           </div>
 
           <h1 className="gallery-hero__title">
-            {t("articles")} & Solutions Tech
+            {t("articles")} et Solutions Tech
           </h1>
 
           <p className="gallery-hero__desc">
@@ -260,11 +260,11 @@ export default function Galerie() {
           <div className="gallery-hero__highlights">
             <div className="gallery-hero__pill">
               <span className="gallery-hero__pill-icon"><ShieldIcon /></span>
-              <span>Matériel testé & garanti</span>
+              <span>Matériel testé et garanti</span>
             </div>
             <div className="gallery-hero__pill">
               <span className="gallery-hero__pill-icon"><TruckIcon /></span>
-              <span>Livraison express à Lomé & Togo</span>
+              <span>Livraison express à Lomé et Togo</span>
             </div>
             <div className="gallery-hero__pill">
               <span className="gallery-hero__pill-icon"><SupportIcon /></span>
@@ -338,7 +338,7 @@ export default function Galerie() {
           </div>
         </div>
 
-        {/* ── TOOLBAR DE TRI & VUE ── */}
+        {/* ── TOOLBAR DE TRI et VUE ── */}
         <div className="gallery-toolbar-pro">
           <div className="gallery-toolbar-pro__left">
             <label className="gallery-stock-checkbox">
@@ -607,7 +607,7 @@ export default function Galerie() {
           <div className="gallery-trust-card">
             <div className="gallery-trust-card__icon"><SupportIcon /></div>
             <div className="gallery-trust-card__text">
-              <h3>{t("trust_support_title") || "Conseils & SAV"}</h3>
+              <h3>{t("trust_support_title") || "Conseils et SAV"}</h3>
               <p>{t("trust_support_desc") || "Assistance technique personnalisée et accompagnement après-vente."}</p>
             </div>
           </div>

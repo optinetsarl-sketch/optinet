@@ -35,7 +35,7 @@ export const updateMessageStatus = async (id, status) => {
     return await api.patch(`/api/messages/update/${id}/`, { statut: status });
 };
 
-// --- Portfolio & Categories ---
+// --- Portfolio et Categories ---
 
 export const getCategories = async () => {
     // Both public and admin can read categories
@@ -159,7 +159,7 @@ export const getActualitesByService = async (service) => {
     return await publicApi.get(`/api/actualites/?service=${encodeURIComponent(service)}`);
 };
 
-// --- Boutique : catégories & commandes ---
+// --- Boutique : catégories et commandes ---
 
 export const getCategoriesProduits = async () => {
     return await publicApi.get("/api/categories-produits/");

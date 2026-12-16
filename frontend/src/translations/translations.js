@@ -16,14 +16,14 @@ export const translations = {
     christmas_project: "Noël en brousse 2026",
     sgp_project: "SGP-PHARMA, gestion de pharmacie",
 
-    // Banner & Hero (Index)
-    hero_location_badge: "🇹🇬 Lomé, Togo • Solutions IT , Télécom & WEB",
+    // Banner et Hero (Index)
+    hero_location_badge: "🇹🇬 Lomé, Togo • Solutions IT, Télécom et WEB",
     hero_title_part1: "L'Expertise",
     hero_title_part2: "au Service de Votre Croissance",
     hero_description: "OPTINET SARL U est votre partenaire technologique de confiance au Togo. Réseaux, sécurité, télécommunications et infrastructures numériques — nous connectons votre organisation au futur.",
     hero_subtitle: "Solutions informatiques, réseaux et télécommunications au service des institutions publiques et entreprises privées en Afrique de l'Ouest.",
     footer_desc: "Solutions informatiques, réseaux et télécommunications au service des institutions publiques et entreprises privées en Afrique de l'Ouest.",
-    hero_feat_networks: "Réseaux & Serveurs",
+    hero_feat_networks: "Réseaux et Serveurs",
     hero_feat_security: "Sécurité informatique",
     hero_feat_telecom: "Télécommunications",
     hero_feat_infra: "Infrastructures Numériques",
@@ -31,7 +31,7 @@ export const translations = {
     hero_btn_launch: "Lancer Un Projet Avec Nous",
     hero_btn_services: "Nos services",
 
-    // Section Annonces & Produits (Index / Galerie)
+    // Section Annonces et Produits (Index / Galerie)
     announcements_badge: "NOS ANNONCES",
     announcements_title: "Nos produits en stock 🔥",
     announcements_subtitle: "Ordinateurs, matériel et bonnes affaires — cliquez pour commander.",
@@ -64,7 +64,7 @@ export const translations = {
     trust_warranty_desc: "Équipements vérifiés, testés et garantis par nos ingénieurs experts.",
     trust_payment_title: "Paiement Flexible",
     trust_payment_desc: "Paiement à la livraison, en espèces, via T-Money, Flooz ou virement.",
-    trust_support_title: "Conseils & SAV",
+    trust_support_title: "Conseils et SAV",
     trust_support_desc: "Assistance technique personnalisée et accompagnement après-vente.",
 
 
@@ -90,7 +90,7 @@ export const translations = {
     about_sector: "SECTEUR",
     about_domain: "DOMAINE",
     about_projects_count: "Projets réalisés",
-    about_feat1_title: "Réactivité & Expertise",
+    about_feat1_title: "Réactivité et Expertise",
     about_feat1_desc: "Une équipe hautement qualifiée avec certifications internationales et expérience opérationnelle.",
     about_feat2_title: "Solutions Sur Mesure",
     about_feat2_desc: "Adaptées à vos besoins spécifiques, scalables et pérennes.",
@@ -102,7 +102,7 @@ export const translations = {
     direction_title_1: "Une Vision,",
     direction_title_2: "une Expertise",
     direction_dg_title: "Directeur Général – OPTINET SARL U",
-    direction_bio: "M. NABINE Tassounti est un ingénieur réseaux et télécommunications avec plus de 5 ans d'expérience sur le terrain. Il a conçu et déployé des infrastructures pour certaines des institutions les plus stratégiques du Togo, avec des certifications internationales de haut niveau.",
+    direction_bio: "M. NABINE Tassounti est un ingénieur réseaux, télécommunications et systèmes d'information fort de plusieurs années d'expérience opérationnelle sur le terrain. Au fil de son parcours, il a conçu, sécurisé et déployé des infrastructures critiques (réseaux Cisco, pare-feu Fortinet, SD-WAN, fibre optique, environnements Windows Server et Cloud Azure) pour des institutions publiques et privées stratégiques au Togo. Alliant maîtrise d'ouvrage technique, développement d'applications métiers sur mesure et certifications internationales de haut niveau, il accompagne chaque organisation vers des systèmes fiables, performants et pérennes.",
     direction_skills_title: "Compétences Clés",
 
     // Certifications Page
@@ -124,6 +124,20 @@ export const translations = {
     portfolio_error_title: "Les réalisations sont momentanément indisponibles",
     portfolio_error_sub: "Vous pouvez tout de même nous contacter pour parler de votre projet.",
     portfolio_empty_cta: "Parler de mon projet",
+    portfolio_filter_all: "Tous",
+    portfolio_details: "Détails",
+    portfolio_close: "Fermer",
+    portfolio_tech_stack: "Technologies et Équipements",
+    portfolio_realized_on: "Réalisé en",
+    portfolio_profile_role: "Ingénieur Réseaux, Télécoms et Développeur Full-Stack · DG OPTINET SARL U",
+    portfolio_profile_summary: "Architectures Cisco et Fortinet, Cloud Azure, Windows Server et développement d'applications web et métiers (React, Django, FastAPI, Node.js).",
+    portfolio_view_certs: "7 Certifications (Cisco · Microsoft · Fortinet)",
+    portfolio_view_direction: "Parcours et CV",
+    portfolio_view_journal: "Journal terrain",
+    portfolio_stats_projects: "Réalisations",
+    portfolio_stats_certs: "Certifications",
+    portfolio_stats_exp_value: "Plusieurs",
+    portfolio_stats_exp: "Années d'expérience",
 
     // Services Page
     services_tag: "Nos Services",
@@ -145,7 +159,7 @@ export const translations = {
     contact_email: "Email",
     contact_avail: "Disponibilité",
     contact_send_heading: "Envoyer un message",
-    contact_fullname: "Nom & Prénom",
+    contact_fullname: "Nom et Prénom",
     contact_company: "Entreprise",
     contact_country: "Pays",
     contact_subject: "Sujet",
@@ -165,7 +179,7 @@ export const translations = {
     cart_continue_shopping: "← Continuer mes achats",
     cart_validate: "Valider ma commande",
 
-    // General UI & Actions
+    // General UI et Actions
     search: "Rechercher un produit ou un équipement...",
     add_to_cart: "Ajouter au panier",
     order_whatsapp: "Commander sur WhatsApp",
@@ -197,7 +211,7 @@ export const translations = {
     // Navigation
     home: "Home",
     services: "Services",
-    journal: "News & Articles",
+    journal: "News and Articles",
     about: "About Us",
     direction: "Leadership",
     certifications: "Certifications",
@@ -210,14 +224,14 @@ export const translations = {
     christmas_project: "Christmas in the Bush 2026",
     sgp_project: "SGP-PHARMA, pharmacy management",
 
-    // Banner & Hero (Index)
-    hero_location_badge: "🇹🇬 Lomé, Togo • IT, Telecom & WEB Solutions",
+    // Banner et Hero (Index)
+    hero_location_badge: "🇹🇬 Lomé, Togo • IT, Telecom and WEB Solutions",
     hero_title_part1: "Expertise",
     hero_title_part2: "Dedicated to Your Growth",
     hero_description: "OPTINET SARL U is your trusted technology partner in Togo. Networks, security, telecommunications, and digital infrastructure — we connect your organization to the future.",
     hero_subtitle: "IT, network, and telecommunications solutions serving public institutions and private companies in West Africa.",
     footer_desc: "IT, network, and telecommunications solutions serving public institutions and private companies in West Africa.",
-    hero_feat_networks: "Networks & Servers",
+    hero_feat_networks: "Networks and Servers",
     hero_feat_security: "Cybersecurity",
     hero_feat_telecom: "Telecommunications",
     hero_feat_infra: "Digital Infrastructures",
@@ -225,7 +239,7 @@ export const translations = {
     hero_btn_launch: "Start a Project With Us",
     hero_btn_services: "Our Services",
 
-    // Section Annonces & Produits (Index / Galerie)
+    // Section Annonces et Produits (Index / Galerie)
     announcements_badge: "OUR ANNOUNCEMENTS",
     announcements_title: "Products in Stock 🔥",
     announcements_subtitle: "Computers, networking gear and great deals — click to order.",
@@ -258,7 +272,7 @@ export const translations = {
     trust_warranty_desc: "Hardware verified, tested and guaranteed by our expert engineers.",
     trust_payment_title: "Flexible Payment",
     trust_payment_desc: "Cash on delivery, T-Money, Flooz or wire transfer.",
-    trust_support_title: "Tech Support & Advice",
+    trust_support_title: "Tech Support and Advice",
     trust_support_desc: "Personalized technical guidance and dedicated customer service.",
 
 
@@ -284,7 +298,7 @@ export const translations = {
     about_sector: "SECTOR",
     about_domain: "DOMAIN",
     about_projects_count: "Completed Projects",
-    about_feat1_title: "Responsiveness & Expertise",
+    about_feat1_title: "Responsiveness and Expertise",
     about_feat1_desc: "A highly qualified team with international certifications and operational experience.",
     about_feat2_title: "Tailor-made Solutions",
     about_feat2_desc: "Adapted to your specific needs, scalable and sustainable.",
@@ -296,7 +310,7 @@ export const translations = {
     direction_title_1: "A Vision,",
     direction_title_2: "An Expertise",
     direction_dg_title: "Managing Director – OPTINET SARL U",
-    direction_bio: "Mr. NABINE Tassounti is a network and telecom engineer with over 5 years of field experience. He has designed and deployed infrastructures for some of Togo's most strategic institutions, holding top-level international certifications.",
+    direction_bio: "Mr. NABINE Tassounti is a network, telecommunications, and information systems engineer with several years of hands-on field experience. Throughout his career, he has architected, secured, and deployed mission-critical infrastructures (Cisco networking, Fortinet firewalls, SD-WAN, optical fiber, Windows Server environments, and Azure Cloud) for strategic public and private institutions in Togo. Combining technical leadership, custom business software engineering, and top-tier international certifications, he empowers organizations with reliable, high-performance, and resilient systems.",
     direction_skills_title: "Key Competencies",
 
     // Certifications Page
@@ -318,11 +332,25 @@ export const translations = {
     portfolio_error_title: "Projects are temporarily unavailable",
     portfolio_error_sub: "You can still contact us to discuss your project.",
     portfolio_empty_cta: "Discuss my project",
+    portfolio_filter_all: "All",
+    portfolio_details: "Details",
+    portfolio_close: "Close",
+    portfolio_tech_stack: "Technologies and Equipment",
+    portfolio_realized_on: "Completed in",
+    portfolio_profile_role: "Network and Telecom Engineer and Full-Stack Developer · MD at OPTINET SARL U",
+    portfolio_profile_summary: "Cisco and Fortinet architectures, Azure Cloud, Windows Server, and custom web and business software development (React, Django, FastAPI, Node.js).",
+    portfolio_view_certs: "7 Certifications (Cisco · Microsoft · Fortinet)",
+    portfolio_view_direction: "Background and CV",
+    portfolio_view_journal: "Field Journal",
+    portfolio_stats_projects: "Projects",
+    portfolio_stats_certs: "Certifications",
+    portfolio_stats_exp_value: "Several",
+    portfolio_stats_exp: "Years of experience",
 
     // Services Page
     services_tag: "Our Services",
     services_title_1: "Comprehensive",
-    services_title_2: "IT & Telecom Solutions",
+    services_title_2: "IT and Telecom Solutions",
     services_title_3: "for Your Organization",
     services_sub: "OPTINET SARL U offers a complete range of IT and telecom services tailored to public institutions and private enterprises.",
     services_included: "Included expertise:",
@@ -359,7 +387,7 @@ export const translations = {
     cart_continue_shopping: "← Continue Shopping",
     cart_validate: "Confirm Order",
 
-    // General UI & Actions
+    // General UI et Actions
     search: "Search for a product or equipment...",
     add_to_cart: "Add to Cart",
     order_whatsapp: "Order via WhatsApp",
@@ -404,7 +432,7 @@ export const translations = {
     christmas_project: "丛林圣诞2026",
     sgp_project: "SGP-PHARMA 药房管理系统",
 
-    // Banner & Hero (Index)
+    // Banner et Hero (Index)
     hero_location_badge: "🇹🇬 多哥洛美 • IT、电信与网络解决方案",
     hero_title_part1: "专业技术",
     hero_title_part2: "助力您的企业快速增长",
@@ -419,7 +447,7 @@ export const translations = {
     hero_btn_launch: "与我们开启项目合作",
     hero_btn_services: "了解服务",
 
-    // Section Annonces & Produits (Index / Galerie)
+    // Section Annonces et Produits (Index / Galerie)
     announcements_badge: "最新公告",
     announcements_title: "现货热销产品 🔥",
     announcements_subtitle: "电脑、网络设备与精选优惠 — 点击直接订购。",
@@ -490,7 +518,7 @@ export const translations = {
     direction_title_1: "远大愿景，",
     direction_title_2: "卓越技术",
     direction_dg_title: "总经理 – OPTINET SARL U",
-    direction_bio: "NABINE Tassounti 先生是一位资深网络与电信工程师，拥有超过5年的现场工程实战经验。他曾为多哥多家战略核心机构设计并部署了大型网络基础设施，并持有高阶国际权威认证。",
+    direction_bio: "NABINE Tassounti 先生是一位资深网络、电信与信息系统工程师，拥有多年的现场工程实战经验。在其职业生涯中，他为多哥众多重要公共机构及私营企业设计、加固并部署了核心 IT 基础设施（涵盖 Cisco 网络、Fortinet 防火墙、SD-WAN、光纤通信、Windows Server 环境与 Azure 云架构）。凭借高阶国际权威认证、扎实的项目统筹能力以及定制软件开发经验，他持续助力各类组织构建高可靠、高性能且可持续演进的数字化系统。",
     direction_skills_title: "核心技术能力",
 
     // Certifications Page
@@ -512,6 +540,20 @@ export const translations = {
     portfolio_error_title: "项目案例暂时无法显示",
     portfolio_error_sub: "您仍然可以联系我们，讨论您的项目需求。",
     portfolio_empty_cta: "讨论我的项目",
+    portfolio_filter_all: "全部",
+    portfolio_details: "查看详情",
+    portfolio_close: "关闭",
+    portfolio_tech_stack: "核心技术与设备",
+    portfolio_realized_on: "完成日期",
+    portfolio_profile_role: "网络与电信工程师 与 全栈开发 · OPTINET SARL U 总经理",
+    portfolio_profile_summary: "专注 Cisco 与 Fortinet 网络安全架构、Azure 云服务、Windows Server 以及定制 Web 与企业软件开发（React、Django、FastAPI、Node.js）。",
+    portfolio_view_certs: "7 项国际认证（Cisco · Microsoft · Fortinet）",
+    portfolio_view_direction: "个人履历与简介",
+    portfolio_view_journal: "工程日志",
+    portfolio_stats_projects: "代表项目",
+    portfolio_stats_certs: "国际认证",
+    portfolio_stats_exp_value: "多年",
+    portfolio_stats_exp: "实战经验",
 
     // Services Page
     services_tag: "服务项目",
@@ -553,7 +595,7 @@ export const translations = {
     cart_continue_shopping: "← 继续购物",
     cart_validate: "确认提交订单",
 
-    // General UI & Actions
+    // General UI et Actions
     search: "搜索产品或设备...",
     add_to_cart: "加入购物车",
     order_whatsapp: "通过 WhatsApp 订购",
@@ -624,8 +666,8 @@ const CONTENT_DICTIONARY = {
     zh: "当今企业的卓越绩效建立在可靠、安全且能随业务扩展的 IT 基础设施之上。OPTINET SARLU"
   },
 
-  // Services Titles & Descriptions from servicesData.js
-  "Réseaux & Infrastructure": { en: "Networks & Infrastructure", zh: "网络与基础设施工程" },
+  // Services Titles and Descriptions from servicesData.js
+  "Réseaux et Infrastructure": { en: "Networks and Infrastructure", zh: "网络与基础设施工程" },
   "Conception, installation et maintenance d'infrastructures réseau LAN/WAN.": {
     en: "Design, installation, and maintenance of LAN/WAN network infrastructures.",
     zh: "局域网 (LAN) 与广域网 (WAN) 网络的架构设计、工程安装与运维保障。"
@@ -635,7 +677,7 @@ const CONTENT_DICTIONARY = {
     zh: "我们进行网络审计、综合布线（Cat 6/7）、思科 (Cisco) 和 MikroTik 交换机及路由器部署，以及 Wi-Fi 无线覆盖全域优化。"
   },
 
-  "Sécurité & Surveillance": { en: "Security & Surveillance", zh: "安防监控与网络安全" },
+  "Sécurité et Surveillance": { en: "Security and Surveillance", zh: "安防监控与网络安全" },
   "Installation de caméras de surveillance CCTV et contrôle d'accès.": {
     en: "Installation of CCTV surveillance cameras and access control systems.",
     zh: "高清 CCTV 监控摄像头安装、门禁系统及高等级安全防护。"
@@ -645,7 +687,7 @@ const CONTENT_DICTIONARY = {
     zh: "高清 IP 摄像头周界防护、飞塔 (Fortinet) 网络防火墙及核心关键基础设施防入侵安全保障。"
   },
 
-  "Fibre Optique & Télécoms": { en: "Fiber Optics & Telecoms", zh: "光纤通信与电信工程" },
+  "Fibre Optique et Télécoms": { en: "Fiber Optics and Telecoms", zh: "光纤通信与电信工程" },
   "Déploiement et maintenance fibre optique et transmission radio.": {
     en: "Fiber optic deployment, maintenance, and radio transmission.",
     zh: "光纤通信线路铺设熔接、OTDR 测试及无线微波传输工程。"
@@ -655,7 +697,7 @@ const CONTENT_DICTIONARY = {
     zh: "光纤熔接、OTDR 链路测试、微波天线安装及长距离微波无线传输解决方案。"
   },
 
-  "Serveurs & Virtualisation": { en: "Servers & Virtualization", zh: "服务器与虚拟化云服务" },
+  "Serveurs et Virtualisation": { en: "Servers and Virtualization", zh: "服务器与虚拟化云服务" },
   "Administration de serveurs et solutions cloud hybride Azure.": {
     en: "Server administration and Azure hybrid cloud solutions.",
     zh: "服务器技术运维管理与微软 Azure 混合云架构方案。"
@@ -675,7 +717,7 @@ const CONTENT_DICTIONARY = {
     zh: "程控电话交换机 (PABX/IPBX) 安装、IP 电话终端配置及统一通信系统解决方案。"
   },
 
-  "Conseil & Formation": { en: "Consulting & Training", zh: "IT 咨询与技术培训" },
+  "Conseil et Formation": { en: "Consulting and Training", zh: "IT 咨询与技术培训" },
   "Accompagnement en transformation numérique et audit.": {
     en: "Digital transformation consulting and IT audit.",
     zh: "数字化转型辅导、系统审计与技术培训。"
@@ -685,7 +727,7 @@ const CONTENT_DICTIONARY = {
     zh: "对您的 IT 设备与网络进行全面深度审计、战略咨询及团队新技术技能培训。"
   },
 
-  "Développement & Applications": { en: "Development & Applications", zh: "软件与应用开发" },
+  "Développement et Applications": { en: "Development and Applications", zh: "软件与应用开发" },
   "Conception, développement, déploiement et suivi de vos applications web et mobiles.": {
     en: "Design, development, deployment, and monitoring of your web and mobile applications.",
     zh: "定制化 Web 网站与移动端 App 的设计、开发、部署与全生命周期运维。"
@@ -704,20 +746,20 @@ const CONTENT_DICTIONARY = {
   "Conseil": { en: "Consulting", zh: "IT 咨询" },
   "Formation": { en: "Training", zh: "技术培训" },
   "Audit": { en: "Audit", zh: "系统审计" },
-  "Web & Mobile": { en: "Web & Mobile", zh: "Web 网站 & 移动 App" },
+  "Web et Mobile": { en: "Web and Mobile", zh: "Web 网站 与 移动 App" },
   "Déploiement": { en: "Deployment", zh: "云端部署" },
-  "Maintenance & Suivi": { en: "Maintenance & Support", zh: "运维与升级" },
+  "Maintenance et Suivi": { en: "Maintenance and Support", zh: "运维与升级" },
 
   // Services Titles
-  "Réseaux & Infrastructures IT": { en: "IT Networks & Infrastructure", zh: "IT网络与基础设施" },
-  "Sécurité Informatique & Cybersécurité": { en: "Cybersecurity & IT Safety", zh: "网络安全与信息安全" },
-  "Fibre Optique & Câblage Structuré": { en: "Optical Fiber & Cabling", zh: "光纤工程与综合布线" },
-  "Serveurs & Virtualisation": { en: "Servers & Virtualization", zh: "服务器与虚拟化" },
-  "Téléphonie IP & Visioconférence": { en: "IP Telephony & Conferencing", zh: "IP电话与视频会议系统" },
-  "Conseil, Audit & Formation": { en: "Consulting, Audit & Training", zh: "IT咨询、审计与培训" },
-  "Développement Web & Applications": { en: "Web & App Development", zh: "网站与软件开发" },
+  "Réseaux et Infrastructures IT": { en: "IT Networks and Infrastructure", zh: "IT网络与基础设施" },
+  "Sécurité Informatique et Cybersécurité": { en: "Cybersecurity and IT Safety", zh: "网络安全与信息安全" },
+  "Fibre Optique et Câblage Structuré": { en: "Optical Fiber and Cabling", zh: "光纤工程与综合布线" },
+  "Serveurs et Virtualisation (Detail)": { en: "Servers and Virtualization", zh: "服务器与虚拟化" },
+  "Téléphonie IP et Visioconférence": { en: "IP Telephony and Conferencing", zh: "IP电话与视频会议系统" },
+  "Conseil, Audit et Formation": { en: "Consulting, Audit and Training", zh: "IT咨询、审计与培训" },
+  "Développement Web et Applications": { en: "Web and App Development", zh: "网站与软件开发" },
 
-  // Common terms in products & titles
+  // Common terms in products et titles
   "Ordinateur Portable": { en: "Laptop Computer", zh: "笔记本电脑" },
   "Serveur": { en: "Server", zh: "服务器" },
   "Routeur": { en: "Router", zh: "路由器" },
@@ -781,7 +823,7 @@ const CONTENT_DICTIONARY = {
     zh: "建设全新 IT 基础设施以助力企业数字化转型"
   },
   "Déploiement Fortinet 80F + FortiAPs + FortiSD-WAN": {
-    en: "Fortinet 80F + FortiAPs + FortiSD-WAN Firewall & SD-WAN Deployment",
+    en: "Fortinet 80F + FortiAPs + FortiSD-WAN Firewall and SD-WAN Deployment",
     zh: "Fortinet 80F + FortiAPs + FortiSD-WAN 防火墙与 SD-WAN 部署"
   },
 
@@ -794,6 +836,12 @@ const CONTENT_DICTIONARY = {
   "Télécoms": { en: "Telecommunications", zh: "电信工程" },
   "Management": { en: "Management", zh: "工程管理" },
   "Documentation": { en: "Documentation", zh: "技术文档" },
+
+  // Portfolio Categories
+  "Réseaux et Cybersécurité": { en: "Networks and Cybersecurity", zh: "网络与网络安全" },
+  "Serveurs et Infrastructure": { en: "Servers and Infrastructure", zh: "服务器与基础设施" },
+  "Développement Web et Plateformes": { en: "Web and Platform Development", zh: "网站与平台开发" },
+  "Logiciels Métiers et Gestion": { en: "Business Software and Management", zh: "企业与行业管理软件" },
 };
 
 export function translateDynamicContent(text, lang) {

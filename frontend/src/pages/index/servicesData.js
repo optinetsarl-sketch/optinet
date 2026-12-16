@@ -12,7 +12,7 @@ const servicesData = [
     slug: "reseaux",
     icon: "🌐",
     image: img1,
-    title: "Réseaux & Infrastructure",
+    title: "Réseaux et Infrastructure",
     desc: "Conception, installation et maintenance d'infrastructures réseau LAN/WAN.",
     fullDesc:
       "Nous réalisons l'audit, le câblage structuré (Cat 6/7), le déploiement de commutateurs et routeurs Cisco/MikroTik, ainsi que l'optimisation de la couverture Wi-Fi.",
@@ -23,7 +23,7 @@ const servicesData = [
     slug: "securite",
     icon: "🔒",
     image: img2,
-    title: "Sécurité & Surveillance",
+    title: "Sécurité et Surveillance",
     desc: "Installation de caméras de surveillance CCTV et contrôle d'accès.",
     fullDesc:
       "Protection périmétrique avec caméras IP HD, sécurité réseau Fortinet et protection de vos infrastructures critiques contre les intrusions.",
@@ -34,7 +34,7 @@ const servicesData = [
     slug: "fibre",
     icon: "📡",
     image: img3,
-    title: "Fibre Optique & Télécoms",
+    title: "Fibre Optique et Télécoms",
     desc: "Déploiement et maintenance fibre optique et transmission radio.",
     fullDesc:
       "Soudure de fibre, test OTDR, installation d'antennes micro-ondes et solutions de transmission longue distance.",
@@ -45,7 +45,7 @@ const servicesData = [
     slug: "serveurs",
     icon: "🖥️",
     image: img4,
-    title: "Serveurs & Virtualisation",
+    title: "Serveurs et Virtualisation",
     desc: "Administration de serveurs et solutions cloud hybride Azure.",
     fullDesc:
       "Installation de serveurs physiques, virtualisation VMware/Hyper-V et mise en place de solutions Cloud et sauvegardes déportées.",
@@ -67,7 +67,7 @@ const servicesData = [
     slug: "conseil",
     icon: "🎓",
     image: img6,
-    title: "Conseil & Formation",
+    title: "Conseil et Formation",
     desc: "Accompagnement en transformation numérique et audit.",
     fullDesc:
       "Audit complet de votre parc informatique, conseil stratégique et formation de vos équipes aux nouvelles technologies.",
@@ -78,11 +78,11 @@ const servicesData = [
     slug: "developpement",
     icon: "💻",
     image: img7,
-    title: "Développement & Applications",
+    title: "Développement et Applications",
     desc: "Conception, développement, déploiement et suivi de vos applications web et mobiles.",
     fullDesc:
       "De l'idée à la mise en production : nous concevons des applications web et mobiles sur mesure, gérons leur déploiement (serveur/cloud), la maintenance évolutive et le suivi (monitoring, mises à jour) pour garantir leur performance et leur disponibilité dans la durée.",
-    tags: ["Web & Mobile", "Déploiement", "Maintenance & Suivi"],
+    tags: ["Web et Mobile", "Déploiement", "Maintenance et Suivi"],
   },
 ];
 

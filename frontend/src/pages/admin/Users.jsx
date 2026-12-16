@@ -229,7 +229,7 @@ const Users = () => {
         </div>
       </div>
 
-      {/* ── Barre de Contrôle : Filtres & Recherche ── */}
+      {/* ── Barre de Contrôle : Filtres et Recherche ── */}
       <div className="users-controls-card">
         <div className="users-tabs">
           <button
@@ -254,7 +254,7 @@ const Users = () => {
             className={`users-tab${tabFilter === "admin" ? " users-tab--active" : ""}`}
             onClick={() => setTabFilter("admin")}
           >
-            Direction & Chefs ({countAdmins})
+            Direction et Chefs ({countAdmins})
           </button>
           <button
             className={`users-tab${tabFilter === "tech" ? " users-tab--active" : ""}`}
@@ -289,7 +289,7 @@ const Users = () => {
             <tr>
               <th>Utilisateur</th>
               <th>Email</th>
-              <th>Rôle & Niveau</th>
+              <th>Rôle et Niveau</th>
               <th>Téléphone</th>
               <th>Statut</th>
               <th style={{ textAlign: "right" }}>Actions</th>
@@ -454,7 +454,7 @@ const Users = () => {
 
               <div className="form-grid-2">
                 <div className="form-field">
-                  <label>Rôle & Attribution</label>
+                  <label>Rôle et Attribution</label>
                   <select
                     value={form.role}
                     onChange={(e) => setForm({ ...form, role: e.target.value })}

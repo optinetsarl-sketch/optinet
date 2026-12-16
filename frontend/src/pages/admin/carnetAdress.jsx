@@ -69,7 +69,7 @@ export default function ContactManager() {
 
   return (
     <div className="crm-container">
-      {/* HEADER & RECHERCHE */}
+      {/* HEADER et RECHERCHE */}
       <div className="crm-header">
         <div>
           <h2>Gestion des <span>Contacts</span></h2>

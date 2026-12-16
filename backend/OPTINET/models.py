@@ -161,17 +161,17 @@ class Actualite(models.Model):
         ("intervention", "Intervention terrain"),
         ("realisation", "Réalisation"),
         ("actualite", "Actualité"),
-        ("annonce", "Annonce & Info"),
+        ("annonce", "Annonce et Info"),
         ("noel", "Noël en brousse"),
     ]
     SERVICE_CHOICES = [
-        ("reseaux", "Réseaux & Infrastructure"),
-        ("securite", "Sécurité & Surveillance"),
-        ("fibre", "Fibre Optique & Télécoms"),
-        ("serveurs", "Serveurs & Virtualisation"),
+        ("reseaux", "Réseaux et Infrastructure"),
+        ("securite", "Sécurité et Surveillance"),
+        ("fibre", "Fibre Optique et Télécoms"),
+        ("serveurs", "Serveurs et Virtualisation"),
         ("telephonie", "Téléphonie d'Entreprise"),
-        ("conseil", "Conseil & Formation"),
-        ("developpement", "Développement & Applications"),
+        ("conseil", "Conseil et Formation"),
+        ("developpement", "Développement et Applications"),
     ]
     titre = models.CharField(max_length=255)
     contenu = models.TextField(blank=True, null=True)

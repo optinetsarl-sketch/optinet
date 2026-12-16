@@ -39,7 +39,7 @@ export default function APropos() {
               </div>
               <div className="info-item">
                 <small>{t("about_sector")}</small>
-                <span>IT & Télécom</span>
+                <span>IT et Télécom</span>
               </div>
               <div className="info-item">
                 <small>{t("about_domain")}</small>

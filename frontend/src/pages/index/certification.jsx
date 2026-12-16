@@ -11,7 +11,7 @@ const CERTS = [
   { org: "Microsoft", name: "AZ-800 — Infrastructure hybride Windows Server", year: "2024" },
   { org: "Microsoft", name: "Manage identities in Microsoft Entra ID", year: "2024" },
   { org: "Fortinet", name: "NSE 4 — FortiOS 7.2 (Sécurité des réseaux)", year: "2024" },
-  { org: "Fortinet", name: "Cloud Security — Web Application & API Security r04", year: "2025" },
+  { org: "Fortinet", name: "Cloud Security — Web Application and API Security r04", year: "2025" },
   { org: "Fortinet", name: "Sécurité analytique — SOAR r04", year: "2025" },
 ];
 

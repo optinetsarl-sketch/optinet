@@ -15,18 +15,18 @@ const CATEGORIES = [
   { value: 'intervention', label: 'Intervention terrain' },
   { value: 'realisation', label: 'Réalisation' },
   { value: 'actualite', label: 'Actualité' },
-  { value: 'annonce', label: 'Annonce & Info' },
+  { value: 'annonce', label: 'Annonce et Info' },
   { value: 'noel', label: 'Noël en brousse' },
 ];
 const SERVICES = [
   { value: '', label: '— Aucun —' },
-  { value: 'reseaux', label: 'Réseaux & Infrastructure' },
-  { value: 'securite', label: 'Sécurité & Surveillance' },
-  { value: 'fibre', label: 'Fibre Optique & Télécoms' },
-  { value: 'serveurs', label: 'Serveurs & Virtualisation' },
+  { value: 'reseaux', label: 'Réseaux et Infrastructure' },
+  { value: 'securite', label: 'Sécurité et Surveillance' },
+  { value: 'fibre', label: 'Fibre Optique et Télécoms' },
+  { value: 'serveurs', label: 'Serveurs et Virtualisation' },
   { value: 'telephonie', label: "Téléphonie d'Entreprise" },
-  { value: 'conseil', label: 'Conseil & Formation' },
-  { value: 'developpement', label: 'Développement & Applications' },
+  { value: 'conseil', label: 'Conseil et Formation' },
+  { value: 'developpement', label: 'Développement et Applications' },
 ];
 
 const EMPTY = { id: null, titre: '', contenu: '', categorie: 'intervention', service: '', video_url: '', est_publie: true };

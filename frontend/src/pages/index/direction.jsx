@@ -47,7 +47,7 @@ export default function Direction() {
           </div>
         </div>
 
-        {/* COLONNE DROITE : PARCOURS & SKILLS */}
+        {/* COLONNE DROITE : PARCOURS ET SKILLS */}
         <div className="executive-content">
           <div className="badge-modern">{t("direction_tag")}</div>
           <h2 className="executive-main-title">
