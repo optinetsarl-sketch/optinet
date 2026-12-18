@@ -111,7 +111,7 @@ const COPY = {
     stepsTitle: "De la première visite à la première vente",
     steps: [
       ["On vous montre", "Une démonstration du logiciel, module par module, sur des données d'exemple."],
-      ["On l'installe", "Un assistant crée votre pharmacie, son administrateur et le catalogue CAMEG de départ."],
+      ["On l'installe", "Un assistant crée votre pharmacie et le catalogue CAMEG de départ. Le super administrateur crée ensuite les administrateurs et les autres comptes."],
       ["On forme votre équipe", "Caissiers, magasiniers et pharmaciens apprennent avec des guides de prise en main."],
       ["Vous vendez", "Le travail du jour commence, et vos données partent vers votre base Cloud en arrière-plan."],
     ],
@@ -127,7 +127,7 @@ const COPY = {
       ["Laboratoire", "Des analyses classées par catégorie, prêtes à facturer au patient."],
       ["Rapports", "Historique des ventes, produits qui sortent le plus, marges, et export CSV pour votre comptable."],
       ["Rôles et traçabilité", "Administrateur, pharmacien, caissier, magasinier, vendeur : chacun accède à ce qui le concerne, et les actions sensibles sont tracées."],
-      ["Plusieurs pharmacies", "Un compte central crée et suit plusieurs officines, chacune avec sa base et ses utilisateurs."],
+      ["Plusieurs pharmacies (à venir)", "Un compte central crée et suit plusieurs officines, chacune avec sa base et ses utilisateurs."],
     ],
     imgTitle: "Le logiciel en images",
     imgLead: "Écrans de démonstration, avec des produits et des montants fictifs.",
@@ -146,7 +146,7 @@ const COPY = {
     plans: [
       { key: "pharmacie", name: "Pharmacie simple", for: "Officine", lead: "Le quotidien de la pharmacie :", items: ["Caisse, pré-vente, dettes et avoirs", "Stock par lots FEFO, commandes et réception", "Liste AMU des médicaments", "2 postes inclus"], pack: "1 imprimante ticket thermique 80 mm et 1 lecteur code-barres 2D" },
       { key: "centre", name: "Centre de santé", for: "USP, CMS, polyclinique avec dépôt de médicaments", lead: "La pharmacie, et en plus :", items: ["Actes et soins au barème AMU", "Laboratoire d'analyses", "Option Assurances incluse (dès sa sortie)", "3 postes inclus"], pack: "1 imprimante ticket thermique 80 mm et 1 lecteur code-barres 2D", featured: true },
-      { key: "complet", name: "Complet", for: "Pharmacie + centre, ou plusieurs sites", lead: "Le centre de santé, et en plus :", items: ["Plusieurs pharmacies ou centres reliés", "Supervision depuis un compte central", "Barèmes pharmacie et centre de santé", "5 postes inclus"], pack: "2 imprimantes ticket thermiques 80 mm et 2 lecteurs code-barres 2D" },
+      { key: "complet", name: "Complet", for: "Pharmacie + centre, ou plusieurs sites", lead: "Le centre de santé, et en plus :", items: ["Plusieurs pharmacies ou centres reliés (à venir)", "Supervision depuis un compte central (à venir)", "Barèmes pharmacie et centre de santé", "5 postes inclus"], pack: "2 imprimantes ticket thermiques 80 mm et 2 lecteurs code-barres 2D" },
     ],
     planNote: "TVA de 18 % en sus des prix HT. Postes ou caisses supplémentaires, déplacement hors de Lomé : nous établissons un devis adapté.",
     optName: "Option Assurances : INAM, CNSS et mutuelles",
@@ -233,7 +233,7 @@ const COPY = {
     stepsTitle: "From the first visit to the first sale",
     steps: [
       ["We show you", "A demo of the software, module by module, on sample data."],
-      ["We install it", "A wizard creates your pharmacy, its administrator and the starting CAMEG catalogue."],
+      ["We install it", "A wizard creates your pharmacy and the starting CAMEG catalogue. The super administrator then creates the administrators and other accounts."],
       ["We train your team", "Cashiers, storekeepers and pharmacists learn with quick-start guides."],
       ["You sell", "The working day begins, and your data flows to your Cloud database in the background."],
     ],
@@ -249,7 +249,7 @@ const COPY = {
       ["Laboratory", "Tests sorted by category, ready to bill to the patient."],
       ["Reports", "Sales history, best sellers, margins, and CSV export for your accountant."],
       ["Roles and traceability", "Administrator, pharmacist, cashier, storekeeper, seller: everyone sees what concerns them, and sensitive actions are logged."],
-      ["Several pharmacies", "A central account creates and follows several pharmacies, each with its own database and users."],
+      ["Several pharmacies (coming soon)", "A central account creates and follows several pharmacies, each with its own database and users."],
     ],
     imgTitle: "The software in pictures",
     imgLead: "Demo screens, with fictitious products and amounts.",
@@ -268,7 +268,7 @@ const COPY = {
     plans: [
       { key: "pharmacie", name: "Pharmacy", for: "Retail pharmacy", lead: "The pharmacy's daily work:", items: ["Till, pre-sale, debts and credit notes", "FEFO batch stock, orders and receiving", "AMU medicine list", "2 workstations included"], pack: "1 80 mm thermal receipt printer and 1 2D barcode scanner" },
       { key: "centre", name: "Health centre", for: "Health unit, medical centre, polyclinic with a medicine depot", lead: "The pharmacy, plus:", items: ["Medical acts on the AMU scale", "Laboratory tests", "Insurance option included (once released)", "3 workstations included"], pack: "1 80 mm thermal receipt printer and 1 2D barcode scanner", featured: true },
-      { key: "complet", name: "Complete", for: "Pharmacy + health centre, or several sites", lead: "The health centre, plus:", items: ["Several pharmacies or centres linked", "Supervision from a central account", "Pharmacy and health centre scales", "5 workstations included"], pack: "2 80 mm thermal receipt printers and 2 2D barcode scanners" },
+      { key: "complet", name: "Complete", for: "Pharmacy + health centre, or several sites", lead: "The health centre, plus:", items: ["Several pharmacies or centres linked (coming soon)", "Supervision from a central account (coming soon)", "Pharmacy and health centre scales", "5 workstations included"], pack: "2 80 mm thermal receipt printers and 2 2D barcode scanners" },
     ],
     planNote: "18% VAT is added to prices excluding VAT. Extra workstations or tills, travel outside Lomé: we will draw up a tailored quote.",
     optName: "Insurance option: INAM, CNSS and private insurers",
@@ -533,7 +533,7 @@ export default function SgpPharma() {
             </div>
             <div className="sgp-hero__by">{c.madeBy}</div>
           </div>
-          <div className="sgp-hero__shot"><DashboardMock /></div>
+          <div className="sgp-hero__shot" role="img" aria-label="Aperçu du tableau de bord SGP-PHARMA (données fictives)"><DashboardMock /></div>
         </div>
       </section>
 
@@ -636,7 +636,7 @@ export default function SgpPharma() {
               const price = PLAN_PRICES[p.key];
               return (
                 <div key={p.key} className={`sgp-plan${p.featured ? " is-featured" : ""}`}>
-                  <h3>{p.name}</h3>
+                  <h3>{p.name}{p.key === "complet" && <span className="sgp-soon">{c.soon}</span>}</h3>
                   <div className="sgp-plan__for">{p.for}</div>
                   <div className="sgp-plan__price">{price.price}</div>
                   <div className="sgp-plan__sub">{c.priceTail} {price.ttc} {c.ttc}</div>
