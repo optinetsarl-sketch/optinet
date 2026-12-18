@@ -80,13 +80,13 @@ const COPY = {
     navCta: "Demander une démonstration",
     pill: "Conçu à Lomé pour les officines togolaises",
     h1: "Votre pharmacie sous contrôle, même quand Internet disparaît.",
-    lead: "SGP-PHARMA rassemble caisse, stock par lots, commandes, actes médicaux et laboratoire, avec le tiers payant INAM et CNSS en préparation. Il travaille sur votre poste sans dépendre du réseau, puis envoie vos données vers votre espace Cloud dès que la connexion revient.",
+    lead: "SGP-PHARMA rassemble caisse, stock par lots, commandes, actes médicaux et laboratoire, avec le tiers payant INAM et CNSS. Il travaille sur votre poste sans dépendre du réseau, puis envoie vos données vers votre espace Cloud dès que la connexion revient.",
     cta1: "Demander une démonstration",
     cta2: "Voir le logiciel",
     madeBy: "Développé par OPTINET SARLU, à Lomé.",
     soon: "Prochainement",
     promises: [
-      ["INAM et CNSS à la caisse", "Part de l'assureur et ticket modérateur calculés pour vous. Module en préparation."],
+      ["INAM et CNSS à la caisse", "Part de l'assureur et ticket modérateur calculés pour vous, sur le ticket et dans une annexe PDF."],
       ["Il tourne sans Internet", "Caisse et stock restent disponibles. La synchronisation reprend d'elle-même au retour du réseau."],
       ["Le FEFO sans y penser", "À la vente, le lot qui périme le plus tôt est proposé en premier."],
       ["Une base par pharmacie", "Vos produits, vos clients et vos ventes ne se mélangent jamais avec ceux d'une autre officine."],
@@ -98,10 +98,9 @@ const COPY = {
       "Taux de prise en charge réglables, 80 % par défaut",
       "Ordonnance exigée, attestation pour maladie chronique et entente préalable quand le produit le demande",
       "Part de l'assureur et ticket modérateur imprimés sur le ticket",
-      "Créances par organisme et bordereau mensuel à envoyer",
-      "Alertes sur les délivrances rapprochées, pour vous protéger des litiges et des suspensions",
+      "Créances suivies par organisme, dossier par dossier",
     ],
-    insCta: "Être prévenu de la sortie",
+    insCta: "Demander une démonstration",
     insNote: "Écran de démonstration, données fictives.",
     audTitle: "À qui s'adresse SGP-PHARMA",
     audiences: [
@@ -121,7 +120,7 @@ const COPY = {
     modules: [
       ["Caisse et pré-vente", "Recherche par nom, DCI ou code-barres, photo d'ordonnance, acompte et échéance pour les ventes à crédit. Le vendeur prépare, le caissier encaisse."],
       ["Stock et lots FEFO", "Une date de péremption par lot, un code couleur vert, orange ou rouge, et la possibilité de bloquer un lot en un clic."],
-      ["Tiers payant INAM et CNSS", "Part assureur, ticket modérateur, créances par organisme et bordereaux. Module en préparation."],
+      ["Tiers payant INAM et CNSS", "Part assureur, ticket modérateur, créances par organisme et annexe d'assurance imprimable."],
       ["Commandes et réception", "Bons de commande aux fournisseurs, réception avec lot et date obligatoires, refus des produits déjà périmés."],
       ["Pertes", "Péremption, casse ou vol : chaque sortie est justifiée, enregistrée et retirée du stock."],
       ["Actes médicaux", "Un catalogue d'actes et de prestations avec leurs prix, facturés comme une vente."],
@@ -151,7 +150,7 @@ const COPY = {
     ],
     planNote: "TVA de 18 % en sus des prix HT. Postes ou caisses supplémentaires, déplacement hors de Lomé : nous établissons un devis adapté.",
     optName: "Option Assurances : INAM, CNSS et mutuelles",
-    optText: "Le tiers payant à la caisse, le suivi des créances par organisme et les bordereaux mensuels.",
+    optText: "Le tiers payant à la caisse, le suivi des créances par organisme et l'annexe d'assurance imprimable.",
     optSetup: "Paramétrage des conventions compris.",
     optIncluded: "Incluse dans les formules Centre de santé et Complet. En option pour la Pharmacie simple.",
     mntTitle: "Après la première année : le contrat de maintenance",
@@ -174,7 +173,7 @@ const COPY = {
     faqTitle: "Ce que l'on nous demande souvent",
     faq: [
       ["Ai-je besoin d'Internet pour vendre ?", "Non. Le logiciel travaille sur une base installée dans votre pharmacie. Le réseau ne sert qu'à envoyer vos données vers votre espace Cloud, quand il est disponible."],
-      ["Gérez-vous les assurés de l'INAM et de la CNSS ?", "Le module de tiers payant est en préparation. Il calculera la part de l'assureur et le ticket modérateur du patient à la caisse, et suivra ce que chaque organisme vous doit. Dites-nous quels organismes vous facturez : cela guide l'ordre de nos priorités."],
+      ["Gérez-vous les assurés de l'INAM et de la CNSS ?", "Oui. Le module de tiers payant calcule la part de l'assureur et le ticket modérateur du patient à la caisse, et suivra ce que chaque organisme vous doit. Dites-nous quels organismes vous facturez : cela guide l'ordre de nos priorités."],
       ["Mes données sont-elles séparées de celles des autres pharmacies ?", "Oui. Chaque pharmacie a sa propre base, avec ses utilisateurs, ses produits, ses fournisseurs, ses stocks et ses historiques."],
       ["Comment sont gérées les dates de péremption ?", "Chaque réception enregistre le lot et sa date. À la vente, le système propose d'abord le lot qui périme le plus tôt (méthode FEFO) et signale en orange ou en rouge ce qui approche de l'échéance ou la dépasse déjà."],
       ["Dois-je payer chaque mois ?", "Non. Le pack se paie une seule fois et le logiciel vous appartient. La première année de maintenance est comprise ; ensuite, le contrat de maintenance est facultatif et se discute selon vos besoins."],
@@ -203,13 +202,13 @@ const COPY = {
     navCta: "Request a demo",
     pill: "Designed in Lomé for Togolese pharmacies",
     h1: "Your pharmacy under control, even when the Internet goes down.",
-    lead: "SGP-PHARMA brings together the till, batch-level stock, purchase orders, medical acts and laboratory, with INAM and CNSS third-party payment on the way. It runs on your own computer without depending on the network, then sends your data to your Cloud space as soon as the connection returns.",
+    lead: "SGP-PHARMA brings together the till, batch-level stock, purchase orders, medical acts and laboratory, with INAM and CNSS third-party payment. It runs on your own computer without depending on the network, then sends your data to your Cloud space as soon as the connection returns.",
     cta1: "Request a demo",
     cta2: "See the software",
     madeBy: "Developed by OPTINET SARLU, in Lomé.",
     soon: "Coming soon",
     promises: [
-      ["INAM and CNSS at the till", "The insurer's share and the patient's co-payment are worked out for you. Module in preparation."],
+      ["INAM and CNSS at the till", "The insurer's share and the patient's co-payment are worked out for you, on the receipt and in a printable annex."],
       ["Works without Internet", "The till and the stock stay available. Synchronisation resumes by itself when the network is back."],
       ["FEFO without thinking", "At the point of sale, the batch that expires first is offered first."],
       ["One database per pharmacy", "Your products, customers and sales are never mixed with another pharmacy's."],
@@ -221,10 +220,9 @@ const COPY = {
       "Adjustable coverage rates, 80% by default",
       "Prescription required, chronic-illness certificate and prior approval when the product calls for it",
       "Insurer's share and patient's co-payment printed on the receipt",
-      "Amounts owed by insurer and a monthly statement to send",
-      "Alerts on repeated dispensing, to protect you from disputes and suspensions",
+      "Amounts owed tracked by insurer, file by file",
     ],
-    insCta: "Get notified at launch",
+    insCta: "Request a demo",
     insNote: "Demo screen, fictitious data.",
     audTitle: "Who SGP-PHARMA is for",
     audiences: [
@@ -244,7 +242,7 @@ const COPY = {
     modules: [
       ["Till and pre-sale", "Search by name, INN or barcode, prescription photo, deposit and due date for credit sales. The seller prepares, the cashier collects."],
       ["Stock and FEFO batches", "One expiry date per batch, a green, orange or red colour code, and one click to block a batch."],
-      ["INAM and CNSS third-party payment", "Insurer's share, patient co-payment, amounts owed per insurer and statements. Module in preparation."],
+      ["INAM and CNSS third-party payment", "Insurer's share, patient co-payment, amounts owed per insurer and a printable insurance annex."],
       ["Orders and receiving", "Purchase orders to suppliers, receiving with mandatory batch and date, refusal of already expired products."],
       ["Losses", "Expiry, breakage or theft: each write-off is justified, recorded and removed from stock."],
       ["Medical acts", "A catalogue of acts and services with their prices, billed like a sale."],
@@ -274,7 +272,7 @@ const COPY = {
     ],
     planNote: "18% VAT is added to prices excluding VAT. Extra workstations or tills, travel outside Lomé: we will draw up a tailored quote.",
     optName: "Insurance option: INAM, CNSS and private insurers",
-    optText: "Third-party payment at the till, follow-up of amounts owed per insurer and monthly statements.",
+    optText: "Third-party payment at the till, follow-up of amounts owed per insurer and a printable insurance annex.",
     optSetup: "Setting up the agreements included.",
     optIncluded: "Included in the Health centre and Complete plans. Optional for the Pharmacy plan.",
     mntTitle: "After the first year: the maintenance contract",
@@ -297,7 +295,7 @@ const COPY = {
     faqTitle: "What people often ask us",
     faq: [
       ["Do I need Internet to sell?", "No. The software runs on a database installed in your pharmacy. The network is only used to send your data to your Cloud space, when it is available."],
-      ["Do you handle INAM and CNSS insured patients?", "The third-party payment module is in preparation. It will calculate the insurer's share and the patient's co-payment at the till, and track what each insurer owes you. Tell us which insurers you bill: it guides the order of our priorities."],
+      ["Do you handle INAM and CNSS insured patients?", "Yes. The third-party payment module calculates the insurer's share and the patient's co-payment at the till, and tracks what each insurer owes you. Tell us which insurers you bill: it guides the order of our priorities."],
       ["Is my data kept apart from other pharmacies' data?", "Yes. Each pharmacy has its own database, with its own users, products, suppliers, stocks and histories."],
       ["How are expiry dates handled?", "Each receipt records the batch and its date. At the point of sale, the system offers the batch that expires first (FEFO method) and flags in orange or red what is close to or past its deadline."],
       ["Do I have to pay every month?", "No. The pack is paid once and the software is yours. The first year of maintenance is included; after that, the maintenance contract is optional and discussed according to your needs."],
@@ -543,7 +541,7 @@ export default function SgpPharma() {
       <section className="sgp-wrap sgp-promises">
         {c.promises.map(([title, text], i) => (
           <div key={title} className={`sgp-promise${i === 0 ? " is-lead" : ""}`}>
-            <h3 className="sgp-h3-tag">{title}{i === 0 && <span className="sgp-soon">{c.soon}</span>}</h3>
+            <h3 className="sgp-h3-tag">{title}</h3>
             <p>{text}</p>
           </div>
         ))}
@@ -553,7 +551,6 @@ export default function SgpPharma() {
       <section id="assurances" className="sgp-band sgp-band--ins">
         <div className="sgp-wrap sgp-ins-grid">
           <div>
-            <span className="sgp-soon sgp-soon--big">{c.soon}</span>
             <h2>{c.insTitle}</h2>
             <p className="sgp-lead">{nb(c.insLead)}</p>
             <ul className="sgp-checks">
@@ -599,7 +596,7 @@ export default function SgpPharma() {
             {c.modules.map(([title, text], i) => (
               <div key={title} className={`sgp-card sgp-card--mod${i === 2 ? " sgp-card--feature" : ""}`}>
                 <div className="sgp-icon"><ModuleIcon d={MODULE_ICONS[i]} /></div>
-                <h3 className="sgp-h3-tag">{title}{i === 2 && <span className="sgp-soon">{c.soon}</span>}</h3>
+                <h3 className="sgp-h3-tag">{title}</h3>
                 <p>{text}</p>
               </div>
             ))}
@@ -655,7 +652,7 @@ export default function SgpPharma() {
 
           <div className="sgp-option">
             <div>
-              <h3 className="sgp-h3-tag">{c.optName}<span className="sgp-soon">{c.soon}</span></h3>
+              <h3 className="sgp-h3-tag">{c.optName}</h3>
               <p>{c.optText}</p>
               <strong>{c.optIncluded}</strong>
             </div>
