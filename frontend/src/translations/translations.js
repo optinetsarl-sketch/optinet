@@ -15,6 +15,7 @@ export const translations = {
     projects: "Nos projets",
     christmas_project: "Noël en brousse 2026",
     sgp_project: "SGP-PHARMA, gestion de pharmacie",
+    bazar_project: "Bazar Végétarien, site de restaurant",
 
     // Banner et Hero (Index)
     hero_location_badge: "🇹🇬 Lomé, Togo • Solutions IT, Télécom et WEB",
@@ -223,6 +224,7 @@ export const translations = {
     projects: "Our Projects",
     christmas_project: "Christmas in the Bush 2026",
     sgp_project: "SGP-PHARMA, pharmacy management",
+    bazar_project: "Bazar Végétarien, restaurant website",
 
     // Banner et Hero (Index)
     hero_location_badge: "🇹🇬 Lomé, Togo • IT, Telecom and WEB Solutions",
@@ -431,6 +433,7 @@ export const translations = {
     projects: "我们的项目",
     christmas_project: "丛林圣诞2026",
     sgp_project: "SGP-PHARMA 药房管理系统",
+    bazar_project: "Bazar Végétarien 素食餐厅网站",
 
     // Banner et Hero (Index)
     hero_location_badge: "🇹🇬 多哥洛美 • IT、电信与网络解决方案",

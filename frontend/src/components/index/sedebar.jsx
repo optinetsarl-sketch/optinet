@@ -34,6 +34,22 @@ function CartLink({ onClick }) {
   );
 }
 
+// Lien d'un sous-menu : route React (to) ou page autonome servie par Django (href, ex. /projets/...)
+function SubmenuLink({ child, onClick }) {
+  if (child.href) {
+    return <a href={child.href} onClick={onClick}>{child.label}</a>;
+  }
+  return (
+    <NavLink
+      to={child.to}
+      className={({ isActive }) => (isActive ? "active" : "")}
+      onClick={onClick}
+    >
+      {child.label}
+    </NavLink>
+  );
+}
+
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMobileGroup, setOpenMobileGroup] = useState(null);
@@ -61,6 +77,7 @@ const Navbar = () => {
       label: t("projects"),
       children: [
         { to: "/sgp-pharma", label: t("sgp_project") },
+        { href: "/projets/bazar-vegetarien/", label: t("bazar_project") },
         { to: "/christmas-in-the-bush-2026", label: t("christmas_project") },
       ],
     },
@@ -118,13 +135,8 @@ const Navbar = () => {
             {children && (
               <ul className="nav-submenu">
                 {children.map((child) => (
-                  <li key={child.to}>
-                    <NavLink
-                      to={child.to}
-                      className={({ isActive }) => (isActive ? "active" : "")}
-                    >
-                      {child.label}
-                    </NavLink>
+                  <li key={child.to || child.href}>
+                    <SubmenuLink child={child} />
                   </li>
                 ))}
               </ul>
@@ -202,14 +214,8 @@ const Navbar = () => {
                     {isOpen && (
                       <ul id={submenuId} className="nav-mobile-submenu">
                         {children.map((child) => (
-                          <li key={child.to}>
-                            <NavLink
-                              to={child.to}
-                              className={({ isActive }) => (isActive ? "active" : "")}
-                              onClick={closeMenu}
-                            >
-                              {child.label}
-                            </NavLink>
+                          <li key={child.to || child.href}>
+                            <SubmenuLink child={child} onClick={closeMenu} />
                           </li>
                         ))}
                       </ul>
