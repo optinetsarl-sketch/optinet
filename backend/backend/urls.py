@@ -134,9 +134,29 @@ if os.path.exists(get_frontend_dist_path()):
         # If not found, return 404
         from django.http import HttpResponseNotFound
         return HttpResponseNotFound()
-    
+
+    def serve_projet_demo(request, path):
+        """Démos des réalisations (frontend/public/projets/<nom>/), servies telles quelles.
+
+        /projets/<nom>  -> redirection vers /projets/<nom>/ (sinon les images
+        relatives de la page ne se chargent pas) ; /projets/<nom>/ -> index.html.
+        """
+        from django.http import HttpResponseNotFound, HttpResponsePermanentRedirect
+        import posixpath
+        chemin = posixpath.normpath(path)
+        if not chemin.startswith('projets/'):
+            return HttpResponseNotFound()
+        if os.path.isdir(get_frontend_dist_path(chemin)):
+            if not request.path.endswith('/'):
+                return HttpResponsePermanentRedirect(request.path + '/')
+            chemin = posixpath.join(chemin, 'index.html')
+        if os.path.isfile(get_frontend_dist_path(chemin)):
+            return static_serve(request, chemin, document_root=get_frontend_dist_path())
+        return HttpResponseNotFound()
+
     urlpatterns += [
         re_path(r'^(?P<path>assets/.*)$', serve_static_asset, name='frontend-assets'),
+        re_path(r'^(?P<path>projets/.+)$', serve_projet_demo, name='frontend-projets'),
         re_path(r'^(?P<path>[^/]+\.(?:svg|ico|png|webp|jpe?g|gif))$', serve_static_asset, name='frontend-static-image'),
         # Fichiers Pi Network déposés dans frontend/public (servis tels quels, hors fallback SPA)
         re_path(r'^(?P<path>pi-app-validation\.txt|pi-auth\.js)$', serve_static_asset, name='frontend-pi-files'),

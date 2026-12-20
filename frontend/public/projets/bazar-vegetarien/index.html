@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bazar Végétarien | Restaurants végétariens, brochetterie et supérette bio à Lomé</title>
+
+  <!-- SEO et partage -->
+  <meta name="description" content="Bazar Végétarien, fondé en 2012 à Lomé : cuisine 100 % végétale, brochetterie au feu de bois, fast-food, pizzeria, crémerie, farines locales et service traiteur jusqu'à 500 couverts.">
+  <meta name="keywords" content="restaurant végétarien Lomé, Bazar Végétarien, traiteur végétarien Togo, farines locales Lomé, tofu Lomé, alimentation saine Togo">
+  <meta name="theme-color" content="#0D2B23">
+  <meta name="robots" content="noindex, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Bazar Végétarien — Restaurants végétariens à Lomé">
+  <meta property="og:description" content="Cuisine 100 % végétale, brochetterie au feu de bois, supérette de produits locaux et traiteur à Lomé depuis 2012.">
+  <link rel="icon" href="src/public/logo_bazar.png">
+
+  <!-- Géolocalisation (Google Maps / GPS) -->
+  <meta name="geo.region" content="TG">
+  <meta name="geo.placename" content="Lomé, Togo">
+  <meta name="geo.position" content="6.227700;1.198874">
+  <meta name="ICBM" content="6.227700, 1.198874">
+
+  <!-- Données structurées Schema.org (référencement local Google) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Bazar Végétarien",
+    "alternateName": "Réseau des Restaurants Bazar Végétarien",
+    "image": "src/public/logo_bazar.png",
+    "description": "Premier réseau de restaurants 100 % végétariens, brochetterie, pizzeria et supérette de produits locaux à Lomé.",
+    "telephone": "+228 93 51 69 69",
+    "servesCuisine": ["Végétarienne", "Végétalienne", "Togolaise", "Africaine"],
+    "priceRange": "1000 - 4500 F CFA",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Tokoin Casablanca",
+      "addressLocality": "Lomé",
+      "addressRegion": "Maritime",
+      "addressCountry": "TG"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 6.227700, "longitude": 1.198874 },
+    "hasMap": "https://maps.google.com/?q=6.227700,1.198874",
+    "openingHoursSpecification": [{
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "08:00",
+      "closes": "22:00"
+    }]
+  }
+  </script>
+
+  <!-- Tailwind CSS, Font Awesome et polices -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              green: '#1E5E4E',       /* Vert forêt du logo */
+              darkgreen: '#0D2B23',   /* Vert sombre profond */
+              leafgreen: '#6EA838',   /* Vert feuille du logo */
+              lightgreen: '#EBF5E1',  /* Menthe douce */
+              leaf: '#3F7F24',        /* Vert feuille (boutons sur fond clair) */
+              leafdark: '#33691C',    /* Vert feuille foncé (survol) */
+              lime: '#A6D96A',        /* Vert tilleul (accents sur fond sombre) */
+              limedark: '#8CC152',    /* Vert tilleul soutenu (survol) */
+              accent: '#A27A34',      /* Or ocre du logo */
+              cream: '#FAF9F5',       /* Ivoire crème */
+              dark: '#091812'         /* Noir forêt */
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            script: ['Caveat', 'cursive']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-padding-top: 5.5rem; }
+    body { -webkit-tap-highlight-color: transparent; }
+    html.scroll-locked, html.scroll-locked body { overflow: hidden; }
+    :focus-visible { outline: 3px solid rgba(110, 168, 56, .6); outline-offset: 2px; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #1E5E4E; border-radius: 4px; }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Menu déroulant des rubriques */
+    #mega-menu { visibility: hidden; opacity: 0; transform: translateY(-8px); pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s; }
+    #mega-menu.is-open { visibility: visible; opacity: 1; transform: none; pointer-events: auto;
+      transition: opacity .25s ease, transform .25s ease, visibility 0s; }
+    #btn-main-menu[aria-expanded="true"] .burger-top { transform: translateY(5px) rotate(45deg); }
+    #btn-main-menu[aria-expanded="true"] .burger-mid { opacity: 0; }
+    #btn-main-menu[aria-expanded="true"] .burger-bot { transform: translateY(-5px) rotate(-45deg); width: 1rem; }
+    .burger-top, .burger-mid, .burger-bot { transition: transform .25s ease, opacity .2s ease, width .2s ease; }
+
+    /* Fenêtres (fiche plat, réservation, panier) */
+    .layer .layer-backdrop { opacity: 0; transition: opacity .25s ease; }
+    .layer.is-open .layer-backdrop { opacity: 1; }
+    .layer .layer-panel { opacity: 0; transform: translateY(28px); transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1); }
+    @media (min-width: 640px) { .layer .layer-panel { transform: translateY(12px) scale(.97); } }
+    .layer.drawer .layer-panel { opacity: 1; transform: translateX(100%); }
+    .layer.is-open .layer-panel { opacity: 1; transform: none; }
+
+    /* Notifications */
+    .toast { opacity: 0; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease; }
+    .toast.is-in { opacity: 1; transform: none; }
+
+    #hero-dish-image { transition: opacity .2s ease, transform .5s ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-brand-cream text-brand-dark antialiased font-sans min-h-screen overflow-x-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+
+  <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90] focus:bg-white focus:text-brand-dark focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg">Aller au contenu</a>
+
+  <!-- Bandeau affiché uniquement quand la page est présentée comme réalisation OPTINET -->
+  <div id="demo-ribbon" class="hidden bg-brand-darkgreen text-white/90 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1 text-center">
+      <span><strong class="text-brand-leafgreen">Réalisation OPTINET SARL U</strong> · site web de Bazar Végétarien</span>
+      <a href="/portfolios" class="font-bold text-white underline underline-offset-4 decoration-brand-lime hover:text-brand-lime">← Retour à nos projets</a>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- EN-TÊTE : logo, navigation, recherche, panier, réservation    -->
+  <!-- ============================================================ -->
+  <header id="site-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200/80 shadow-[0_1px_0_rgba(0,0,0,0.02)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-3 h-16 sm:h-[4.5rem]">
+
+        <a href="#accueil" class="flex items-center gap-2.5 sm:gap-3 min-w-0 group" aria-label="Bazar Végétarien, retour à l'accueil">
+          <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white ring-1 ring-brand-green/30 shadow-sm overflow-hidden flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+            <img src="src/public/logo_bazar.png" alt="" width="44" height="44" class="w-full h-full object-contain">
+          </span>
+          <span class="flex flex-col leading-none min-w-0">
+            <span class="font-serif font-bold text-[15px] sm:text-lg text-gray-950 tracking-tight truncate">BAZAR <span class="text-brand-green">VÉGÉTARIEN</span></span>
+            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.16em] mt-1 truncate">Lomé · Togo</span>
+          </span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-0.5 text-[13px] font-semibold text-gray-700" aria-label="Navigation principale">
+          <a href="#menu" class="px-2.5 py-2 rounded-lg hover:text-brand-green hover:bg-brand-lightgreen/70 transition">La carte</a>
+          <a href="#superette" class="px-2.5 py-2 rounded-lg hover:text-brand-green hover:bg-brand-lightgreen/70 transition">Supérette</a>
+          <a href="#traiteur" class="px-2.5 py-2 rounded-lg hover:text-brand-green hover:bg-brand-lightgreen/70 transition">Traiteur</a>
+          <a href="#points-de-vente" class="px-2.5 py-2 rounded-lg hover:text-brand-green hover:bg-brand-lightgreen/70 transition">Adresses</a>
+          <a href="#engagements" class="px-2.5 py-2 rounded-lg hover:text-brand-green hover:bg-brand-lightgreen/70 transition">Histoire</a>
+        </nav>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <form class="hidden xl:flex items-center h-10 w-56 border border-gray-200 focus-within:border-brand-green rounded-xl overflow-hidden bg-gray-50/80 focus-within:bg-white transition" role="search" onsubmit="return headerSearch(event)">
+            <label for="header-search-input" class="sr-only">Rechercher un plat</label>
+            <input type="search" id="header-search-input" placeholder="Rechercher un plat…" class="flex-1 min-w-0 h-full pl-3.5 pr-1 text-sm text-gray-800 bg-transparent focus:outline-none">
+            <button type="submit" class="h-full px-3 text-gray-500 hover:text-brand-green transition" aria-label="Lancer la recherche">
+              <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </button>
+          </form>
+
+          <button type="button" onclick="focusMenuSearch()" class="xl:hidden w-10 h-10 rounded-xl text-gray-700 hover:bg-gray-100 hover:text-brand-green flex items-center justify-center transition" aria-label="Rechercher un plat">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+
+          <button type="button" onclick="openCart()" class="hidden md:flex relative w-10 h-10 rounded-xl text-gray-700 hover:bg-gray-100 hover:text-brand-green items-center justify-center transition" aria-label="Ouvrir le panier">
+            <i class="fa-solid fa-basket-shopping"></i>
+            <span class="cart-count hidden absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-brand-leaf text-white text-[10px] font-black leading-5 text-center shadow">0</span>
+          </button>
+
+          <button type="button" onclick="openReservationModal()" class="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-brand-leaf hover:bg-brand-leafdark text-white text-sm font-bold shadow-md shadow-green-900/20 transition">
+            <i class="fa-regular fa-calendar-check"></i><span>Réserver</span>
+          </button>
+
+          <button id="btn-main-menu" type="button" aria-expanded="false" aria-controls="mega-menu" class="h-10 px-3 rounded-xl border border-gray-200 hover:border-brand-green bg-white text-gray-800 flex items-center gap-2 text-sm font-bold transition">
+            <span class="flex flex-col justify-center gap-[3px] w-4 h-4" aria-hidden="true">
+              <span class="burger-top block w-4 h-0.5 rounded-full bg-brand-green"></span>
+              <span class="burger-mid block w-3 h-0.5 rounded-full bg-brand-leaf"></span>
+              <span class="burger-bot block w-4 h-0.5 rounded-full bg-brand-green"></span>
+            </span>
+            <span class="hidden sm:inline">Menu</span>
+            <span class="sr-only sm:hidden">Ouvrir le menu</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rubriques du réseau (menu déroulant) -->
+    <div id="mega-menu" class="absolute inset-x-0 top-full bg-brand-dark/[0.97] backdrop-blur-xl border-t border-emerald-500/20 shadow-2xl max-h-[calc(100vh-4rem)] overflow-y-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+        <!-- Raccourcis (mobile et tablette) -->
+        <div class="lg:hidden grid grid-cols-2 gap-2 mb-5">
+          <a href="#menu" class="h-12 px-4 rounded-xl bg-white/[0.06] border border-white/10 text-white/90 text-sm font-semibold flex items-center gap-2.5"><i class="fa-solid fa-utensils text-emerald-400 w-4"></i>La carte</a>
+          <a href="#superette" class="h-12 px-4 rounded-xl bg-white/[0.06] border border-white/10 text-white/90 text-sm font-semibold flex items-center gap-2.5"><i class="fa-solid fa-seedling text-lime-400 w-4"></i>Supérette</a>
+          <a href="#traiteur" class="h-12 px-4 rounded-xl bg-white/[0.06] border border-white/10 text-white/90 text-sm font-semibold flex items-center gap-2.5"><i class="fa-solid fa-champagne-glasses text-green-300 w-4"></i>Traiteur</a>
+          <a href="#points-de-vente" class="h-12 px-4 rounded-xl bg-white/[0.06] border border-white/10 text-white/90 text-sm font-semibold flex items-center gap-2.5"><i class="fa-solid fa-location-dot text-brand-lime w-4"></i>Adresses</a>
+          <button type="button" onclick="openReservationModal()" class="sm:hidden col-span-2 h-12 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold flex items-center justify-center gap-2"><i class="fa-regular fa-calendar-check"></i>Réserver une table</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-[11px] font-extrabold text-[#F5EFE6] uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Rubriques du réseau Bazar Végétarien
+          </span>
+          <button type="button" onclick="closeMega()" class="text-xs text-white/80 hover:text-white px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-xmark"></i><span>Fermer</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white/[0.05] p-4 rounded-2xl border border-white/10">
+            <a href="#menu" data-menu-cat="all" class="flex items-center gap-2 pb-2.5 mb-3 border-b-2 border-emerald-400 font-black text-xs text-[#F5EFE6] uppercase tracking-wider hover:text-emerald-400 transition">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-utensils"></i></span>La carte gastronomique
+            </a>
+            <ul class="space-y-0.5 text-sm text-white/85">
+              <li><a href="#menu" data-menu-cat="brochetterie" class="flex items-center gap-2 py-1.5 hover:text-emerald-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-emerald-400"></i>Brochetterie au feu de bois</a></li>
+              <li><a href="#menu" data-menu-cat="fast-food" class="flex items-center gap-2 py-1.5 hover:text-emerald-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-emerald-400"></i>Fast-food sain et burgers</a></li>
+              <li><a href="#menu" data-menu-cat="pizzeria" class="flex items-center gap-2 py-1.5 hover:text-emerald-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-emerald-400"></i>Pizzeria artisanale</a></li>
+              <li><a href="#menu" data-menu-cat="plats-locaux" class="flex items-center gap-2 py-1.5 hover:text-emerald-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-emerald-400"></i>Plats du terroir et foufou</a></li>
+              <li><a href="#signature" class="flex items-center gap-2 py-1.5 font-bold text-emerald-400 hover:text-emerald-300 transition"><i class="fa-solid fa-star text-[10px]"></i>La sélection signature du chef</a></li>
+            </ul>
+          </div>
+
+          <div class="bg-white/[0.05] p-4 rounded-2xl border border-white/10">
+            <a href="#menu" data-menu-cat="cremerie" class="flex items-center gap-2 pb-2.5 mb-3 border-b-2 border-teal-400 font-black text-xs text-[#F5EFE6] uppercase tracking-wider hover:text-teal-300 transition">
+              <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 flex items-center justify-center"><i class="fa-solid fa-glass-water"></i></span>Fraîcheur et crémerie
+            </a>
+            <ul class="space-y-0.5 text-sm text-white/85">
+              <li><a href="#menu" data-menu-cat="cremerie" class="flex items-center gap-2 py-1.5 hover:text-teal-300 transition"><i class="fa-solid fa-angle-right text-[10px] text-teal-300"></i>Dégué traditionnel de mil</a></li>
+              <li><a href="#menu" data-menu-cat="cremerie" class="flex items-center gap-2 py-1.5 hover:text-teal-300 transition"><i class="fa-solid fa-angle-right text-[10px] text-teal-300"></i>Yaourts onctueux aux fruits</a></li>
+              <li><a href="#menu" data-menu-cat="fruiterie" class="flex items-center gap-2 py-1.5 hover:text-teal-300 transition"><i class="fa-solid fa-angle-right text-[10px] text-teal-300"></i>Pur jus de baobab</a></li>
+              <li><a href="#menu" data-menu-cat="fruiterie" class="flex items-center gap-2 py-1.5 hover:text-teal-300 transition"><i class="fa-solid fa-angle-right text-[10px] text-teal-300"></i>Lait de souchet togolais</a></li>
+              <li><a href="#menu" data-menu-cat="fruiterie" class="flex items-center gap-2 py-1.5 font-bold text-teal-300 hover:text-teal-200 transition"><i class="fa-solid fa-leaf text-[10px]"></i>Boissons détox et énergie</a></li>
+            </ul>
+          </div>
+
+          <div class="bg-white/[0.05] p-4 rounded-2xl border border-white/10">
+            <a href="#superette" class="flex items-center gap-2 pb-2.5 mb-3 border-b-2 border-lime-400 font-black text-xs text-[#F5EFE6] uppercase tracking-wider hover:text-lime-400 transition">
+              <span class="w-7 h-7 rounded-lg bg-lime-500/20 text-lime-400 flex items-center justify-center"><i class="fa-solid fa-seedling"></i></span>Supérette bio
+            </a>
+            <ul class="space-y-0.5 text-sm text-white/85">
+              <li><a href="#superette" class="flex items-center gap-2 py-1.5 hover:text-lime-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-lime-400"></i>Farines pures locales</a></li>
+              <li><a href="#superette" class="flex items-center gap-2 py-1.5 hover:text-lime-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-lime-400"></i>Tofu et protéines de soja</a></li>
+              <li><a href="#superette" class="flex items-center gap-2 py-1.5 hover:text-lime-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-lime-400"></i>Huile vierge de coco</a></li>
+              <li><a href="#superette" class="flex items-center gap-2 py-1.5 hover:text-lime-400 transition"><i class="fa-solid fa-angle-right text-[10px] text-lime-400"></i>Beurre de karité authentique</a></li>
+              <li><a href="#superette" class="flex items-center gap-2 py-1.5 font-bold text-lime-400 hover:text-lime-300 transition"><i class="fa-solid fa-basket-shopping text-[10px]"></i>Produits 100 % origine Togo</a></li>
+            </ul>
+          </div>
+
+          <div class="bg-white/[0.05] p-4 rounded-2xl border border-white/10">
+            <a href="#points-de-vente" class="flex items-center gap-2 pb-2.5 mb-3 border-b-2 border-green-400 font-black text-xs text-[#F5EFE6] uppercase tracking-wider hover:text-green-300 transition">
+              <span class="w-7 h-7 rounded-lg bg-green-500/20 text-green-300 flex items-center justify-center"><i class="fa-solid fa-map-location-dot"></i></span>Services et adresses
+            </a>
+            <ul class="space-y-0.5 text-sm text-white/85">
+              <li><button type="button" onclick="openReservationModal()" class="w-full text-left flex items-center gap-2 py-1.5 font-bold text-brand-lime hover:text-teal-200 transition"><i class="fa-regular fa-calendar-check text-[10px]"></i>Réserver une table en ligne</button></li>
+              <li><a href="#traiteur" class="flex items-center gap-2 py-1.5 hover:text-green-300 transition"><i class="fa-solid fa-angle-right text-[10px] text-green-300"></i>Service traiteur et banquets</a></li>
+              <li><a href="#points-de-vente" class="flex items-center gap-2 py-1.5 hover:text-green-300 transition"><i class="fa-solid fa-angle-right text-[10px] text-green-300"></i>Restaurant siège, Tokoin Casablanca</a></li>
+              <li><a href="#points-de-vente" class="flex items-center gap-2 py-1.5 hover:text-green-300 transition"><i class="fa-solid fa-angle-right text-[10px] text-green-300"></i>Kiosque du marché et point Agoè</a></li>
+              <li><a href="#engagements" class="flex items-center gap-2 py-1.5 font-bold text-green-300 hover:text-green-200 transition"><i class="fa-solid fa-award text-[10px]"></i>Nos engagements depuis 2012</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu">
+
+    <!-- ============================================================ -->
+    <!-- 1. ACCUEIL                                                    -->
+    <!-- ============================================================ -->
+    <section id="accueil" class="relative isolate overflow-hidden bg-brand-dark text-white">
+      <img src="src/public/hero_terrasse_bazar.jpg" alt="" fetchpriority="high" class="absolute inset-0 -z-20 w-full h-full object-cover opacity-35">
+      <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-darkgreen/80 via-brand-dark/85 to-brand-dark"></div>
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(110,168,56,0.30),transparent_70%)]"></div>
+      <div class="absolute -bottom-24 right-0 w-96 h-96 -z-10 bg-brand-green/20 rounded-full blur-3xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-20 sm:pb-14 lg:pt-24">
+        <div class="text-center">
+          <p class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] text-[#F5EFE6]/90">
+            <span class="w-2 h-2 rotate-45 bg-brand-lime"></span>Pionnier du végétal au Togo depuis 2012
+          </p>
+
+          <!-- Titre typographique : BAZAR + « végétal » -->
+          <h1 class="relative w-fit mx-auto mt-6 sm:mt-8">
+            <span class="sr-only">Bazar Végétarien, cuisine végétale à Lomé</span>
+            <span aria-hidden="true" class="flex items-center justify-center font-black tracking-[-0.03em] text-[#F5EFE6] leading-none uppercase" style="font-size: clamp(4rem, 17vw, 11.5rem);">
+              <span class="inline-block transition-transform hover:scale-105 duration-300">B</span>
+              <span class="inline-block transition-transform hover:scale-105 duration-300">A</span>
+              <span class="relative inline-block px-1 overflow-hidden transition-transform hover:scale-105 duration-300">
+                <span class="relative z-10">Z</span>
+                <span class="absolute inset-0 opacity-25 pointer-events-none bg-[radial-gradient(#A6D96A_1.5px,transparent_1.5px)] [background-size:10px_10px]"></span>
+              </span>
+              <span class="inline-block transition-transform hover:scale-105 duration-300">A</span>
+              <span class="inline-block transition-transform hover:scale-105 duration-300">R</span>
+            </span>
+            <span aria-hidden="true" class="absolute -bottom-4 sm:-bottom-7 right-0 sm:right-4 md:right-10 -rotate-6 pointer-events-none font-script text-brand-lime text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-wide drop-shadow-[0_8px_24px_rgba(166,217,106,0.45)]">végétal</span>
+          </h1>
+
+          <p class="mt-10 sm:mt-12 text-base sm:text-lg text-[#F5EFE6]/85 max-w-2xl mx-auto leading-relaxed text-balance">
+            Brochettes artisanales au feu de bois, spécialités du terroir et fraîcheur pure :
+            la cuisine 100 % végétale de Bazar Végétarien, à Lomé.
+          </p>
+
+          <div class="mt-7 sm:mt-9 flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center justify-center gap-3">
+            <button type="button" onclick="openReservationModal()" class="h-13 px-8 py-3.5 sm:py-4 rounded-full font-bold text-brand-dark bg-brand-lime hover:bg-brand-limedark transition shadow-xl shadow-lime-400/20 flex items-center justify-center gap-2.5 hover:-translate-y-0.5">
+              <i class="fa-regular fa-calendar-check"></i><span>Réserver une table</span>
+            </button>
+            <a href="#menu" class="px-8 py-3.5 sm:py-4 rounded-full font-semibold text-white bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition flex items-center justify-center gap-2.5 hover:-translate-y-0.5">
+              <i class="fa-solid fa-utensils text-sm"></i><span>Voir la carte</span>
+            </a>
+          </div>
+
+          <div class="mt-5 flex justify-center">
+            <button type="button" onclick="openItemDetail('menu-broch-001', 'menu')" class="group inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 max-w-full px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 text-xs sm:text-sm backdrop-blur-md transition">
+              <span class="w-2 h-2 rounded-full bg-brand-lime animate-pulse"></span>
+              <span class="text-white/60">Aujourd'hui</span>
+              <span class="font-bold text-white group-hover:text-brand-lime transition">Brochette de blé et semoule</span>
+              <span class="font-extrabold text-brand-lime">1 000 F CFA</span>
+              <i class="fa-solid fa-arrow-right text-[10px] text-white/40 group-hover:text-brand-lime group-hover:translate-x-0.5 transition"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Informations pratiques -->
+        <div class="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md shadow-2xl overflow-hidden divide-white/10 [&>*]:border-white/10">
+          <div class="p-4 sm:p-5 flex items-start gap-3 border-b lg:border-b-0 border-r">
+            <span class="hidden min-[420px]:flex w-9 h-9 rounded-full bg-white/5 border border-white/10 items-center justify-center text-white/60 text-sm shrink-0"><i class="fa-regular fa-clock"></i></span>
+            <div>
+              <div class="flex items-center gap-1.5 text-sm font-bold text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Ouvert 7j/7</div>
+              <div class="text-xs text-white/60 mt-0.5">08h00 – 22h00 à Lomé</div>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 flex items-start gap-3 border-b lg:border-b-0 lg:border-r">
+            <span class="hidden min-[420px]:flex w-9 h-9 rounded-full bg-white/5 border border-white/10 items-center justify-center text-white/60 text-sm shrink-0"><i class="fa-solid fa-location-dot"></i></span>
+            <div>
+              <div class="text-sm font-bold text-white">3 adresses à Lomé</div>
+              <div class="text-xs text-white/60 mt-0.5">Tokoin Casablanca · Agoè · Grand Marché</div>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 flex items-start gap-3 border-r">
+            <span class="hidden min-[420px]:flex w-9 h-9 rounded-full bg-white/5 border border-white/10 items-center justify-center text-white/60 text-sm shrink-0"><i class="fa-solid fa-seedling"></i></span>
+            <div>
+              <div class="text-sm font-bold text-white">Arrivage du terroir</div>
+              <div class="text-xs text-white/60 mt-0.5">Cuisine 100 % végétale faite maison</div>
+            </div>
+          </div>
+          <button type="button" onclick="openReservationModal()" class="p-4 sm:p-5 flex items-center justify-between gap-3 text-left group hover:bg-white/5 transition">
+            <span class="flex items-center gap-3">
+              <span class="hidden min-[420px]:flex w-9 h-9 rounded-xl bg-brand-lime text-brand-dark items-center justify-center text-sm shrink-0 shadow-md shadow-lime-400/20 group-hover:scale-105 transition"><i class="fa-regular fa-calendar-check"></i></span>
+              <span>
+                <span class="block text-sm font-bold text-white group-hover:text-brand-lime transition">Réserver</span>
+                <span class="block text-xs text-white/60 mt-0.5">en 30 secondes</span>
+              </span>
+            </span>
+            <i class="fa-solid fa-arrow-right text-white/40 group-hover:text-brand-lime group-hover:translate-x-1 transition"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 2. NOTRE ÉCOSYSTÈME CULINAIRE (6 PÔLES)                       -->
+    <!-- ============================================================ -->
+    <section id="univers" class="py-16 sm:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+          <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-leaf">Notre écosystème culinaire</p>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-brand-dark text-balance">Tout un réseau dédié à l'alimentation saine</h2>
+          <p class="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed">Du restaurant à la supérette de transformation locale, découvrez nos pôles d'expertise.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <a href="#menu" data-menu-cat="plats-locaux" class="group p-6 rounded-2xl bg-brand-cream/70 border border-gray-100 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <span class="w-12 h-12 rounded-xl bg-brand-lightgreen text-brand-green flex items-center justify-center text-xl mb-4 group-hover:bg-brand-green group-hover:text-white transition-colors"><i class="fa-solid fa-bowl-rice"></i></span>
+            <h3 class="font-bold text-lg text-brand-dark">Restauration locale et européenne</h3>
+            <p class="mt-1.5 text-sm text-gray-600 leading-relaxed">Foufou végétarien, sauces traditionnelles (adémè, reine, claire), spaghettis bolognaise végétale et salades composées.</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-green">Voir les plats <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+          </a>
+          <a href="#menu" data-menu-cat="brochetterie" class="group p-6 rounded-2xl bg-brand-cream/70 border border-gray-100 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <span class="w-12 h-12 rounded-xl bg-lime-100 text-brand-leaf flex items-center justify-center text-xl mb-4 group-hover:bg-brand-leaf group-hover:text-white transition-colors"><i class="fa-solid fa-fire"></i></span>
+            <h3 class="font-bold text-lg text-brand-dark">Brochetterie végétale unique</h3>
+            <p class="mt-1.5 text-sm text-gray-600 leading-relaxed">Pionniers des brochettes végétales au Togo : blé et semoule, champignons frais et noirs, fromage de lait, soja allégé et brochettes mixtes.</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-green">Voir les brochettes <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+          </a>
+          <a href="#menu" data-menu-cat="fast-food" class="group p-6 rounded-2xl bg-brand-cream/70 border border-gray-100 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <span class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl mb-4 group-hover:bg-emerald-600 group-hover:text-white transition-colors"><i class="fa-solid fa-pizza-slice"></i></span>
+            <h3 class="font-bold text-lg text-brand-dark">Fast-food et pizzeria végétale</h3>
+            <p class="mt-1.5 text-sm text-gray-600 leading-relaxed">Chawarma 100 % végétal, hamburger du chef aux céréales, sandwichs équilibrés et pizzas aux champignons et légumes du potager.</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-green">Voir le fast-food <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+          </a>
+          <a href="#menu" data-menu-cat="cremerie" class="group p-6 rounded-2xl bg-brand-cream/70 border border-gray-100 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <span class="w-12 h-12 rounded-xl bg-green-100 text-green-700 flex items-center justify-center text-xl mb-4 group-hover:bg-green-600 group-hover:text-white transition-colors"><i class="fa-solid fa-ice-cream"></i></span>
+            <h3 class="font-bold text-lg text-brand-dark">Crémerie, dégué et yaourts</h3>
+            <p class="mt-1.5 text-sm text-gray-600 leading-relaxed">Dégué authentique à la farine de mil, de riz ou de couscous, yaourts fermiers aux fruits mûrs (mangue, corossol, banane, ananas).</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-green">Voir la crémerie <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+          </a>
+          <a href="#menu" data-menu-cat="fruiterie" class="group p-6 rounded-2xl bg-brand-cream/70 border border-gray-100 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <span class="w-12 h-12 rounded-xl bg-lime-100 text-lime-700 flex items-center justify-center text-xl mb-4 group-hover:bg-lime-600 group-hover:text-white transition-colors"><i class="fa-solid fa-glass-water"></i></span>
+            <h3 class="font-bold text-lg text-brand-dark">Fruiterie et boissons santé</h3>
+            <p class="mt-1.5 text-sm text-gray-600 leading-relaxed">Jus pur de pain de singe (baobab), lait de souchet, jus détox persil-menthe, jus de tamarin et laits d'amande.</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-green">Voir les boissons <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+          </a>
+          <a href="#superette" class="group p-6 rounded-2xl bg-brand-cream/70 border border-gray-100 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+            <span class="w-12 h-12 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl mb-4 group-hover:bg-teal-600 group-hover:text-white transition-colors"><i class="fa-solid fa-wheat-awn"></i></span>
+            <h3 class="font-bold text-lg text-brand-dark">Transformation et supérette bio</h3>
+            <p class="mt-1.5 text-sm text-gray-600 leading-relaxed">Production artisanale togolaise : farines de manioc, de sorgho enrichi et de plantain, tofu frais, huile de coco et beurre de karité.</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-green">Voir la supérette <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. SÉLECTION SIGNATURE DU CHEF (4 UNIVERS)                    -->
+    <!-- ============================================================ -->
+    <section id="signature" class="relative overflow-hidden bg-brand-darkgreen text-white py-16 sm:py-20">
+      <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-brand-lime/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-8">
+          <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-lime/15 border border-brand-lime/30 text-brand-lime text-xs font-bold">
+            <i class="fa-solid fa-fire-burner"></i>Sélection signature du chef
+          </p>
+          <h2 class="mt-3 font-serif text-3xl sm:text-4xl font-bold text-balance">Explorez nos 4 univers gourmands</h2>
+          <p class="mt-3 text-sm sm:text-base text-white/70">Choisissez un univers, ou laissez la roulette du chef décider pour vous.</p>
+        </div>
+
+        <div id="hero-tabs-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist" aria-label="Univers gourmands">
+          <button type="button" id="hero-tab-0" data-hero-tab="0" role="tab"><i class="fa-solid fa-fire"></i><span>Brochettes</span></button>
+          <button type="button" id="hero-tab-1" data-hero-tab="1" role="tab"><i class="fa-solid fa-bowl-rice"></i><span>Terroir</span></button>
+          <button type="button" id="hero-tab-2" data-hero-tab="2" role="tab"><i class="fa-solid fa-pizza-slice"></i><span>Pizzas</span></button>
+          <button type="button" id="hero-tab-3" data-hero-tab="3" role="tab"><i class="fa-solid fa-glass-water"></i><span>Fraîcheur</span></button>
+        </div>
+
+        <div id="hero-interactive-card" class="mt-4 rounded-3xl bg-white/[0.07] border border-white/15 p-4 sm:p-6 shadow-2xl backdrop-blur-xl transition-transform duration-200" role="tabpanel">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+            <div class="flex items-center gap-2 text-sm font-bold min-w-0">
+              <i class="fa-solid fa-star text-brand-lime"></i><span id="hero-dish-tag" class="truncate">Incontournable signature</span>
+            </div>
+            <button type="button" onclick="playChefRoulette()" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-lime-300 to-brand-lime hover:from-brand-lime hover:to-brand-limedark text-brand-dark shadow-md flex items-center gap-1.5 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-dice"></i><span>Surprenez-moi !</span>
+            </button>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-5 sm:gap-7 items-center mt-5">
+            <button type="button" onclick="openCurrentHeroDishDetail()" class="group relative block w-full aspect-[4/3] rounded-2xl overflow-hidden bg-black/40" aria-label="Voir les détails et le tarif du plat">
+              <img id="hero-dish-image" src="src/public/hero_skewers_grill.jpg" alt="Brochette de blé et semoule" class="w-full h-full object-cover group-hover:scale-105">
+              <span class="absolute top-3 right-3 bg-black/70 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border border-white/20">
+                <i class="fa-regular fa-clock text-brand-lime"></i><span id="hero-dish-prep">Prêt en 12 min</span>
+              </span>
+              <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2 text-white p-3 text-center">
+                <span class="w-11 h-11 rounded-full bg-brand-lime flex items-center justify-center text-lg shadow-lg"><i class="fa-solid fa-eye"></i></span>
+                <span class="text-sm font-extrabold">Voir les détails et le tarif</span>
+              </span>
+            </button>
+
+            <div class="space-y-4">
+              <h3 id="hero-dish-name" class="font-serif text-2xl sm:text-3xl font-bold leading-tight">Brochette de blé et semoule</h3>
+              <p id="hero-dish-desc" class="text-sm sm:text-base text-white/80 leading-relaxed">Grillée au feu de bois, marinée aux herbes aromatiques et aux épices douces du terroir togolais.</p>
+
+              <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                <button type="button" id="hero-like-btn" onclick="toggleHeroLike()" aria-pressed="false" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-sm font-bold transition">
+                  <i id="hero-heart-icon" class="fa-regular fa-heart text-rose-400"></i>
+                  <span id="hero-like-count">842</span><span class="text-white/60 font-normal">j'aime</span>
+                </button>
+                <span class="text-sm text-emerald-400 font-bold flex items-center gap-1.5"><i class="fa-solid fa-leaf"></i>100 % végétal</span>
+              </div>
+
+              <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="openCurrentHeroDishDetail()" class="flex-1 h-12 px-4 rounded-xl bg-brand-lime hover:bg-brand-limedark text-brand-dark font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-lime-400/20">
+                  <i class="fa-solid fa-circle-info"></i><span>Voir les détails et le prix</span>
+                </button>
+                <button type="button" onclick="orderHeroDishViaWhatsApp()" class="w-12 h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition" aria-label="Commander ce plat sur WhatsApp">
+                  <i class="fa-brands fa-whatsapp text-lg"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 4. LA CARTE (FILTRES, RECHERCHE, FICHES)                      -->
+    <!-- ============================================================ -->
+    <section id="menu" class="py-16 sm:py-20 bg-brand-cream">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-6">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-green">La carte du restaurant</p>
+            <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-brand-dark">Des mets savoureux et équilibrés</h2>
+            <p class="mt-2 text-sm text-gray-600">Touchez un plat pour voir sa composition, son prix et l'ajouter au panier.</p>
+          </div>
+          <form role="search" class="relative w-full md:w-80" onsubmit="event.preventDefault(); this.querySelector('input').blur();">
+            <label for="menu-search" class="sr-only">Rechercher un plat ou un ingrédient</label>
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none"></i>
+            <input type="search" id="menu-search" placeholder="Rechercher un plat, un ingrédient…" autocomplete="off" class="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-300 bg-white text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-green/50 focus:border-brand-green">
+          </form>
+        </div>
+
+        <div id="menu-filters" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap pb-1" role="group" aria-label="Filtrer la carte par catégorie"></div>
+        <p id="menu-results" class="mt-4 mb-4 sm:mb-5 text-xs font-semibold text-gray-500" aria-live="polite"></p>
+
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 5. LA SUPÉRETTE                                               -->
+    <!-- ============================================================ -->
+    <section id="superette" class="py-16 sm:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+          <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-green">100 % terroir togolais</p>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-brand-dark">La supérette végétale</h2>
+          <p class="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed">Le réseau produit et distribue ses propres farines enrichies et produits de nutrition saine pour cuisiner chez vous au quotidien.</p>
+        </div>
+
+        <div id="grocery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+
+        <div class="mt-8 sm:mt-10 p-5 sm:p-6 rounded-2xl bg-brand-lightgreen/70 border border-brand-green/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <span class="w-12 h-12 rounded-xl bg-brand-green text-white flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-truck-ramp-box"></i></span>
+            <div>
+              <h3 class="font-bold text-brand-dark text-base">Vente en gros pour revendeurs et familles</h3>
+              <p class="text-sm text-gray-600">Sacs de 10 kg, 25 kg et 50 kg pour les restaurants et boutiques de Lomé.</p>
+            </div>
+          </div>
+          <button type="button" onclick="orderViaWhatsAppDirect('Bonjour Bazar Végétarien, je souhaite connaître vos tarifs en gros pour la supérette (farines, huiles, tofu).')" class="w-full sm:w-auto shrink-0 h-11 px-5 rounded-xl bg-brand-darkgreen hover:bg-brand-green text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-brands fa-whatsapp text-base"></i>Commander en gros
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 6. SERVICE TRAITEUR ET SIMULATEUR DE DEVIS                    -->
+    <!-- ============================================================ -->
+    <section id="traiteur" class="py-16 sm:py-20 bg-gradient-to-b from-brand-cream to-white border-t border-gray-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+          <div class="lg:col-span-5">
+            <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-leaf">Service traiteur professionnel</p>
+            <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-brand-dark leading-tight text-balance">Plus de 500 couverts pour vos événements</h2>
+            <p class="mt-4 text-sm sm:text-base text-gray-600 leading-relaxed">Le réseau Bazar Végétarien dispose du matériel et de la logistique pour des réceptions saines et mémorables : séminaires, conférences, mariages, collations scolaires et repas d'entreprise.</p>
+            <ul class="mt-5 space-y-3 text-sm font-semibold text-gray-700">
+              <li class="flex items-start gap-3"><span class="w-6 h-6 rounded-full bg-brand-lightgreen text-brand-green flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>Service dans les bureaux, écoles et ministères à Lomé</li>
+              <li class="flex items-start gap-3"><span class="w-6 h-6 rounded-full bg-brand-lightgreen text-brand-green flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>Bar à brochettes chaudes en direct et buffet végétal complet</li>
+              <li class="flex items-start gap-3"><span class="w-6 h-6 rounded-full bg-brand-lightgreen text-brand-green flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>Bar à jus de baobab frais et dégué artisanal</li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-8 shadow-xl border border-gray-200/80">
+            <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-4 mb-6">
+              <div>
+                <h3 class="font-bold text-lg text-brand-dark">Simulateur de devis événementiel</h3>
+                <p class="text-sm text-gray-500">Estimez votre budget et recevez une proposition officielle.</p>
+              </div>
+              <span class="shrink-0 px-3 py-1 rounded-full bg-lime-100 text-brand-leaf text-xs font-bold">Instantané</span>
+            </div>
+
+            <form id="quote-form" onsubmit="handleQuoteSubmit(event)" class="space-y-5" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="quote-name" class="block text-xs font-bold text-gray-700 mb-1.5">Votre nom ou organisation</label>
+                  <input type="text" id="quote-name" required autocomplete="organization" placeholder="Ex. : Cabinet K., ministère, particulier" class="w-full h-11 px-3.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-brand-green/50 focus:border-brand-green focus:outline-none">
+                </div>
+                <div>
+                  <label for="quote-phone" class="block text-xs font-bold text-gray-700 mb-1.5">Téléphone WhatsApp</label>
+                  <input type="tel" id="quote-phone" required autocomplete="tel" inputmode="tel" placeholder="Ex. : 90 00 00 00" class="w-full h-11 px-3.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-brand-green/50 focus:border-brand-green focus:outline-none">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="quote-event" class="block text-xs font-bold text-gray-700 mb-1.5">Type d'événement</label>
+                  <select id="quote-event" onchange="calculateQuoteEstimation()" class="w-full h-11 px-3 rounded-xl border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-brand-green/50 focus:border-brand-green focus:outline-none">
+                    <option value="seminaire">Séminaire ou conférence d'entreprise</option>
+                    <option value="mariage">Mariage ou réception privée</option>
+                    <option value="ecole">Buffet écoles ou universités</option>
+                    <option value="associatif">Association ou rencontre sportive</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="quote-guests" class="block text-xs font-bold text-gray-700 mb-1.5">Nombre d'invités : <span id="guests-val" class="text-brand-green font-extrabold">100 personnes</span></label>
+                  <input type="range" id="quote-guests" min="20" max="600" step="10" value="100" oninput="updateGuestCount(this.value)" class="w-full h-11 accent-[#1E5E4E] cursor-pointer">
+                </div>
+              </div>
+
+              <fieldset>
+                <legend class="block text-xs font-bold text-gray-700 mb-2">Prestations souhaitées</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 has-[:checked]:border-brand-green has-[:checked]:bg-brand-lightgreen/50 text-sm transition">
+                    <input type="checkbox" id="opt-buffet" checked onchange="calculateQuoteEstimation()" class="w-4 h-4 accent-[#1E5E4E]"><span>Buffet végétal chaud</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 has-[:checked]:border-brand-green has-[:checked]:bg-brand-lightgreen/50 text-sm transition">
+                    <input type="checkbox" id="opt-brochettes" checked onchange="calculateQuoteEstimation()" class="w-4 h-4 accent-[#1E5E4E]"><span>Bar à brochettes live</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 has-[:checked]:border-brand-green has-[:checked]:bg-brand-lightgreen/50 text-sm transition">
+                    <input type="checkbox" id="opt-boissons" checked onchange="calculateQuoteEstimation()" class="w-4 h-4 accent-[#1E5E4E]"><span>Cocktail jus et dégué</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <p id="quote-error" class="hidden text-sm font-semibold text-red-600" role="alert"></p>
+
+              <div class="p-4 rounded-2xl bg-brand-lightgreen border border-brand-green/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                <div>
+                  <div class="text-xs text-gray-600 font-medium">Budget estimatif indicatif</div>
+                  <div id="estimated-total" class="text-2xl font-extrabold text-brand-darkgreen">350 000 F CFA</div>
+                  <div id="estimated-per-guest" class="text-xs text-gray-500">Soit environ 3 500 F CFA par invité</div>
+                </div>
+                <button type="submit" class="h-12 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition">
+                  <i class="fa-brands fa-whatsapp text-lg"></i>Transmettre la demande
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 7. RÉSERVATION                                                -->
+    <!-- ============================================================ -->
+    <section id="reservation" class="py-16 sm:py-24 bg-[#07140f] text-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 rounded-3xl border border-white/10 bg-[#0c1e17] shadow-2xl overflow-hidden">
+
+          <div class="lg:col-span-5 p-6 sm:p-10 lg:p-12 bg-gradient-to-b from-[#10271e] to-[#0c1e17] border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between gap-8">
+            <div>
+              <span class="font-script text-brand-lime text-3xl sm:text-4xl font-bold block">Réservation</span>
+              <h2 class="mt-1 font-black text-[#F5EFE6] text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight leading-[1.05]">Votre table<br>vous attend</h2>
+              <ul class="mt-6 space-y-3.5 text-sm text-white/80">
+                <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full border border-brand-leafgreen text-brand-leafgreen flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-check"></i></span>Confirmation rapide par WhatsApp</li>
+                <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full border border-brand-lime text-brand-lime flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-shield-halved"></i></span>Gratuit, sans création de compte</li>
+                <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full border border-emerald-400 text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-calendar-days"></i></span>Événements et traiteur sur rendez-vous</li>
+              </ul>
+            </div>
+            <a href="tel:+22893516969" class="self-start inline-flex items-center gap-3 pl-2 pr-4 py-2 rounded-full bg-[#142c22] border border-white/10 hover:border-brand-lime text-sm font-bold transition">
+              <span class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-brand-lime"><i class="fa-solid fa-phone text-xs"></i></span>+228 93 51 69 69
+            </a>
+          </div>
+
+          <div class="lg:col-span-7 p-6 sm:p-10 space-y-6">
+            <div class="inline-flex bg-[#142c22] p-1 rounded-full border border-white/10" role="group" aria-label="Type de réservation">
+              <button type="button" data-section-type="table" class="h-10 px-5 rounded-full text-sm font-bold transition">Une table</button>
+              <button type="button" data-section-type="evenement" class="h-10 px-5 rounded-full text-sm font-bold transition">Un événement</button>
+            </div>
+
+            <fieldset>
+              <legend class="text-[11px] font-bold uppercase tracking-wider text-white/60 mb-3">Choisissez votre adresse</legend>
+              <div id="section-locations" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </fieldset>
+
+            <button type="button" onclick="openReservationFromSection()" class="w-full h-14 rounded-full bg-brand-lime hover:bg-brand-limedark text-brand-dark font-extrabold text-base transition shadow-xl shadow-lime-400/20 flex items-center justify-center gap-2.5">
+              <i class="fa-regular fa-calendar-check"></i><span>Choisir la date et l'heure</span>
+            </button>
+            <p class="text-xs text-white/50 text-center">Aucun paiement en ligne : votre réservation est confirmée par le restaurant.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 8. ADRESSES ET GOOGLE MAPS                                    -->
+    <!-- ============================================================ -->
+    <section id="points-de-vente" class="py-16 sm:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center mb-10">
+          <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-leaf">Nos adresses à Lomé</p>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-brand-dark">Trouvez-nous sur Google Maps</h2>
+          <p class="mt-3 text-sm sm:text-base text-gray-600">Dégustez sur place, commandez à emporter ou laissez votre GPS vous guider jusqu'à nos portes.</p>
+        </div>
+
+        <div class="mb-8 sm:mb-10 rounded-3xl overflow-hidden shadow-xl border-2 border-brand-green/20 bg-gray-100 relative">
+          <div class="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 bg-white/95 backdrop-blur-md px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-lg border border-gray-200 flex items-center gap-3 max-w-[calc(100%-1.5rem)]">
+            <span class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-map-pin"></i></span>
+            <span class="min-w-0">
+              <span class="block text-xs font-extrabold text-brand-dark leading-tight truncate">Bazar Végétarien</span>
+              <span class="block text-[11px] text-gray-500 truncate">Restaurant siège · Tokoin Casablanca</span>
+            </span>
+          </div>
+          <div class="absolute top-4 right-4 z-10 hidden sm:flex items-center gap-2">
+            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=6.227700,1.198874" target="_blank" rel="noopener noreferrer" class="h-10 px-4 rounded-xl bg-brand-green hover:bg-brand-darkgreen text-white text-sm font-bold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-diamond-turn-right"></i>Itinéraire</a>
+            <a href="https://maps.google.com/?q=6.227700,1.198874" target="_blank" rel="noopener noreferrer" class="h-10 px-4 rounded-xl bg-white hover:bg-gray-50 text-brand-dark text-sm font-bold shadow-md transition flex items-center gap-2 border border-gray-200"><i class="fa-brands fa-google text-brand-leaf"></i>Ouvrir Maps</a>
+          </div>
+          <iframe title="Localisation du restaurant Bazar Végétarien sur Google Maps" src="https://maps.google.com/maps?q=6.227700,1.198874&amp;hl=fr&amp;z=17&amp;output=embed" class="w-full h-72 sm:h-96 border-0 block" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="p-3 bg-white border-t border-gray-200 flex sm:hidden items-center gap-2">
+            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=6.227700,1.198874" target="_blank" rel="noopener noreferrer" class="flex-1 h-11 rounded-xl bg-brand-green text-white text-sm font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-diamond-turn-right"></i>Itinéraire</a>
+            <a href="https://maps.google.com/?q=6.227700,1.198874" target="_blank" rel="noopener noreferrer" class="flex-1 h-11 rounded-xl bg-gray-100 text-brand-dark text-sm font-bold border border-gray-200 flex items-center justify-center gap-2"><i class="fa-brands fa-google"></i>Maps</a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <article class="rounded-2xl p-6 bg-brand-cream border-2 border-brand-green/40 shadow-md flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-brand-green text-white text-[10px] font-bold uppercase flex items-center gap-1"><i class="fa-solid fa-star text-[8px]"></i>Siège principal</span>
+              <span class="text-xs text-emerald-700 font-bold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Ouvert 7j/7</span>
+            </div>
+            <h3 class="font-bold text-base text-brand-dark">Restaurant et siège Bazar Végétarien</h3>
+            <p class="text-sm text-gray-500 mt-1 mb-3"><i class="fa-solid fa-location-dot text-brand-leaf mr-1"></i>Tokoin Casablanca, Lomé</p>
+            <div class="text-sm text-gray-600 space-y-1.5 border-t border-gray-200/70 pt-3">
+              <div><i class="fa-regular fa-clock mr-1.5 text-gray-400"></i>Lundi – dimanche : 08h00 – 22h00</div>
+              <div><i class="fa-solid fa-phone mr-1.5 text-gray-400"></i>+228 93 51 69 69 / 79 66 69 69</div>
+            </div>
+            <div class="mt-auto pt-4 flex gap-2">
+              <a href="https://www.google.com/maps/dir/?api=1&amp;destination=6.227700,1.198874" target="_blank" rel="noopener noreferrer" class="flex-1 h-10 rounded-lg bg-brand-green hover:bg-brand-darkgreen text-white text-sm font-bold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-diamond-turn-right"></i>Itinéraire</a>
+              <a href="tel:+22893516969" class="w-10 h-10 rounded-lg bg-white border border-gray-300 text-brand-dark hover:bg-gray-50 flex items-center justify-center transition" aria-label="Appeler le restaurant siège"><i class="fa-solid fa-phone"></i></a>
+            </div>
+          </article>
+
+          <article class="rounded-2xl p-6 bg-brand-cream border border-gray-200/80 hover:shadow-lg transition flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-lime-100 text-brand-leaf text-[10px] font-bold uppercase">Kiosque marché</span>
+              <span class="text-xs text-gray-500 font-semibold">Lun – sam</span>
+            </div>
+            <h3 class="font-bold text-base text-brand-dark">Kiosque Adawlato (Grand Marché)</h3>
+            <p class="text-sm text-gray-500 mt-1 mb-3"><i class="fa-solid fa-location-dot text-brand-leaf mr-1"></i>Allée commerçante, Grand Marché de Lomé</p>
+            <div class="text-sm text-gray-600 space-y-1.5 border-t border-gray-200/70 pt-3">
+              <div><i class="fa-regular fa-clock mr-1.5 text-gray-400"></i>Lundi – samedi : 07h30 – 18h30</div>
+              <div><i class="fa-solid fa-phone mr-1.5 text-gray-400"></i>+228 93 51 69 69</div>
+            </div>
+            <div class="mt-auto pt-4">
+              <a href="tel:+22893516969" class="h-10 rounded-lg bg-brand-green hover:bg-brand-darkgreen text-white text-sm font-bold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-phone"></i>Appeler</a>
+            </div>
+          </article>
+
+          <article class="rounded-2xl p-6 bg-brand-cream border border-gray-200/80 hover:shadow-lg transition flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold uppercase">Point relais et supérette</span>
+              <span class="text-xs text-gray-500 font-semibold">Lun – sam</span>
+            </div>
+            <h3 class="font-bold text-base text-brand-dark">Espace traiteur et supérette Agoè</h3>
+            <p class="text-sm text-gray-500 mt-1 mb-3"><i class="fa-solid fa-location-dot text-brand-leaf mr-1"></i>Axe commercial face au marché, Agoè-Nyivé</p>
+            <div class="text-sm text-gray-600 space-y-1.5 border-t border-gray-200/70 pt-3">
+              <div><i class="fa-regular fa-clock mr-1.5 text-gray-400"></i>Lundi – samedi : 08h00 – 20h00</div>
+              <div><i class="fa-solid fa-phone mr-1.5 text-gray-400"></i>+228 90 84 72 18</div>
+            </div>
+            <div class="mt-auto pt-4">
+              <a href="tel:+22890847218" class="h-10 rounded-lg bg-brand-green hover:bg-brand-darkgreen text-white text-sm font-bold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-phone"></i>Appeler</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 9. ENGAGEMENTS ET HISTOIRE                                    -->
+    <!-- ============================================================ -->
+    <section id="engagements" class="py-16 sm:py-20 bg-brand-dark text-white relative overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-96 h-96 bg-brand-green/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-6">
+            <p class="text-xs font-extrabold text-brand-lime uppercase tracking-[0.2em]">Philosophie et vision</p>
+            <h2 class="mt-3 font-serif text-3xl sm:text-4xl font-bold leading-tight text-balance">« Soyons vég, aimons la nature et les animaux. »</h2>
+            <p class="mt-5 text-sm sm:text-base text-gray-300 leading-relaxed">Fondé le <strong class="text-white">4 mars 2012 à Lomé</strong>, le Réseau des Restaurants Bazar Végétarien sensibilise la jeunesse et les familles togolaises à une santé durable par l'assiette.</p>
+            <p class="mt-3 text-sm sm:text-base text-gray-300 leading-relaxed">Manger végétarien chez Bazar Végétarien, c'est contribuer à la protection de la <strong class="text-white">couche d'ozone</strong>, à la valorisation de la biodiversité togolaise et à l'élimination progressive du plastique à usage unique en cuisine.</p>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="p-6 rounded-2xl bg-white/[0.04] border border-white/10">
+              <h3 class="font-bold text-base mb-2 flex items-center gap-2.5"><i class="fa-solid fa-book-open-reader text-brand-leafgreen"></i>Conférences et éducation nutritionnelle</h3>
+              <p class="text-sm text-gray-400 leading-relaxed">Bazar Végétarien organise des séminaires sur la nutrition saine et prépare des documents de sensibilisation pour orienter la jeunesse vers des habitudes alimentaires saines et durables.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+              <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-white/10">
+                <i class="fa-solid fa-earth-africa text-brand-leafgreen text-2xl mb-2"></i>
+                <div class="font-bold text-sm">Couche d'ozone</div>
+                <div class="text-xs text-gray-400 mt-1">Réduction de l'empreinte carbone agricole.</div>
+              </div>
+              <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-white/10">
+                <i class="fa-solid fa-recycle text-brand-lime text-2xl mb-2"></i>
+                <div class="font-bold text-sm">Zéro plastique</div>
+                <div class="text-xs text-gray-400 mt-1">Emballages durables et locaux.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- PIED DE PAGE                                                  -->
+  <!-- ============================================================ -->
+  <footer class="bg-[#06140e] text-gray-400 text-sm pt-12 pb-8 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <img src="src/public/logo_bazar.png" alt="" width="36" height="36" class="w-9 h-9 rounded-full bg-white p-0.5 object-contain">
+            <span class="font-bold text-white">BAZAR VÉGÉTARIEN</span>
+          </div>
+          <p class="text-sm leading-relaxed">Réseau des restaurants végétariens, brochetterie, fast-food, supérette et traiteur à Lomé (Togo).</p>
+          <p class="text-xs text-gray-500 italic">« Soyons vég, aimons la nature et les animaux. »</p>
+          <div class="flex items-center gap-2 pt-1">
+            <a href="https://wa.me/22893516969" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-white/5 hover:bg-emerald-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="https://maps.google.com/?q=6.227700,1.198874" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-white/5 hover:bg-brand-green text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="Google Maps"><i class="fa-solid fa-location-dot"></i></a>
+            <a href="#" data-social="facebook" target="_blank" rel="noopener noreferrer" class="hidden w-9 h-9 rounded-full bg-white/5 hover:bg-blue-600 text-gray-300 hover:text-white items-center justify-center transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" data-social="instagram" target="_blank" rel="noopener noreferrer" class="hidden w-9 h-9 rounded-full bg-white/5 hover:bg-pink-600 text-gray-300 hover:text-white items-center justify-center transition" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" data-social="youtube" target="_blank" rel="noopener noreferrer" class="hidden w-9 h-9 rounded-full bg-white/5 hover:bg-red-600 text-gray-300 hover:text-white items-center justify-center transition" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Nos prestations</h3>
+          <ul class="space-y-2">
+            <li><a href="#menu" data-menu-cat="brochetterie" class="hover:text-white transition">Brochetterie de blé et soja</a></li>
+            <li><a href="#menu" data-menu-cat="fast-food" class="hover:text-white transition">Chawarma et burgers végétariens</a></li>
+            <li><a href="#menu" data-menu-cat="pizzeria" class="hover:text-white transition">Pizzas végétales</a></li>
+            <li><a href="#menu" data-menu-cat="cremerie" class="hover:text-white transition">Crémerie et dégué de mil</a></li>
+            <li><a href="#superette" class="hover:text-white transition">Farines locales</a></li>
+            <li><a href="#traiteur" class="hover:text-white transition">Traiteur jusqu'à 500 couverts</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Contact et commandes</h3>
+          <ul class="space-y-2">
+            <li><a href="tel:+22893516969" class="hover:text-white transition"><i class="fa-solid fa-phone w-4 text-gray-500"></i> +228 93 51 69 69</a></li>
+            <li><a href="tel:+22879666969" class="hover:text-white transition"><i class="fa-solid fa-phone w-4 text-gray-500"></i> +228 79 66 69 69</a></li>
+            <li><a href="tel:+22890847218" class="hover:text-white transition"><i class="fa-solid fa-phone w-4 text-gray-500"></i> +228 90 84 72 18</a></li>
+            <li class="pt-1"><strong class="text-white">Livraison à domicile</strong><br>Expédition rapide dans tout Lomé</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Partenaire digital et technique</h3>
+          <p class="leading-relaxed">
+            Conception et intégration :<br>
+            <a href="https://optinet-sarlu.ginolux.com" target="_blank" rel="noopener" class="font-bold text-white hover:text-brand-lime transition">OPTINET SARL U</a><br>
+            Solutions informatiques, réseaux et télécoms<br>
+            Lomé – Agoè Cacavéli, Togo<br>
+            Tél. : +228 90 74 84 65 / 99 05 84 71
+          </p>
+          <p class="mt-3 pt-3 border-t border-white/10 text-[11px] leading-relaxed text-gray-500">
+            <i class="fa-solid fa-handshake text-brand-lime/70 mr-1"></i><span class="text-gray-400 font-semibold">Partenariat technologique avec OPTINET SARL U :</span>
+            modernisation de nos infrastructures (vidéosurveillance HD, logiciel de caisse et de gestion commerciale OptiCaisse, plateforme web connectée) pour une qualité de service optimale.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-center sm:text-left">
+        <div>© 2012 – <span data-year>2026</span> Bazar Végétarien. Tous droits réservés.</div>
+        <div class="flex items-center gap-4">
+          <button type="button" onclick="openLayer('arch-modal')" class="hover:text-white underline underline-offset-4">Documentation technique</button>
+          <a href="admin.html" data-admin-link class="hidden hover:text-white underline underline-offset-4">Administration</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Barre d'actions rapides (mobile) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]" aria-label="Actions rapides">
+    <div class="grid grid-cols-4 h-16 text-[11px] font-semibold text-gray-600">
+      <a href="#menu" class="flex flex-col items-center justify-center gap-1 active:bg-gray-100"><i class="fa-solid fa-utensils text-base text-brand-green"></i>Carte</a>
+      <button type="button" onclick="openReservationModal()" class="flex flex-col items-center justify-center gap-1 active:bg-gray-100"><i class="fa-regular fa-calendar-check text-base text-brand-leaf"></i>Réserver</button>
+      <button type="button" onclick="orderViaWhatsAppDirect()" class="flex flex-col items-center justify-center gap-1 active:bg-gray-100"><i class="fa-brands fa-whatsapp text-lg leading-none text-emerald-600"></i>WhatsApp</button>
+      <button type="button" onclick="openCart()" class="relative flex flex-col items-center justify-center gap-1 active:bg-gray-100">
+        <span class="relative"><i class="fa-solid fa-basket-shopping text-base text-brand-dark"></i><span class="cart-count hidden absolute -top-2 -right-3 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-brand-leaf text-white text-[10px] font-black leading-[1.125rem] text-center">0</span></span>Panier
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bouton WhatsApp flottant (ordinateur et tablette) -->
+  <button type="button" onclick="orderViaWhatsAppDirect()" class="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white items-center justify-center text-2xl shadow-xl shadow-emerald-600/30 transition hover:scale-105" aria-label="Commander ou poser une question sur WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+  </button>
+
+  <!-- Notifications -->
+  <div id="toast-stack" class="fixed left-1/2 -translate-x-1/2 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-8 z-[80] flex flex-col items-center gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none" aria-live="polite"></div>
+
+  <!-- ============================================================ -->
+  <!-- FICHE DÉTAILLÉE D'UN PLAT OU D'UN PRODUIT                    -->
+  <!-- ============================================================ -->
+  <div id="item-detail-modal" class="layer fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="layer-backdrop absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-layer></div>
+    <div class="absolute inset-0 flex items-end sm:items-center justify-center sm:p-4 pointer-events-none">
+      <div class="layer-panel pointer-events-auto relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <button type="button" data-close-layer class="absolute top-3.5 right-3.5 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-gray-700 hover:text-gray-950 flex items-center justify-center shadow-md transition" aria-label="Fermer la fiche">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+
+        <div class="relative h-52 sm:h-64 w-full bg-gray-950 overflow-hidden shrink-0">
+          <img id="detail-modal-img" src="src/public/hero_skewers_grill.jpg" alt="" class="w-full h-full object-cover">
+          <div id="detail-modal-iconbox" class="hidden absolute inset-0 items-center justify-center bg-gradient-to-br from-brand-lightgreen via-white to-lime-50 text-brand-green text-6xl">
+            <i id="detail-modal-icon" class="fa-solid fa-seedling"></i>
+          </div>
+          <span id="detail-modal-diet-badge" class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-bold text-white bg-emerald-600 shadow-md">100 % végétalien</span>
+          <span id="detail-modal-cat-badge" class="absolute bottom-3 left-3.5 z-10 px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-black/60 backdrop-blur-md border border-white/20">Brochetterie</span>
+          <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-gray-950/70 to-transparent pointer-events-none"></div>
+        </div>
+
+        <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+            <div class="min-w-0">
+              <h3 id="detail-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-brand-dark leading-tight">Nom du plat</h3>
+              <p id="detail-modal-subtitle" class="text-xs text-gray-500 mt-1">Bazar Végétarien · Fait maison à Lomé</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[10px] text-gray-400 font-bold block uppercase tracking-wider">Prix unitaire</span>
+              <div id="detail-modal-price" class="text-xl sm:text-2xl font-black text-brand-green whitespace-nowrap">0 F CFA</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Description</h4>
+            <p id="detail-modal-desc" class="text-sm text-gray-700 leading-relaxed"></p>
+          </div>
+
+          <div id="detail-modal-ingredients-container">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Composition et ingrédients</h4>
+            <div id="detail-modal-ingredients" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <label for="detail-modal-instructions" class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Consigne pour la cuisine (facultatif)</label>
+            <input type="text" id="detail-modal-instructions" maxlength="120" placeholder="Ex. : sans piment, sauce à part, bien cuit…" class="w-full h-11 text-sm px-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green bg-gray-50/60">
+          </div>
+
+          <div class="bg-brand-cream/70 p-3.5 rounded-2xl border border-gray-100 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-bold text-brand-dark block">Quantité</span>
+              <span class="text-xs text-gray-500">Sous-total : <strong id="detail-modal-subtotal" class="text-brand-green">0 F CFA</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeDetailQty(-1)" class="w-10 h-10 rounded-xl bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 font-extrabold text-lg flex items-center justify-center transition" aria-label="Diminuer la quantité">−</button>
+              <span id="detail-modal-qty" class="w-8 text-center font-extrabold text-base text-gray-900" aria-live="polite">1</span>
+              <button type="button" onclick="changeDetailQty(1)" class="w-10 h-10 rounded-xl bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 font-extrabold text-lg flex items-center justify-center transition" aria-label="Augmenter la quantité">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 bg-gray-50 border-t border-gray-100 flex items-center gap-3">
+          <button type="button" data-close-layer class="h-12 px-4 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm font-bold transition">Retour</button>
+          <button type="button" onclick="confirmAddToCartFromDetailModal()" class="flex-1 h-12 px-4 rounded-xl bg-brand-green hover:bg-brand-darkgreen text-white font-bold text-sm transition shadow-lg shadow-brand-green/20 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-cart-plus"></i><span>Ajouter · <span id="detail-modal-btn-total">0 F CFA</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FENÊTRE DE RÉSERVATION                                        -->
+  <!-- ============================================================ -->
+  <div id="res-popup-modal" class="layer fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true" aria-labelledby="res-modal-title">
+    <div class="layer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md" data-close-layer></div>
+    <div class="absolute inset-0 flex items-end sm:items-center justify-center sm:p-5 pointer-events-none">
+      <div class="layer-panel pointer-events-auto relative w-full sm:max-w-4xl bg-[#0c1e17] text-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white/10 overflow-hidden flex flex-col max-h-[94vh]">
+        <button type="button" data-close-layer class="absolute top-3.5 right-3.5 z-30 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center border border-white/10 transition" aria-label="Fermer la réservation">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div id="res-popup-body" class="grid grid-cols-1 lg:grid-cols-12 overflow-y-auto flex-1">
+          <div class="hidden lg:flex lg:col-span-5 p-10 bg-gradient-to-b from-[#10271e] to-[#0c1e17] border-r border-white/10 flex-col justify-between gap-6">
+            <div>
+              <span class="font-script text-brand-lime text-4xl font-bold block">Réservation</span>
+              <p class="mt-1 font-black text-[#F5EFE6] text-[2.6rem] uppercase tracking-tight leading-[1.05]">Votre table<br>vous attend</p>
+              <ul class="mt-6 space-y-3.5 text-sm text-white/80">
+                <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full border border-brand-leafgreen text-brand-leafgreen flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-check"></i></span>Confirmation rapide par WhatsApp</li>
+                <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full border border-brand-lime text-brand-lime flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-shield-halved"></i></span>Gratuit, sans création de compte</li>
+                <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full border border-emerald-400 text-emerald-400 flex items-center justify-center text-[10px] shrink-0"><i class="fa-solid fa-calendar-days"></i></span>Événements et traiteur sur rendez-vous</li>
+              </ul>
+            </div>
+            <a href="tel:+22893516969" class="self-start inline-flex items-center gap-3 pl-2 pr-4 py-2 rounded-full bg-[#142c22] border border-white/10 hover:border-brand-lime text-sm font-bold transition">
+              <span class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-brand-lime"><i class="fa-solid fa-phone text-xs"></i></span>+228 93 51 69 69
+            </a>
+          </div>
+
+          <div class="lg:col-span-7 p-5 pt-6 sm:p-8 space-y-5">
+            <div class="pr-12 lg:pr-0">
+              <span class="lg:hidden font-script text-brand-lime text-2xl font-bold block leading-none">Réservation</span>
+              <h2 id="res-modal-title" class="font-black text-[#F5EFE6] text-xl sm:text-2xl uppercase tracking-tight lg:sr-only">Réserver une table</h2>
+            </div>
+
+            <div class="inline-flex bg-[#142c22] p-1 rounded-full border border-white/10" role="group" aria-label="Type de réservation">
+              <button type="button" id="res-type-table" onclick="selectResType('table')" class="h-10 px-5 rounded-full text-sm font-bold transition">Une table</button>
+              <button type="button" id="res-type-event" onclick="selectResType('evenement')" class="h-10 px-5 rounded-full text-sm font-bold transition">Un événement</button>
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-2">Adresse</span>
+              <div id="res-locations-bar" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-white/60">Date</span>
+                <span id="res-selected-date-label" class="text-xs font-bold text-brand-lime first-letter:uppercase"></span>
+              </div>
+              <div id="res-popup-dates-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-5 px-5 sm:mx-0 sm:px-0"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-white/60">Heure</span>
+                <span id="res-selected-time-label" class="text-xs font-bold text-brand-lime"></span>
+              </div>
+              <div id="res-times-container" class="space-y-3"></div>
+              <p id="res-time-note" class="hidden mt-2 text-xs text-amber-300"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">Personnes</span>
+                <div class="bg-[#142c22] border border-white/10 rounded-2xl px-3 h-12 flex items-center justify-between">
+                  <button type="button" onclick="changeResGuests(-1)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 font-bold flex items-center justify-center transition text-lg" aria-label="Retirer une personne">−</button>
+                  <span id="res-guests-counter-label" class="font-extrabold text-sm" aria-live="polite">2 pers.</span>
+                  <button type="button" onclick="changeResGuests(1)" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 font-bold flex items-center justify-center transition text-lg" aria-label="Ajouter une personne">+</button>
+                </div>
+              </div>
+              <div>
+                <label for="res-modal-name" class="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">Nom</label>
+                <input type="text" id="res-modal-name" autocomplete="name" placeholder="Votre nom" class="w-full h-12 bg-[#142c22] border border-white/10 rounded-2xl px-4 text-sm text-white placeholder-white/40 focus:outline-none focus:border-brand-lime">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="res-modal-phone" class="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">Téléphone ou WhatsApp</label>
+                <input type="tel" id="res-modal-phone" autocomplete="tel" inputmode="tel" placeholder="+228 90 00 00 00" class="w-full h-12 bg-[#142c22] border border-white/10 rounded-2xl px-4 text-sm text-white placeholder-white/40 focus:outline-none focus:border-brand-lime">
+              </div>
+              <div>
+                <label for="res-modal-notes" class="block text-[11px] font-bold uppercase tracking-wider text-white/60 mb-1.5">Précisions (facultatif)</label>
+                <input type="text" id="res-modal-notes" maxlength="200" placeholder="Allergies, occasion, terrasse…" class="w-full h-12 bg-[#142c22] border border-white/10 rounded-2xl px-4 text-sm text-white placeholder-white/40 focus:outline-none focus:border-brand-lime">
+              </div>
+            </div>
+
+            <p id="res-error" class="hidden text-sm font-semibold text-red-300" role="alert"></p>
+
+            <div class="pb-[env(safe-area-inset-bottom)] sm:pb-0">
+              <button type="button" id="res-submit-btn" onclick="submitModalReservation()" class="w-full h-14 rounded-full bg-brand-lime hover:bg-brand-limedark disabled:opacity-60 text-brand-dark font-extrabold text-base transition shadow-xl shadow-lime-400/20 flex items-center justify-center gap-2">
+                Confirmer la réservation
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="res-popup-success" class="hidden overflow-y-auto p-6 sm:p-12 text-center space-y-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+          <div class="w-16 h-16 rounded-full bg-brand-lime/20 text-brand-lime flex items-center justify-center text-3xl mx-auto border border-brand-lime/40 shadow-lg">
+            <i id="res-success-icon" class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <span id="res-success-kicker" class="font-script text-brand-lime text-3xl font-bold block">Presque terminé</span>
+            <h3 id="res-success-title" class="font-black text-2xl sm:text-3xl uppercase tracking-tight mt-1">Votre demande est prête</h3>
+            <p id="res-success-greeting" class="text-sm text-white/70 mt-2 max-w-md mx-auto"></p>
+          </div>
+          <dl class="bg-[#142c22] p-5 rounded-2xl border border-white/10 text-left max-w-md mx-auto space-y-2.5 text-sm">
+            <div class="flex justify-between gap-4 border-b border-white/10 pb-2"><dt class="text-white/60">Référence</dt><dd id="res-success-ref" class="text-brand-lime font-mono font-bold">RES-2026</dd></div>
+            <div class="flex justify-between gap-4 border-b border-white/10 pb-2"><dt class="text-white/60">Date et heure</dt><dd id="res-success-datetime" class="text-right first-letter:uppercase"></dd></div>
+            <div class="flex justify-between gap-4 border-b border-white/10 pb-2"><dt class="text-white/60">Convives</dt><dd id="res-success-guests"></dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-white/60">Restaurant</dt><dd id="res-success-loc" class="text-right"></dd></div>
+          </dl>
+          <div class="max-w-md mx-auto space-y-3">
+            <a id="res-success-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full h-14 px-6 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25">
+              <i class="fa-brands fa-whatsapp text-lg"></i><span id="res-success-wa-label">Envoyer sur WhatsApp</span>
+            </a>
+            <button type="button" data-close-layer class="w-full h-12 rounded-full border border-white/20 hover:bg-white/10 text-white/80 text-sm font-bold transition">Fermer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PANIER ET COMMANDE WHATSAPP                                   -->
+  <!-- ============================================================ -->
+  <div id="cart-drawer" class="layer drawer fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="layer-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" data-close-layer></div>
+    <aside class="layer-panel absolute top-0 right-0 bottom-0 w-full sm:w-[26rem] bg-white shadow-2xl flex flex-col">
+      <div class="px-5 h-16 border-b border-gray-200 flex items-center justify-between bg-brand-cream shrink-0">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-basket-shopping text-brand-green text-lg"></i>
+          <h2 id="cart-title" class="font-bold text-brand-dark text-base">Votre panier</h2>
+        </div>
+        <button type="button" data-close-layer class="w-10 h-10 rounded-full text-gray-500 hover:text-gray-800 hover:bg-white flex items-center justify-center transition" aria-label="Fermer le panier">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div id="cart-footer" class="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-gray-200 bg-brand-cream/70 space-y-3 shrink-0">
+        <div class="flex justify-between items-center font-bold text-brand-dark">
+          <span class="text-sm">Total de la commande</span>
+          <span id="cart-total-price" class="text-xl text-brand-green font-extrabold">0 F CFA</span>
+        </div>
+        <div>
+          <label for="delivery-location" class="block text-xs font-bold text-gray-600 mb-1">Quartier ou lieu de livraison à Lomé</label>
+          <input type="text" id="delivery-location" autocomplete="street-address" placeholder="Ex. : Tokoin, Bè, Agoè, Nyékonakpoè…" class="w-full h-11 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green focus:outline-none bg-white">
+        </div>
+        <button type="button" onclick="checkoutViaWhatsApp()" class="w-full h-12 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i>Commander sur WhatsApp
+        </button>
+        <p class="text-xs text-center text-gray-500">Votre commande est transmise directement à la cuisine du restaurant.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- DOCUMENTATION TECHNIQUE (ARCHITECTURE)                        -->
+  <!-- ============================================================ -->
+  <div id="arch-modal" class="layer fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true" aria-labelledby="arch-title">
+    <div class="layer-backdrop absolute inset-0 bg-black/60 backdrop-blur-sm" data-close-layer></div>
+    <div class="absolute inset-0 flex items-end sm:items-center justify-center sm:p-4 pointer-events-none">
+      <div class="layer-panel pointer-events-auto bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-2xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-network-wired text-brand-green text-xl"></i>
+            <h2 id="arch-title" class="font-bold text-lg text-brand-dark">Architecture logicielle</h2>
+          </div>
+          <button type="button" data-close-layer class="w-10 h-10 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center" aria-label="Fermer"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="mt-4 space-y-4 text-sm text-gray-600">
+          <div class="p-4 rounded-xl bg-brand-lightgreen/70 border border-brand-green/30 text-brand-dark">
+            L'architecture sépare le domaine métier et l'interface de la base de données grâce au <strong>Repository Pattern (architecture hexagonale)</strong>.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60">
+              <div class="font-bold text-emerald-800 mb-1"><i class="fa-solid fa-leaf mr-1"></i>Développement : MongoDB</div>
+              <p>Les documents BSON (avec <code>_id</code>) sont convertis en entités métier normalisées (avec <code>id</code>).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/60">
+              <div class="font-bold text-blue-800 mb-1"><i class="fa-solid fa-database mr-1"></i>Production : PostgreSQL</div>
+              <p>Les tables SQL sont associées au même contrat d'interface <code>IMenuRepository</code>.</p>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-bold text-brand-dark mb-1">Pourquoi aucune réécriture n'est nécessaire</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>L'interface appelle une API REST unifiée : <code>GET /api/menu</code>.</li>
+              <li>La variable <code>DB_PROVIDER="mongodb"|"postgres"</code> choisit l'adaptateur via la <code>RepositoryFactory</code>.</li>
+              <li>Le JSON renvoyé au navigateur est identique dans les deux cas.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+          <button type="button" data-close-layer class="h-10 px-5 rounded-xl bg-brand-dark text-white font-bold text-sm hover:bg-gray-800">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MOTEUR JAVASCRIPT                                             -->
+  <!-- ============================================================ -->
+  <script>
+    /* ---------------- Outils ---------------- */
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const fcfa = n => (Number(n) || 0).toLocaleString('fr-FR') + ' F CFA';
+    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    const WA_DEFAULT = '22893516969';
+    function waNumber() { return String(window.BAZAR_WA || WA_DEFAULT).replace(/[^0-9]/g, '') || WA_DEFAULT; }
+    function waLink(text) { return 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(text); }
+    function openWhatsApp(text) { window.open(waLink(text), '_blank', 'noopener'); }
+    function orderViaWhatsAppDirect(customMessage) {
+      openWhatsApp(typeof customMessage === 'string' && customMessage
+        ? customMessage
+        : "Bonjour Bazar Végétarien, je souhaite passer une commande ou me renseigner sur le menu du jour.");
+    }
+
+    /* ---------------- Données de la carte ---------------- */
+    const CATEGORY_LABELS = {
+      'brochetterie': 'Brochetterie',
+      'fast-food': 'Fast-food',
+      'pizzeria': 'Pizzeria',
+      'plats-locaux': 'Plats du terroir',
+      'cremerie': 'Crémerie et dégué',
+      'fruiterie': 'Jus naturels et détox'
+    };
+    const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
+    function catLabel(c) { return CATEGORY_LABELS[c] || (c ? (c.charAt(0).toUpperCase() + c.slice(1)).replace(/-/g, ' ') : 'Carte'); }
+
+    const MENU_DATABASE = [
+      { id: "menu-broch-001", name: "Brochette de blé et semoule", category: "brochetterie", description: "Spécialité signature marinée aux épices togolaises douces, grillée au feu de bois.", priceFcfa: 1000, diet: "vegetarien", ingredients: ["Farine de blé", "Semoule", "Épices locales"], image: "src/public/menu/brochette_ble_semoule.jpg", isPopular: true },
+      { id: "menu-broch-002", name: "Brochette de champignons frais et noirs", category: "brochetterie", description: "Duo de champignons blancs frais et de champignons noirs sauvages sautés puis grillés.", priceFcfa: 1500, diet: "vegetalien", ingredients: ["Champignons blancs", "Champignons noirs sauvages", "Persil", "Huile végétale"], image: "src/public/menu/brochette_champignons.jpg", isPopular: true },
+      { id: "menu-broch-003", name: "Brochette de soja allégé (tofu)", category: "brochetterie", description: "Protéines végétales pures issues de soja local togolais sans OGM.", priceFcfa: 1200, diet: "vegetalien", ingredients: ["Soja togolais artisanal", "Épices douces"], image: "src/public/menu/brochette_tofu_soja.jpg", isPopular: true },
+      { id: "menu-broch-004", name: "Brochette de fromage de lait", category: "brochetterie", description: "Fromage artisanal doré à cœur, fondant à l'intérieur et croustillant en surface.", priceFcfa: 1500, diet: "vegetarien", ingredients: ["Fromage au lait frais pasteurisé", "Épices"], image: "src/public/menu/brochette_fromage.jpg", isPopular: false },
+      { id: "menu-broch-005", name: "Brochette mixte gourmande", category: "brochetterie", description: "Assortiment harmonieux de soja, de champignons et de légumes croquants du terroir.", priceFcfa: 1800, diet: "vegetalien", ingredients: ["Tofu de soja", "Champignons", "Poivrons", "Oignons rouges"], image: "src/public/menu/brochette_mixte.jpg", isPopular: true },
+      { id: "menu-ff-001", name: "Chawarma 100 % végétal", category: "fast-food", description: "Galette orientale garnie d'émincé de soja mariné façon gyros, de crudités et de sauce blanche végétale.", priceFcfa: 2000, diet: "vegetalien", ingredients: ["Galette maison", "Émincé de soja grillé", "Tomates", "Chou"], image: "src/public/menu/chawarma_vegetal.jpg", isPopular: true },
+      { id: "menu-ff-002", name: "Hamburger végétarien du chef", category: "fast-food", description: "Pain brioché moelleux, steak végétal artisanal aux céréales, fromage et sauce signature.", priceFcfa: 2500, diet: "vegetarien", ingredients: ["Pain au sésame", "Steak végétal aux céréales", "Fromage fondu", "Salade"], image: "src/public/menu/burger_vegetarien.jpg", isPopular: true },
+      { id: "menu-ff-003", name: "Sandwich végétarien fraîcheur", category: "fast-food", description: "Baguette croustillante, tartinade végétale, avocat, crudités croquantes et tofu doré.", priceFcfa: 1500, diet: "vegetalien", ingredients: ["Baguette", "Tofu doré", "Avocat", "Concombre"], image: "src/public/menu/sandwich_vegetarien.jpg", isPopular: false },
+      { id: "menu-piz-001", name: "Pizza végétale aux champignons", category: "pizzeria", description: "Pâte fine artisanale, coulis de tomates fraîches, champignons blancs et noirs, légumes du potager.", priceFcfa: 4500, diet: "vegetalien", ingredients: ["Pâte artisanale", "Coulis de tomate", "Champignons", "Légumes"], image: "src/public/menu/pizza_champignons.jpg", isPopular: true },
+      { id: "menu-plat-001", name: "Foufou végétarien et sauce reine", category: "plats-locaux", description: "Foufou d'igname fraîche pilée, servi avec une sauce parfumée aux champignons locaux.", priceFcfa: 2500, diet: "vegetalien", ingredients: ["Igname pilée", "Sauce reine", "Champignons sauvages"], image: "src/public/menu/foufou_sauce_reine.jpg", isPopular: true },
+      { id: "menu-plat-002", name: "Djenkoumé et viande végétale", category: "plats-locaux", description: "Pâte rouge traditionnelle au maïs et à la tomate, accompagnée de tofu braisé façon pintade.", priceFcfa: 2200, diet: "vegetalien", ingredients: ["Farine de maïs", "Coulis de tomate", "Tofu braisé"], image: "src/public/menu/djenkoume_viande_vegetale.jpg", isPopular: true },
+      { id: "menu-crem-001", name: "Dégué traditionnel à la farine de mil", category: "cremerie", description: "Grains de mil cuits à la vapeur, mêlés à un yaourt onctueux parfumé à la vanille.", priceFcfa: 1000, diet: "vegetarien", ingredients: ["Farine de mil locale", "Yaourt crémeux", "Sucre roux"], image: "src/public/menu/degue_mil_traditionnel.jpg", isPopular: true },
+      { id: "menu-crem-002", name: "Yaourt artisanal aux fruits tropicaux", category: "cremerie", description: "Yaourt fermier onctueux préparé avec de la pulpe de mangue ou de corossol frais.", priceFcfa: 1000, diet: "vegetarien", ingredients: ["Lait frais", "Purée de mangue ou de corossol"], image: "src/public/menu/yaourt_fruits_tropicaux.jpg", isPopular: true },
+      { id: "menu-fruit-001", name: "Jus de pain de singe (baobab)", category: "fruiterie", description: "Riche en vitamine C et en antioxydants : une boisson dynamisante 100 % naturelle.", priceFcfa: 1000, diet: "vegetalien", ingredients: ["Pulpe de baobab", "Eau filtrée", "Sucre de canne"], image: "src/public/menu/jus_pain_de_singe.jpg", isPopular: true },
+      { id: "menu-fruit-002", name: "Lait de souchet (tchoukoutou doux)", category: "fruiterie", description: "Boisson douce, lactée et désaltérante à base de tubercules de souchet pressés.", priceFcfa: 1000, diet: "vegetalien", ingredients: ["Souchet pressé", "Eau pure", "Cannelle"], image: "src/public/menu/lait_de_souchet.jpg", isPopular: true }
+    ];
+
+    const GROCERY_DATABASE = [
+      { id: "groc-001", name: "Farine de manioc pure", packaging: "Paquet de 1 kg", priceFcfa: 1500, description: "Farine tamisée extra-fine pour le gari, les pâtisseries sans gluten et la cuisine saine.", icon: "fa-seedling" },
+      { id: "groc-002", name: "Farine de sorgho enrichie", packaging: "Paquet de 1 kg", priceFcfa: 1800, description: "Riche en fer, en minéraux et en antioxydants. Idéale pour les bouillies et les repas fortifiants.", icon: "fa-bowl-rice" },
+      { id: "groc-003", name: "Farine de plantain vert", packaging: "Paquet de 1 kg", priceFcfa: 2500, description: "Indice glycémique bas, idéale pour les personnes diabétiques et les sportifs.", icon: "fa-wheat-awn" },
+      { id: "groc-004", name: "Tofu frais artisanal (viande de soja)", packaging: "Barquette de 500 g", priceFcfa: 1500, description: "Production fraîche du jour : des protéines végétales complètes, prêtes à griller.", icon: "fa-cubes-stacked" },
+      { id: "groc-005", name: "Huile de coco vierge, première pression", packaging: "Bouteille de 500 ml", priceFcfa: 3500, description: "Extraction à froid, sans additif. Idéale pour la cuisson saine et les soins.", icon: "fa-bottle-droplet" },
+      { id: "groc-006", name: "Beurre de karité brut purifié", packaging: "Pot de 350 g", priceFcfa: 2000, description: "Le beurre noble des savanes togolaises, 100 % végétal et naturel.", icon: "fa-spa" }
+    ];
+
+    // Sélection du chef : chaque univers renvoie vers un plat de la carte (prix et fiche identiques)
+    const HERO_SHOWCASE_DISHES = [
+      { menuId: "menu-broch-001", name: "Brochette de blé et semoule", category: "brochetterie", price: 1000, tag: "Incontournable signature", prep: "Prêt en 12 min", image: "src/public/hero_skewers_grill.jpg", likes: 842, desc: "Grillée au feu de bois, marinée aux herbes aromatiques et aux épices douces du terroir togolais." },
+      { menuId: "menu-plat-001", name: "Foufou végétarien et sauce reine", category: "plats-locaux", price: 2500, tag: "Spécialité du terroir", prep: "Prêt en 15 min", image: "src/public/menu/foufou_sauce_reine.jpg", likes: 629, desc: "Igname pilée fondante et sa sauce onctueuse aux saveurs d'antan." },
+      { menuId: "menu-piz-001", name: "Pizza végétale aux champignons", category: "pizzeria", price: 4500, tag: "Pizzeria artisanale", prep: "Prête en 18 min", image: "src/public/menu/pizza_champignons.jpg", likes: 715, desc: "Pâte fine et croustillante, tomates fraîches, champignons et légumes du potager." },
+      { menuId: "menu-crem-001", name: "Dégué traditionnel à la farine de mil", category: "cremerie", price: 1000, tag: "Fraîcheur et crémerie", prep: "Servi immédiatement", image: "src/public/menu/degue_mil_traditionnel.jpg", likes: 954, desc: "Le dégué de mil togolais, onctueux et vanillé, à savourer bien frais." }
+    ];
+
+    const LOCATIONS = [
+      { key: 'Agoe Assiyeye', label: 'Agoè Assiyéyé', badge: 'Traiteur et supérette', hours: 'Lun – sam · 08h00 – 20h00' },
+      { key: 'Tokoin Casablanca', label: 'Tokoin Casablanca', badge: 'Siège', hours: '7j/7 · 08h00 – 22h00' },
+      { key: 'Grand Marche', label: 'Grand Marché', badge: 'Kiosque', hours: 'Lun – sam · 07h30 – 18h30' }
+    ];
+    function locLabel(key) { const l = LOCATIONS.find(x => x.key === key); return l ? l.label : key; }
+
+    function findMenuItem(id) { return MENU_DATABASE.find(i => String(i.id) === String(id)); }
+    function findGroceryItem(id) { return GROCERY_DATABASE.find(i => String(i.id) === String(id)); }
+
+    /* ---------------- Notifications ---------------- */
+    function showToast(msg, icon) {
+      const stack = $('#toast-stack');
+      if (!stack) return;
+      const t = document.createElement('div');
+      t.className = 'toast flex items-center gap-2.5 bg-brand-dark text-white text-sm px-4 py-3 rounded-xl shadow-2xl border border-white/10';
+      t.innerHTML = '<i class="fa-solid ' + (icon || 'fa-circle-check') + ' text-brand-leafgreen"></i><span></span>';
+      t.querySelector('span').textContent = msg;
+      stack.appendChild(t);
+      requestAnimationFrame(() => t.classList.add('is-in'));
+      setTimeout(() => { t.classList.remove('is-in'); setTimeout(() => t.remove(), 300); }, 2600);
+    }
+
+    /* ---------------- Fenêtres (fiche, réservation, panier) ---------------- */
+    const openLayers = [];
+    const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+    function openLayer(id) {
+      const el = document.getElementById(id);
+      if (!el || openLayers.includes(el)) return;
+      closeMega();
+      el._returnFocus = document.activeElement;
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (openLayers.includes(el)) el.classList.add('is-open'); }));
+      openLayers.push(el);
+      document.documentElement.classList.add('scroll-locked');
+      setTimeout(() => {
+        const target = el.querySelector('[data-autofocus]') || el.querySelector('.layer-panel [data-close-layer]') || el.querySelector(FOCUSABLE);
+        if (target) target.focus({ preventScroll: true });
+      }, 80);
+    }
+
+    function closeLayer(ref) {
+      const el = typeof ref === 'string' ? document.getElementById(ref) : ref;
+      const idx = openLayers.indexOf(el);
+      if (!el || idx < 0) return;
+      openLayers.splice(idx, 1);
+      el.classList.remove('is-open');
+      setTimeout(() => { if (!el.classList.contains('is-open')) el.classList.add('hidden'); }, 280);
+      if (!openLayers.length) document.documentElement.classList.remove('scroll-locked');
+      if (el._returnFocus && typeof el._returnFocus.focus === 'function') el._returnFocus.focus({ preventScroll: true });
+    }
+
+    /* ---------------- Menu des rubriques ---------------- */
+    let megaTimer = null;
+    let megaOpenedAt = 0;
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    function openMega() {
+      clearTimeout(megaTimer);
+      const m = $('#mega-menu'), b = $('#btn-main-menu');
+      if (!m || m.classList.contains('is-open')) return;
+      m.classList.add('is-open');
+      b.setAttribute('aria-expanded', 'true');
+      megaOpenedAt = Date.now();
+    }
+    function closeMega() {
+      clearTimeout(megaTimer);
+      const m = $('#mega-menu'), b = $('#btn-main-menu');
+      if (!m) return;
+      m.classList.remove('is-open');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    }
+    function scheduleMegaClose() { clearTimeout(megaTimer); megaTimer = setTimeout(closeMega, 280); }
+
+    /* ---------------- Recherche ---------------- */
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function headerSearch(event) {
+      if (event) event.preventDefault();
+      const q = ($('#header-search-input') || {}).value || '';
+      $('#menu-search').value = q.trim();
+      setMenuCategory('all');
+      scrollToSection('menu');
+      return false;
+    }
+    function focusMenuSearch() {
+      closeMega();
+      scrollToSection('menu');
+      setTimeout(() => { const s = $('#menu-search'); if (s) s.focus({ preventScroll: true }); }, 500);
+    }
+
+    /* ---------------- La carte ---------------- */
+    let currentCategory = 'all';
+
+    function setMenuCategory(cat) {
+      currentCategory = cat || 'all';
+      renderMenuFilters();
+      renderMenu();
+    }
+    function filterMenuItems() { renderMenu(); }
+
+    function renderMenuFilters() {
+      const box = $('#menu-filters');
+      if (!box) return;
+      const counts = {};
+      MENU_DATABASE.forEach(i => { counts[i.category] = (counts[i.category] || 0) + 1; });
+      const cats = CATEGORY_ORDER.filter(c => counts[c]).concat(Object.keys(counts).filter(c => !CATEGORY_ORDER.includes(c)));
+      if (currentCategory !== 'all' && !counts[currentCategory]) currentCategory = 'all';
+      const pill = (key, label, count) => {
+        const active = key === currentCategory;
+        return '<button type="button" data-filter="' + esc(key) + '" aria-pressed="' + active + '" class="shrink-0 h-10 px-4 rounded-full text-sm font-semibold border transition whitespace-nowrap ' +
+          (active ? 'bg-brand-green border-brand-green text-white shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:border-brand-green/50 hover:text-brand-green') + '">' +
+          esc(label) + ' <span class="' + (active ? 'text-white/70' : 'text-gray-400') + ' font-medium">' + count + '</span></button>';
+      };
+      box.innerHTML = pill('all', 'Tous les plats', MENU_DATABASE.length) + cats.map(c => pill(c, catLabel(c), counts[c])).join('');
+      const active = box.querySelector('[aria-pressed="true"]');
+      if (active && box.scrollWidth > box.clientWidth) {
+        box.scrollTo({ left: active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
+      }
+    }
+
+    function menuCardHTML(item) {
+      const vegan = item.diet === 'vegetalien';
+      const ings = Array.isArray(item.ingredients) ? item.ingredients : [];
+      const id = esc(item.id);
+      return '' +
+        '<article class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex sm:flex-col">' +
+          '<button type="button" data-open-item="' + id + '" class="relative shrink-0 w-28 min-[400px]:w-32 sm:w-full self-stretch sm:self-auto sm:aspect-[4/3] overflow-hidden bg-gray-100" aria-label="Voir le détail : ' + esc(item.name) + '">' +
+            '<img src="' + esc(item.image) + '" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">' +
+            '<span class="hidden sm:inline-flex absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold text-white shadow-sm ' + (vegan ? 'bg-emerald-600' : 'bg-lime-700') + '">' + (vegan ? '100 % végétalien' : 'Végétarien') + '</span>' +
+            (item.isPopular ? '<span class="absolute top-2 left-2 sm:top-3 sm:left-auto sm:right-3 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-lime text-brand-dark shadow-sm"><i class="fa-solid fa-star text-[8px] mr-0.5"></i> Favori</span>' : '') +
+          '</button>' +
+          '<div class="flex-1 min-w-0 p-3.5 sm:p-5 flex flex-col">' +
+            '<span class="sm:hidden inline-flex items-center gap-1.5 text-[11px] font-semibold ' + (vegan ? 'text-emerald-700' : 'text-lime-700') + '"><span class="w-1.5 h-1.5 rounded-full ' + (vegan ? 'bg-emerald-600' : 'bg-lime-700') + '"></span>' + (vegan ? '100 % végétalien' : 'Végétarien') + '</span>' +
+            '<h3 class="mt-0.5 sm:mt-0 font-bold text-[15px] sm:text-base text-brand-dark leading-snug group-hover:text-brand-green transition-colors"><button type="button" data-open-item="' + id + '" class="text-left">' + esc(item.name) + '</button></h3>' +
+            '<p class="text-[13px] text-gray-500 mt-1 sm:mt-2 line-clamp-2 leading-relaxed">' + esc(item.description) + '</p>' +
+            '<div class="hidden sm:flex flex-wrap gap-1 mt-3">' +
+              ings.slice(0, 3).map(ing => '<span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 text-[11px] font-medium">' + esc(ing) + '</span>').join('') +
+              (ings.length > 3 ? '<span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-500 text-[11px] font-medium">+' + (ings.length - 3) + '</span>' : '') +
+            '</div>' +
+            '<div class="mt-auto pt-3 sm:pt-4">' +
+              '<button type="button" data-open-item="' + id + '" class="w-full h-9 sm:h-10 px-3 rounded-xl bg-brand-lightgreen text-brand-green group-hover:bg-brand-green group-hover:text-white hover:bg-brand-green hover:text-white transition font-bold text-xs sm:text-sm flex items-center justify-center gap-2">' +
+                '<i class="fa-solid fa-cart-plus text-xs"></i><span>Voir et commander</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    function renderMenu() {
+      const grid = $('#menu-grid');
+      if (!grid) return;
+      const raw = ($('#menu-search') || {}).value || '';
+      const q = norm(raw.trim());
+      let items = MENU_DATABASE;
+      if (currentCategory !== 'all') items = items.filter(i => i.category === currentCategory);
+      if (q) items = items.filter(i => norm(i.name + ' ' + i.description + ' ' + (i.ingredients || []).join(' ')).includes(q));
+
+      const info = $('#menu-results');
+      if (info) {
+        const n = items.length;
+        const plats = n + (n > 1 ? ' plats' : ' plat');
+        info.textContent = q
+          ? plats + ' pour « ' + raw.trim() + ' »' + (currentCategory !== 'all' ? ' dans ' + catLabel(currentCategory) : '')
+          : plats + ' · ' + (currentCategory === 'all' ? 'toute la carte' : catLabel(currentCategory));
+      }
+
+      if (!items.length) {
+        grid.innerHTML =
+          '<div class="col-span-full py-12 text-center text-gray-500">' +
+            '<i class="fa-regular fa-face-meh text-3xl mb-3 text-gray-400"></i>' +
+            '<p class="text-sm">Aucun plat ne correspond à votre recherche.</p>' +
+            '<button type="button" data-reset-menu class="mt-4 h-10 px-5 rounded-xl bg-white border border-gray-300 text-sm font-bold text-brand-dark hover:border-brand-green hover:text-brand-green transition">Afficher toute la carte</button>' +
+          '</div>';
+        return;
+      }
+      grid.innerHTML = items.map(menuCardHTML).join('');
+    }
+
+    function renderGrocery() {
+      const grid = $('#grocery-grid');
+      if (!grid) return;
+      grid.innerHTML = GROCERY_DATABASE.map(item => {
+        const id = esc(item.id);
+        return '' +
+          '<article class="group p-5 sm:p-6 rounded-2xl bg-brand-cream border border-gray-200/80 hover:shadow-xl hover:border-brand-green/30 transition-all duration-300 flex flex-col">' +
+            '<div class="flex items-center justify-between gap-3 mb-3">' +
+              '<span class="w-12 h-12 rounded-xl bg-brand-lightgreen text-brand-green flex items-center justify-center text-xl group-hover:bg-brand-green group-hover:text-white transition-colors"><i class="fa-solid ' + esc(item.icon || 'fa-seedling') + '"></i></span>' +
+              '<span class="px-2.5 py-1 rounded-full bg-white text-gray-700 text-[11px] font-bold border border-gray-200">' + esc(item.packaging) + '</span>' +
+            '</div>' +
+            '<h3 class="font-bold text-base text-brand-dark group-hover:text-brand-green transition-colors"><button type="button" data-open-grocery="' + id + '" class="text-left">' + esc(item.name) + '</button></h3>' +
+            '<p class="mt-1 text-sm text-gray-600 leading-relaxed">' + esc(item.description) + '</p>' +
+            '<p class="mt-2 text-xs font-semibold text-emerald-700">Origine Togo · Fabrication Bazar Végétarien</p>' +
+            '<div class="mt-auto pt-4">' +
+              '<button type="button" data-open-grocery="' + id + '" class="w-full h-10 px-4 rounded-xl bg-white hover:bg-brand-green text-brand-green hover:text-white border border-brand-green transition font-bold text-sm flex items-center justify-center gap-2">' +
+                '<i class="fa-solid fa-basket-shopping text-xs"></i><span>Voir et commander</span>' +
+              '</button>' +
+            '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    /* ---------------- Fiche détaillée ---------------- */
+    let currentDetailItem = null;
+    let currentDetailQty = 1;
+
+    function openItemDetail(id, type) {
+      type = type || 'menu';
+      let item = type === 'menu' ? findMenuItem(id) : findGroceryItem(id);
+      if (!item && type === 'menu') {
+        const s = HERO_SHOWCASE_DISHES.find(h => String(h.menuId) === String(id));
+        if (s) item = { id: s.menuId, name: s.name, category: s.category, description: s.desc, priceFcfa: s.price, diet: 'vegetalien', ingredients: ['Ingrédients 100 % naturels', 'Épices douces du terroir'], image: s.image };
+      }
+      if (!item) return;
+      showItemDetail(item, type);
+    }
+
+    function showItemDetail(item, type) {
+      currentDetailItem = Object.assign({}, item, { itemType: type });
+      currentDetailQty = 1;
+
+      const img = $('#detail-modal-img'), iconBox = $('#detail-modal-iconbox');
+      const diet = $('#detail-modal-diet-badge'), cat = $('#detail-modal-cat-badge');
+      const ingBox = $('#detail-modal-ingredients-container');
+
+      if (type === 'menu') {
+        img.src = item.image || 'src/public/hero_skewers_grill.jpg';
+        img.alt = item.name;
+        img.classList.remove('hidden');
+        iconBox.classList.add('hidden'); iconBox.classList.remove('flex');
+        const vegan = item.diet === 'vegetalien';
+        diet.textContent = vegan ? '100 % végétalien' : 'Végétarien';
+        diet.className = 'absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-bold text-white shadow-md ' + (vegan ? 'bg-emerald-600' : 'bg-lime-700');
+        diet.classList.remove('hidden');
+        cat.textContent = catLabel(item.category);
+        $('#detail-modal-subtitle').textContent = 'Bazar Végétarien · Fait maison à Lomé';
+        const ings = Array.isArray(item.ingredients) ? item.ingredients : [];
+        ingBox.classList.toggle('hidden', !ings.length);
+        $('#detail-modal-ingredients').innerHTML = ings.map(i => '<span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-medium border border-gray-200/60">' + esc(i) + '</span>').join('');
+      } else {
+        img.classList.add('hidden');
+        iconBox.classList.remove('hidden'); iconBox.classList.add('flex');
+        $('#detail-modal-icon').className = 'fa-solid ' + (item.icon || 'fa-seedling');
+        diet.classList.add('hidden');
+        cat.textContent = item.packaging || 'Supérette';
+        $('#detail-modal-subtitle').textContent = 'Supérette Bazar Végétarien · Origine Togo';
+        ingBox.classList.add('hidden');
+      }
+
+      $('#detail-modal-title').textContent = item.name;
+      $('#detail-modal-desc').textContent = item.description || '';
+      $('#detail-modal-price').textContent = fcfa(item.priceFcfa);
+      $('#detail-modal-qty').textContent = '1';
+      $('#detail-modal-instructions').value = '';
+      updateDetailModalTotals();
+      openLayer('item-detail-modal');
+    }
+
+    function changeDetailQty(delta) {
+      currentDetailQty = Math.min(99, Math.max(1, currentDetailQty + delta));
+      $('#detail-modal-qty').textContent = currentDetailQty;
+      updateDetailModalTotals();
+    }
+    function updateDetailModalTotals() {
+      if (!currentDetailItem) return;
+      const total = fcfa(currentDetailItem.priceFcfa * currentDetailQty);
+      $('#detail-modal-subtotal').textContent = total;
+      $('#detail-modal-btn-total').textContent = total;
+    }
+    function closeItemDetailModal() { closeLayer('item-detail-modal'); }
+
+    function confirmAddToCartFromDetailModal() {
+      if (!currentDetailItem) return;
+      const note = $('#detail-modal-instructions').value.trim();
+      const id = String(currentDetailItem.id);
+      const existing = cart.find(i => i.id === id && (i.note || '') === note);
+      if (existing) existing.qty += currentDetailQty;
+      else cart.push({ id: id, name: currentDetailItem.name, price: Number(currentDetailItem.priceFcfa) || 0, qty: currentDetailQty, note: note });
+      updateCartUI();
+      const prefix = currentDetailQty > 1 ? currentDetailQty + ' × ' : '';
+      showToast(prefix + '« ' + currentDetailItem.name + ' » ajouté au panier');
+      closeItemDetailModal();
+    }
+
+    /* ---------------- Panier ---------------- */
+    const CART_KEY = 'bazar2rbv_cart_v1';
+    let cart = (function () {
+      try {
+        const c = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+        return Array.isArray(c) ? c.filter(i => i && i.id && i.qty > 0) : [];
+      } catch (e) { return []; }
+    })();
+    const lineKey = i => i.id + '|' + (i.note || '');
+
+    function updateCartQty(key, delta) {
+      const item = cart.find(i => lineKey(i) === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i !== item);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* stockage indisponible */ }
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      $$('.cart-count').forEach(el => { el.textContent = count > 99 ? '99+' : count; el.classList.toggle('hidden', count === 0); });
+
+      const box = $('#cart-items'), footer = $('#cart-footer');
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      $('#cart-total-price').textContent = fcfa(total);
+      footer.classList.toggle('hidden', cart.length === 0);
+
+      if (!cart.length) {
+        box.innerHTML =
+          '<div class="h-full flex flex-col items-center justify-center text-center text-gray-400 py-16">' +
+            '<i class="fa-solid fa-basket-shopping text-4xl mb-3 text-gray-300"></i>' +
+            '<p class="text-sm text-gray-500">Votre panier est vide.</p>' +
+            '<p class="text-xs mt-1">Choisissez vos plats préférés sur notre carte.</p>' +
+            '<a href="#menu" data-close-layer class="mt-5 h-10 px-5 rounded-xl bg-brand-green text-white text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-utensils"></i>Voir la carte</a>' +
+          '</div>';
+        return;
+      }
+      box.innerHTML = cart.map(item => {
+        const key = esc(lineKey(item));
+        return '' +
+          '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-brand-cream border border-gray-100">' +
+            '<div class="flex-1 min-w-0">' +
+              '<h3 class="font-bold text-sm text-brand-dark leading-tight">' + esc(item.name) + '</h3>' +
+              '<span class="text-xs text-gray-500">' + fcfa(item.price) + ' · <strong class="text-brand-green">' + fcfa(item.price * item.qty) + '</strong></span>' +
+              (item.note ? '<div class="text-xs text-brand-leaf font-semibold mt-0.5">Consigne : ' + esc(item.note) + '</div>' : '') +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-cart-key="' + key + '" data-delta="-1" class="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 flex items-center justify-center font-bold hover:bg-gray-100" aria-label="Retirer un exemplaire">' + (item.qty === 1 ? '<i class="fa-regular fa-trash-can text-xs"></i>' : '−') + '</button>' +
+              '<span class="text-sm font-bold w-5 text-center">' + item.qty + '</span>' +
+              '<button type="button" data-cart-key="' + key + '" data-delta="1" class="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 flex items-center justify-center font-bold hover:bg-gray-100" aria-label="Ajouter un exemplaire">+</button>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    function openCart() { updateCartUI(); openLayer('cart-drawer'); }
+    function toggleCartDrawer() { const d = $('#cart-drawer'); if (openLayers.includes(d)) closeLayer(d); else openCart(); }
+
+    function checkoutViaWhatsApp() {
+      if (!cart.length) { showToast('Votre panier est vide.', 'fa-circle-info'); return; }
+      const place = $('#delivery-location').value.trim() || 'À préciser';
+      const now = new Date();
+      let total = 0;
+      let text = '*NOUVELLE COMMANDE – BAZAR VÉGÉTARIEN*\n';
+      text += 'Date : ' + now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '\n';
+      text += 'Lieu de livraison : ' + place + '\n\n*DÉTAIL DES ARTICLES :*\n';
+      cart.forEach((item, i) => {
+        const line = item.price * item.qty;
+        total += line;
+        text += (i + 1) + '. ' + item.name + ' × ' + item.qty + ' = ' + fcfa(line) + (item.note ? ' (' + item.note + ')' : '') + '\n';
+      });
+      text += '\n*TOTAL : ' + fcfa(total) + '*\n\nMerci de me confirmer la préparation et le délai de livraison.';
+      openWhatsApp(text);
+    }
+
+    /* ---------------- Devis traiteur ---------------- */
+    function updateGuestCount(val) {
+      $('#guests-val').textContent = val + ' personnes';
+      calculateQuoteEstimation();
+    }
+    function quoteDiscount(guests) { return guests >= 300 ? 0.85 : (guests >= 150 ? 0.90 : 1); }
+    function calculateQuoteEstimation() {
+      const guests = parseInt($('#quote-guests').value, 10) || 0;
+      let perPerson = 0;
+      if ($('#opt-buffet').checked) perPerson += 2000;
+      if ($('#opt-brochettes').checked) perPerson += 1000;
+      if ($('#opt-boissons').checked) perPerson += 500;
+      if (!perPerson) perPerson = 1000; // forfait minimum
+      const discount = quoteDiscount(guests);
+      const total = Math.round(guests * perPerson * discount);
+      $('#estimated-total').textContent = fcfa(total);
+      $('#estimated-per-guest').textContent = 'Soit environ ' + fcfa(Math.round(total / Math.max(guests, 1))) + ' par invité' +
+        (discount < 1 ? ' (remise de ' + Math.round((1 - discount) * 100) + ' % incluse)' : '');
+    }
+    function handleQuoteSubmit(e) {
+      e.preventDefault();
+      const name = $('#quote-name').value.trim();
+      const phone = $('#quote-phone').value.trim();
+      const err = $('#quote-error');
+      if (name.length < 2 || phone.replace(/\D/g, '').length < 8) {
+        err.textContent = 'Indiquez votre nom et un numéro WhatsApp valide pour recevoir la proposition.';
+        err.classList.remove('hidden');
+        (name.length < 2 ? $('#quote-name') : $('#quote-phone')).focus();
+        return;
+      }
+      err.classList.add('hidden');
+      const sel = $('#quote-event');
+      const options = [['opt-buffet', 'Buffet végétal chaud'], ['opt-brochettes', 'Bar à brochettes live'], ['opt-boissons', 'Cocktail jus et dégué']]
+        .filter(o => $('#' + o[0]).checked).map(o => o[1]);
+      const msg = '*DEMANDE DE DEVIS TRAITEUR*\n' +
+        'Client ou organisation : ' + name + '\n' +
+        'Téléphone : ' + phone + '\n' +
+        'Événement : ' + sel.options[sel.selectedIndex].text + '\n' +
+        "Nombre d'invités : " + $('#quote-guests').value + ' personnes\n' +
+        'Prestations : ' + (options.join(', ') || 'à définir') + '\n' +
+        'Budget indicatif : ' + $('#estimated-total').textContent + '\n\n' +
+        'Merci de me faire parvenir une offre personnalisée.';
+      openWhatsApp(msg);
+    }
+
+    /* ---------------- Réservation ---------------- */
+    const RES_SLOTS = [
+      { label: 'Midi', times: ['12:00', '12:30', '13:00', '13:30', '14:00', '14:30'] },
+      { label: 'Soir', times: ['19:00', '19:30', '20:00', '20:30', '21:00', '21:30'] }
+    ];
+    const resState = { type: 'table', loc: LOCATIONS[0].key, date: '', time: '12:30', guests: 2 };
+    const sectionRes = { type: 'table', loc: LOCATIONS[0].key };
+    const isoDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const longDate = iso => new Date(iso + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    function openReservationModal(opts) {
+      opts = (opts && typeof opts === 'object' && !(opts instanceof Event)) ? opts : {};
+      if (opts.loc) resState.loc = opts.loc;
+      if (opts.type) resState.type = opts.type;
+      const today = isoDay(new Date());
+      if (!resState.date || resState.date < today) resState.date = today;
+      // Plus aucun créneau aujourd'hui (soirée avancée) : on propose directement demain
+      if (resState.date === today && RES_SLOTS.every(g => g.times.every(slotIsPast))) {
+        const d = new Date(); d.setDate(d.getDate() + 1);
+        resState.date = isoDay(d);
+      }
+      $('#res-popup-body').classList.remove('hidden');
+      $('#res-popup-success').classList.add('hidden');
+      $('#res-error').classList.add('hidden');
+      renderResType(); renderResLocations(); renderResDates(); renderResTimes(); renderResGuests();
+      openLayer('res-popup-modal');
+      const body = $('#res-popup-body'); if (body) body.scrollTop = 0;
+    }
+    function closeReservationModal() { closeLayer('res-popup-modal'); }
+    function openReservationFromSection() { openReservationModal({ loc: sectionRes.loc, type: sectionRes.type }); }
+
+    function segClass(active) {
+      return 'h-10 px-5 rounded-full text-sm font-bold transition ' + (active ? 'bg-[#F5EFE6] text-gray-950 shadow-sm' : 'text-white/70 hover:text-white');
+    }
+    function renderResType() {
+      $('#res-type-table').className = segClass(resState.type === 'table');
+      $('#res-type-event').className = segClass(resState.type !== 'table');
+      $('#res-type-table').setAttribute('aria-pressed', resState.type === 'table');
+      $('#res-type-event').setAttribute('aria-pressed', resState.type !== 'table');
+    }
+    function selectResType(type) {
+      resState.type = type === 'evenement' ? 'evenement' : 'table';
+      if (resState.type === 'table' && resState.guests > 30) resState.guests = 30;
+      renderResType(); renderResGuests();
+    }
+
+    function renderResLocations() {
+      $('#res-locations-bar').innerHTML = LOCATIONS.map(l => {
+        const active = l.key === resState.loc;
+        return '<button type="button" data-res-loc="' + esc(l.key) + '" aria-pressed="' + active + '" class="h-10 px-4 rounded-full text-sm transition border ' +
+          (active ? 'bg-brand-lime border-brand-lime text-brand-dark font-bold shadow-md' : 'bg-[#142c22] border-white/10 text-white/75 hover:text-white font-semibold') + '">' +
+          esc(l.label) + (l.badge === 'Siège' ? ' <span class="opacity-70 font-normal">(siège)</span>' : '') + '</button>';
+      }).join('');
+    }
+    function selectResLocation(key) { resState.loc = key; renderResLocations(); }
+
+    function renderResDates() {
+      const days = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'];
+      const today = new Date();
+      let html = '';
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+        const iso = isoDay(d);
+        const label = i === 0 ? 'AUJ.' : (i === 1 ? 'DEM.' : days[d.getDay()]);
+        const active = iso === resState.date;
+        html += '<button type="button" data-res-date="' + iso + '" aria-pressed="' + active + '" aria-label="' + esc(longDate(iso)) + '" class="shrink-0 flex flex-col items-center justify-center w-14 sm:w-16 py-2.5 rounded-2xl border transition ' +
+          (active ? 'bg-brand-lime text-brand-dark border-brand-lime shadow-md' : 'bg-[#142c22] border-white/10 text-white/80 hover:border-white/30') + '">' +
+          '<span class="text-[10px] uppercase tracking-wider font-semibold">' + label + '</span>' +
+          '<span class="text-base sm:text-lg font-black mt-0.5">' + d.getDate() + '</span></button>';
+      }
+      const box = $('#res-popup-dates-container');
+      box.innerHTML = html;
+      $('#res-selected-date-label').textContent = longDate(resState.date);
+      const active = box.querySelector('[aria-pressed="true"]');
+      if (active) box.scrollLeft = Math.max(0, active.offsetLeft - 20);
+    }
+    function selectResDate(iso) { resState.date = iso; renderResDates(); renderResTimes(); }
+
+    function slotIsPast(time) {
+      if (resState.date !== isoDay(new Date())) return false;
+      const parts = time.split(':').map(Number);
+      const slot = new Date(); slot.setHours(parts[0], parts[1], 0, 0);
+      return slot.getTime() - Date.now() < 30 * 60 * 1000; // 30 min de préparation
+    }
+    function renderResTimes() {
+      const all = RES_SLOTS.reduce((a, g) => a.concat(g.times), []);
+      const available = all.filter(t => !slotIsPast(t));
+      if (!available.includes(resState.time)) resState.time = available[0] || '';
+      $('#res-times-container').innerHTML = RES_SLOTS.map(group =>
+        '<div><span class="text-xs font-medium text-white/60 block mb-1.5">' + group.label + '</span><div class="flex flex-wrap gap-1.5">' +
+        group.times.map(t => {
+          const past = slotIsPast(t), active = t === resState.time;
+          return '<button type="button" data-res-time="' + t + '"' + (past ? ' disabled' : '') + ' aria-pressed="' + active + '" class="h-10 px-3.5 rounded-xl border text-sm transition ' +
+            (active ? 'bg-brand-lime border-brand-lime text-brand-dark font-bold shadow-md' : 'bg-[#142c22] border-white/10 text-white/80 font-medium hover:bg-white/10') +
+            ' disabled:opacity-30 disabled:line-through disabled:cursor-not-allowed disabled:hover:bg-[#142c22]">' + t + '</button>';
+        }).join('') + '</div></div>'
+      ).join('');
+      $('#res-selected-time-label').textContent = resState.time || '—';
+      const note = $('#res-time-note');
+      note.classList.toggle('hidden', available.length > 0);
+      note.textContent = available.length ? '' : "Plus de créneau disponible aujourd'hui : choisissez une autre date.";
+    }
+    function selectResTime(time) { resState.time = time; renderResTimes(); }
+
+    function renderResGuests() {
+      $('#res-guests-counter-label').textContent = resState.guests + (resState.guests > 1 ? ' pers.' : ' pers.');
+    }
+    function changeResGuests(delta) {
+      const max = resState.type === 'table' ? 30 : 500;
+      const step = resState.guests >= 20 && !(delta < 0 && resState.guests <= 20) ? 5 : 1;
+      resState.guests = Math.min(max, Math.max(1, resState.guests + delta * step));
+      renderResGuests();
+    }
+
+    async function submitModalReservation() {
+      const nameEl = $('#res-modal-name'), phoneEl = $('#res-modal-phone');
+      const name = nameEl.value.trim(), phone = phoneEl.value.trim(), notes = $('#res-modal-notes').value.trim();
+      const err = $('#res-error');
+      const fail = (msg, el) => { err.textContent = msg; err.classList.remove('hidden'); if (el) el.focus(); };
+      if (!resState.time) return fail('Choisissez une heure ou une autre date.');
+      if (name.length < 2) return fail('Indiquez votre nom pour la réservation.', nameEl);
+      if (phone.replace(/\D/g, '').length < 8) return fail('Indiquez un numéro de téléphone ou WhatsApp valide.', phoneEl);
+      err.classList.add('hidden');
+
+      const payload = {
+        clientName: name, clientPhone: phone,
+        reservationDate: resState.date, reservationTime: resState.time,
+        guestsCount: resState.guests, seatingArea: resState.loc,
+        occasion: resState.type === 'table' ? 'repas_classique' : 'evenement_groupe',
+        dietaryNotes: notes
+      };
+      const btn = $('#res-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Envoi en cours…';
+
+      let saved = null;
+      if (window.BAZAR_API) {
+        try {
+          const r = await fetch('/api/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const d = await r.json();
+          if (d && d.success && d.data) saved = d.data;
+        } catch (e) { console.warn('[Bazar] Réservation non enregistrée sur le serveur', e); }
+      }
+      btn.disabled = false;
+      btn.textContent = 'Confirmer la réservation';
+      showModalReservationSuccess(Object.assign({}, payload, saved || {}), !!saved);
+    }
+
+    function showModalReservationSuccess(data, recorded) {
+      $('#res-popup-body').classList.add('hidden');
+      const view = $('#res-popup-success');
+      view.classList.remove('hidden');
+      view.scrollTop = 0;
+
+      const ref = data.id ? String(data.id).slice(-6).toUpperCase() : ('BV-' + Math.floor(1000 + Math.random() * 9000));
+      const when = longDate(data.reservationDate) + ' à ' + data.reservationTime;
+      const isEvent = data.occasion === 'evenement_groupe';
+      $('#res-success-ref').textContent = ref;
+      $('#res-success-datetime').textContent = when;
+      $('#res-success-guests').textContent = data.guestsCount + (data.guestsCount > 1 ? ' personnes' : ' personne');
+      $('#res-success-loc').textContent = locLabel(data.seatingArea);
+
+      $('#res-success-kicker').textContent = recorded ? 'Merci ' + data.clientName.split(' ')[0] + ' !' : 'Dernière étape';
+      $('#res-success-title').textContent = recorded ? 'Demande enregistrée' : 'Envoyez votre demande';
+      $('#res-success-greeting').textContent = recorded
+        ? 'Le restaurant a bien reçu votre demande et vous confirme la table rapidement. Vous pouvez aussi la retrouver sur WhatsApp.'
+        : 'Touchez le bouton ci-dessous : votre demande part sur WhatsApp et le restaurant vous confirme la table.';
+      $('#res-success-wa-label').textContent = recorded ? 'Recevoir la confirmation sur WhatsApp' : 'Envoyer ma réservation sur WhatsApp';
+
+      const waText = 'Bonjour Bazar Végétarien, je souhaite réserver ' + (isEvent ? 'pour un événement' : 'une table') + ' :\n' +
+        '- Référence : ' + ref + '\n' +
+        '- Nom : ' + data.clientName + '\n' +
+        '- Téléphone : ' + data.clientPhone + '\n' +
+        '- Date : ' + when + '\n' +
+        '- Convives : ' + data.guestsCount + '\n' +
+        '- Restaurant : ' + locLabel(data.seatingArea) +
+        (data.dietaryNotes ? '\n- Précisions : ' + data.dietaryNotes : '');
+      $('#res-success-wa-btn').href = waLink(waText);
+    }
+
+    function renderSectionReservation() {
+      const box = $('#section-locations');
+      if (box) {
+        box.innerHTML = LOCATIONS.map(l => {
+          const active = l.key === sectionRes.loc;
+          return '<button type="button" data-section-loc="' + esc(l.key) + '" aria-pressed="' + active + '" class="text-left p-4 rounded-2xl border transition ' +
+            (active ? 'bg-brand-lime/10 border-brand-lime ring-1 ring-brand-lime' : 'bg-[#142c22] border-white/10 hover:border-white/30') + '">' +
+            '<span class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-white">' + esc(l.label) + '</span>' +
+            '<i class="fa-solid ' + (active ? 'fa-circle-check text-brand-lime' : 'fa-circle text-white/15') + '"></i></span>' +
+            '<span class="block text-[11px] font-semibold text-brand-lime/90 mt-1">' + esc(l.badge) + '</span>' +
+            '<span class="block text-xs text-white/55 mt-1">' + esc(l.hours) + '</span></button>';
+        }).join('');
+      }
+      $$('[data-section-type]').forEach(b => {
+        const active = b.dataset.sectionType === sectionRes.type;
+        b.className = segClass(active);
+        b.setAttribute('aria-pressed', active);
+      });
+    }
+
+    /* ---------------- Sélection du chef ---------------- */
+    let currentHeroDishIndex = 0;
+    const heroLiked = {};
+    let rouletteTimer = null;
+
+    function heroDish(i) {
+      const s = HERO_SHOWCASE_DISHES[i];
+      const m = findMenuItem(s.menuId);
+      return Object.assign({}, s, m ? { name: m.name, price: m.priceFcfa } : {});
+    }
+
+    function switchHeroDish(index) {
+      if (index < 0 || index >= HERO_SHOWCASE_DISHES.length) return;
+      currentHeroDishIndex = index;
+      const d = heroDish(index);
+      HERO_SHOWCASE_DISHES.forEach((_, i) => {
+        const tab = $('#hero-tab-' + i);
+        if (!tab) return;
+        const active = i === index;
+        tab.className = 'h-11 px-3 rounded-xl text-sm font-bold border transition flex items-center justify-center gap-2 ' +
+          (active ? 'bg-brand-lime border-brand-lime text-brand-dark shadow-md' : 'bg-white/10 border-white/10 text-white/80 hover:bg-white/20');
+        tab.setAttribute('aria-selected', active);
+      });
+      const img = $('#hero-dish-image');
+      if (img && img.getAttribute('src') !== d.image) {
+        img.style.opacity = '0.3';
+        setTimeout(() => { img.src = d.image; img.alt = d.name; img.style.opacity = '1'; }, 120);
+      }
+      $('#hero-dish-tag').textContent = d.tag;
+      $('#hero-dish-prep').textContent = d.prep;
+      $('#hero-dish-name').textContent = d.name;
+      $('#hero-dish-desc').textContent = d.desc;
+      renderHeroLike();
+    }
+
+    function renderHeroLike() {
+      const d = HERO_SHOWCASE_DISHES[currentHeroDishIndex];
+      const liked = !!heroLiked[currentHeroDishIndex];
+      $('#hero-like-count').textContent = (d.likes || 800) + (liked ? 1 : 0);
+      $('#hero-heart-icon').className = (liked ? 'fa-solid' : 'fa-regular') + ' fa-heart text-rose-400';
+      $('#hero-like-btn').setAttribute('aria-pressed', liked);
+    }
+    function toggleHeroLike() {
+      heroLiked[currentHeroDishIndex] = !heroLiked[currentHeroDishIndex];
+      renderHeroLike();
+      if (heroLiked[currentHeroDishIndex]) showToast('Merci ! Vous aimez « ' + heroDish(currentHeroDishIndex).name + ' »', 'fa-heart');
+    }
+
+    function playChefRoulette() {
+      if (rouletteTimer) return;
+      let spins = 0;
+      const card = $('#hero-interactive-card');
+      card.classList.add('ring-4', 'ring-brand-lime/50');
+      rouletteTimer = setInterval(() => {
+        let next = Math.floor(Math.random() * HERO_SHOWCASE_DISHES.length);
+        if (next === currentHeroDishIndex) next = (next + 1) % HERO_SHOWCASE_DISHES.length;
+        switchHeroDish(next);
+        if (++spins >= 8) {
+          clearInterval(rouletteTimer);
+          rouletteTimer = null;
+          setTimeout(() => card.classList.remove('ring-4', 'ring-brand-lime/50'), 600);
+          showToast('Le chef a choisi pour vous : « ' + heroDish(currentHeroDishIndex).name + ' »', 'fa-dice');
+        }
+      }, 130);
+    }
+
+    function openCurrentHeroDishDetail() { openItemDetail(HERO_SHOWCASE_DISHES[currentHeroDishIndex].menuId, 'menu'); }
+    function orderHeroDishViaWhatsApp() {
+      openWhatsApp('Bonjour Bazar Végétarien, je souhaite commander : ' + heroDish(currentHeroDishIndex).name + ". Est-ce disponible aujourd'hui ?");
+    }
+
+    /* ---------------- Événements globaux ---------------- */
+    document.addEventListener('click', function (e) {
+      const t = e.target;
+      const closer = t.closest('[data-close-layer]');
+      if (closer) { const layer = closer.closest('.layer'); if (layer) closeLayer(layer); }
+
+      const cat = t.closest('[data-menu-cat]');
+      if (cat) setMenuCategory(cat.dataset.menuCat);
+
+      const filter = t.closest('[data-filter]');
+      if (filter) setMenuCategory(filter.dataset.filter);
+
+      if (t.closest('[data-reset-menu]')) { $('#menu-search').value = ''; setMenuCategory('all'); }
+
+      const openItem = t.closest('[data-open-item]');
+      if (openItem) openItemDetail(openItem.dataset.openItem, 'menu');
+      const openGrocery = t.closest('[data-open-grocery]');
+      if (openGrocery) openItemDetail(openGrocery.dataset.openGrocery, 'grocery');
+
+      const cartBtn = t.closest('[data-cart-key]');
+      if (cartBtn) updateCartQty(cartBtn.dataset.cartKey, parseInt(cartBtn.dataset.delta, 10));
+
+      const resLoc = t.closest('[data-res-loc]');
+      if (resLoc) selectResLocation(resLoc.dataset.resLoc);
+      const resDate = t.closest('[data-res-date]');
+      if (resDate) selectResDate(resDate.dataset.resDate);
+      const resTime = t.closest('[data-res-time]');
+      if (resTime && !resTime.disabled) selectResTime(resTime.dataset.resTime);
+
+      const secLoc = t.closest('[data-section-loc]');
+      if (secLoc) { sectionRes.loc = secLoc.dataset.sectionLoc; renderSectionReservation(); }
+      const secType = t.closest('[data-section-type]');
+      if (secType) { sectionRes.type = secType.dataset.sectionType; renderSectionReservation(); }
+
+      const heroTab = t.closest('[data-hero-tab]');
+      if (heroTab) switchHeroDish(parseInt(heroTab.dataset.heroTab, 10));
+
+      // Menu des rubriques : fermeture au clic sur un lien ou en dehors
+      const mega = $('#mega-menu');
+      if (mega && mega.classList.contains('is-open')) {
+        if (mega.contains(t) ? t.closest('a, button[onclick]') : !t.closest('#btn-main-menu')) closeMega();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (openLayers.length) closeLayer(openLayers[openLayers.length - 1]);
+        else closeMega();
+        return;
+      }
+      if (e.key === 'Tab' && openLayers.length) {
+        const layer = openLayers[openLayers.length - 1];
+        const items = $$(FOCUSABLE, layer).filter(el => el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    /* ---------------- Démarrage ---------------- */
+    (function init() {
+      const btn = $('#btn-main-menu'), mega = $('#mega-menu');
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!mega.classList.contains('is-open')) openMega();
+        else if (Date.now() - megaOpenedAt > 400) closeMega();
+      });
+      if (canHover) {
+        btn.addEventListener('mouseenter', openMega);
+        btn.addEventListener('mouseleave', scheduleMegaClose);
+        mega.addEventListener('mouseenter', () => clearTimeout(megaTimer));
+        mega.addEventListener('mouseleave', scheduleMegaClose);
+      }
+
+      $('#menu-search').addEventListener('input', renderMenu);
+
+      const card = $('#hero-interactive-card');
+      if (canHover && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        card.addEventListener('mousemove', function (e) {
+          if (window.innerWidth < 768) return;
+          const r = card.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -8;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 8;
+          card.style.transform = 'perspective(1000px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+        });
+        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+      }
+
+      $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
+      if (location.pathname.indexOf('/projets/') === 0) $('#demo-ribbon').classList.remove('hidden');
+
+      renderMenuFilters();
+      renderMenu();
+      renderGrocery();
+      calculateQuoteEstimation();
+      renderSectionReservation();
+      switchHeroDish(0);
+      updateCartUI();
+    })();
+  </script>
+
+  <!-- ============================================================ -->
+  <!-- SYNCHRONISATION AVEC L'ESPACE D'ADMINISTRATION (API)          -->
+  <!-- Actif uniquement quand la page est servie par le serveur      -->
+  <!-- Bazar Végétarien (server.js) ; sinon, données intégrées.      -->
+  <!-- ============================================================ -->
+  <script id="live-data-sync">
+    (function () {
+      if (location.protocol === 'file:') return;
+
+      async function getJson(path) {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (!res.ok) throw new Error(path + ' : ' + res.status);
+        return res.json();
+      }
+
+      function validSocialUrl(url) {
+        try { const u = new URL(url); return /^https?:$/.test(u.protocol) && u.pathname.replace(/\/+$/, '').length > 1; }
+        catch (e) { return false; }
+      }
+
+      function applySettings(s) {
+        if (!s) return;
+        if (s.whatsappNumber) {
+          window.BAZAR_WA = String(s.whatsappNumber).replace(/[^0-9]/g, '');
+          document.querySelectorAll('a[href*="wa.me/"]').forEach(a => {
+            a.href = a.href.replace(/wa\.me\/[0-9]+/, 'wa.me/' + window.BAZAR_WA);
+          });
+        }
+        const social = { facebook: s.facebookUrl, instagram: s.instagramUrl, youtube: s.youtubeUrl };
+        Object.keys(social).forEach(key => {
+          if (!validSocialUrl(social[key])) return;
+          document.querySelectorAll('[data-social="' + key + '"]').forEach(a => {
+            a.href = social[key];
+            a.classList.remove('hidden');
+            a.classList.add('flex');
+          });
+        });
+        const old = document.getElementById('site-announcement');
+        if (old) old.remove();
+        if (s.announcementActive && s.announcementText) {
+          const bar = document.createElement('div');
+          bar.id = 'site-announcement';
+          bar.className = 'bg-brand-leaf text-white text-center text-xs sm:text-sm font-semibold px-4 py-2';
+          bar.textContent = s.announcementText;
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+      }
+
+      async function loadLiveData() {
+        try {
+          const health = await getJson('/api/health');
+          if (!health || !/bazar/i.test(health.service || '')) return;
+        } catch (e) {
+          return; // Page hébergée sans le serveur Bazar : données intégrées
+        }
+        window.BAZAR_API = true;
+        document.querySelectorAll('[data-admin-link]').forEach(a => a.classList.remove('hidden'));
+
+        try {
+          const [menu, grocery, settings] = await Promise.all([getJson('/api/menu'), getJson('/api/grocery'), getJson('/api/settings')]);
+          if (Array.isArray(menu.data)) {
+            const items = menu.data
+              .filter(i => i.isAvailable !== false)
+              .map(i => Object.assign({ description: '', ingredients: [], image: 'src/public/plat_signature.jpg' }, i));
+            MENU_DATABASE.splice(0, MENU_DATABASE.length, ...items);
+            renderMenuFilters();
+            renderMenu();
+            switchHeroDish(currentHeroDishIndex);
+          }
+          if (Array.isArray(grocery.data)) {
+            const items = grocery.data
+              .filter(g => g.inStock !== false)
+              .map(g => Object.assign({ description: '', packaging: '', icon: 'fa-seedling' }, g));
+            GROCERY_DATABASE.splice(0, GROCERY_DATABASE.length, ...items);
+            renderGrocery();
+          }
+          applySettings(settings.data);
+        } catch (err) {
+          console.warn('[Bazar] Serveur indisponible, données intégrées utilisées.', err);
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadLiveData);
+      else loadLiveData();
+    })();
+  </script>
+</body>
+</html>

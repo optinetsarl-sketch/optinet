@@ -1,3 +1,4 @@
+import os
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
@@ -214,3 +215,38 @@ class DonPaygateTests(TestCase):
         self.assertEqual(set(reponse.data), {"identifiant", "montant", "statut", "verifie"})
         self.assertEqual(reponse.data["statut"], "en_attente")
         self.assertEqual(self.client.get("/api/dons/paygate/INCONNU/").status_code, 404)
+
+
+DEMO_BAZAR = "projets/bazar-vegetarien"
+
+
+class DemosProjetsTests(TestCase):
+    """Démos des réalisations servies sous /projets/<nom>/ (dossier frontend/public/projets)."""
+
+    def test_bazar_vegetarien_dans_le_portfolio(self):
+        reponse = self.client.get("/api/portfolio/")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertIn("Bazar Végétarien", reponse.content.decode())
+
+    def demo_disponible(self):
+        from backend.urls import get_frontend_dist_path
+        if not os.path.isfile(get_frontend_dist_path(DEMO_BAZAR, "index.html")):
+            self.skipTest("frontend non construit (npm run build)")
+
+    def test_demo_servie_avec_ses_images(self):
+        self.demo_disponible()
+        reponse = self.client.get(f"/{DEMO_BAZAR}")
+        self.assertEqual(reponse.status_code, 301)
+        self.assertEqual(reponse["Location"], f"/{DEMO_BAZAR}/")
+
+        reponse = self.client.get(f"/{DEMO_BAZAR}/")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertIn(b"BAZAR", b"".join(reponse.streaming_content))
+        self.assertEqual(self.client.get(f"/{DEMO_BAZAR}/src/public/logo_bazar.png").status_code, 200)
+
+    def test_demo_ne_sort_pas_du_dossier_projets(self):
+        self.demo_disponible()
+        for url in (f"/{DEMO_BAZAR}/inexistant.html", "/projets/../index.html",
+                    f"/{DEMO_BAZAR}/../../index.html"):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
