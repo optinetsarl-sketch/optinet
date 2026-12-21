@@ -12,9 +12,9 @@ SEED_MEDIA = Path(__file__).resolve().parent.parent / "seed_media"
 CATEGORIE = "Développement Web et Plateformes"
 
 PROJET = {
-    "titre": "Restaurants Bazar Végétarien — Site Web et Commande en Ligne",
+    "titre": "Réseau des Restaurants Bazar Végétarien — Site Web et Commande en Ligne",
     "description": (
-        "Site web responsive des Restaurants Bazar Végétarien, cuisine 100 % végétale à Lomé : "
+        "Site web responsive du Réseau des Restaurants Bazar Végétarien, cuisine 100 % végétale à Lomé : "
         "carte interactive avec filtres et recherche, panier et commande via WhatsApp, "
         "réservation de table en ligne, simulateur de devis traiteur, supérette de produits "
         "locaux, localisation Google Maps et référencement local (Schema.org)."
