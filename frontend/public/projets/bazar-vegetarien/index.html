@@ -125,8 +125,13 @@
 
     #hero-dish-image { transition: opacity .2s ease, transform .5s ease; }
 
+    /* Titre BAZAR : légère flottaison des lettres (propriété translate, cumulée avec les animations du script) */
+    @keyframes bz-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.035em; } }
+    .bz-letter { animation: bz-float 5s ease-in-out infinite; animation-delay: calc(var(--i) * -1s); }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
+      .bz-letter { animation: none; }
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   </style>
@@ -295,25 +300,153 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-20 sm:pb-14 lg:pt-24">
         <div class="text-center">
           <!-- Titre typographique : « Réseau des restaurants » + BAZAR + « végétal » -->
-          <h1 class="relative w-fit mx-auto">
+          <h1 id="hero-title" class="relative w-fit mx-auto">
             <span class="sr-only">Réseau des Restaurants Bazar Végétarien, cuisine végétale à Lomé</span>
             <span aria-hidden="true" class="flex items-center justify-center gap-3 sm:gap-4 mb-1 sm:mb-2 font-serif italic font-medium text-[#F5EFE6]/80 text-lg sm:text-2xl md:text-3xl tracking-wide">
-              <span class="h-px w-8 sm:w-14 md:w-20 bg-gradient-to-r from-transparent to-brand-lime/80"></span>
-              Réseau des restaurants
-              <span class="h-px w-8 sm:w-14 md:w-20 bg-gradient-to-l from-transparent to-brand-lime/80"></span>
+              <span data-bz-line class="h-px w-8 sm:w-14 md:w-20 bg-gradient-to-r from-transparent to-brand-lime/80 origin-right"></span>
+              <span data-bz-tag class="inline-block">Réseau des restaurants</span>
+              <span data-bz-line class="h-px w-8 sm:w-14 md:w-20 bg-gradient-to-l from-transparent to-brand-lime/80 origin-left"></span>
             </span>
             <span aria-hidden="true" class="flex items-center justify-center font-black tracking-[-0.03em] text-[#F5EFE6] leading-none uppercase" style="font-size: clamp(4rem, 17vw, 11.5rem);">
-              <span class="inline-block transition-transform hover:scale-105 duration-300">B</span>
-              <span class="inline-block transition-transform hover:scale-105 duration-300">A</span>
-              <span class="relative inline-block px-1 overflow-hidden transition-transform hover:scale-105 duration-300">
+              <span class="bz-letter inline-block transition-transform hover:scale-105 duration-300" style="--i:0">B</span>
+              <span class="bz-letter inline-block transition-transform hover:scale-105 duration-300" style="--i:1">A</span>
+              <span class="bz-letter relative inline-block px-1 overflow-hidden transition-transform hover:scale-105 duration-300" style="--i:2">
                 <span class="relative z-10">Z</span>
                 <span class="absolute inset-0 opacity-25 pointer-events-none bg-[radial-gradient(#A6D96A_1.5px,transparent_1.5px)] [background-size:10px_10px]"></span>
               </span>
-              <span class="inline-block transition-transform hover:scale-105 duration-300">A</span>
-              <span class="inline-block transition-transform hover:scale-105 duration-300">R</span>
+              <span class="bz-letter inline-block transition-transform hover:scale-105 duration-300" style="--i:3">A</span>
+              <span class="bz-letter inline-block transition-transform hover:scale-105 duration-300" style="--i:4">R</span>
             </span>
-            <span aria-hidden="true" class="absolute -bottom-4 sm:-bottom-7 right-0 sm:right-4 md:right-10 -rotate-6 pointer-events-none font-script text-brand-lime text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-wide drop-shadow-[0_8px_24px_rgba(166,217,106,0.45)]">végétal</span>
+            <span id="bz-script" aria-hidden="true" class="absolute -bottom-4 sm:-bottom-7 right-0 sm:right-4 md:right-10 -rotate-6 pointer-events-none font-script text-brand-lime text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-wide drop-shadow-[0_8px_24px_rgba(166,217,106,0.45)]">végétal</span>
           </h1>
+          <script>
+            /* Titre animé : BAZAR se compose à l'arrivée et « végétal » s'écrit. Ensuite, toutes les ~8 s,
+               le nom se décompose puis se recompose avec 4 mouvements en alternance :
+               éclatement, vague, chute, retournement. En pause hors écran. */
+            (function () {
+              var h = document.getElementById('hero-title');
+              if (!h || !h.animate) return;
+              if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+              var L = [].slice.call(h.querySelectorAll('.bz-letter'));
+              var N = L.length;
+              var script = document.getElementById('bz-script');
+              var tag = h.querySelector('[data-bz-tag]');
+              var lines = [].slice.call(h.querySelectorAll('[data-bz-line]'));
+              var rnd = function (a, b) { return a + Math.random() * (b - a); };
+              var tf = function (x, y, r, s) { return 'translate(' + x.toFixed(2) + 'em,' + y.toFixed(2) + 'em) rotate(' + Math.round(r) + 'deg) scale(' + s.toFixed(2) + ')'; };
+              var REST = { transform: tf(0, 0, 0, 1), opacity: 1, filter: 'blur(0px)' };
+              var HIDE = 'inset(-40% 100% -40% -25%)', SHOW = 'inset(-40% -25% -40% -25%)';
+              var held = [];
+              var each = function (fn) { return L.map(fn); };
+
+              // 1. Éclatement : chaque lettre part vers son côté en tournant, floue
+              var pts;
+              function scatter() {
+                pts = each(function (_, i) {
+                  var side = i - (N - 1) / 2;
+                  return { x: side * rnd(0.3, 0.65) + rnd(-0.2, 0.2), y: rnd(-0.55, 0.55), r: rnd(-50, 50), s: rnd(0.55, 1.3) };
+                });
+              }
+              function scattered(i, o) { var p = pts[i]; return { transform: tf(p.x, p.y, p.r, p.s), opacity: o, filter: 'blur(6px)' }; }
+              var eclatement = {
+                hold: 250,
+                out: function () {
+                  scatter();
+                  return each(function (_, i) { return { kf: [REST, scattered(i, 0.2)], opt: { duration: 750, delay: (N - 1 - i) * 50, easing: 'cubic-bezier(.6,0,.8,.4)' } }; });
+                },
+                in: function (first) {
+                  return each(function (_, i) { return { kf: [scattered(i, first ? 0 : 0.2), REST], opt: { duration: first ? 1200 : 1000, delay: (first ? 150 : 0) + i * 85, easing: 'cubic-bezier(.2,.85,.25,1.12)' } }; });
+                }
+              };
+
+              // 2. Vague : les lettres se soulèvent l'une après l'autre, BAZAR reste lisible et dans l'ordre
+              var vague = {
+                hold: 0,
+                keepScript: true,
+                out: function () {
+                  return each(function (_, i) {
+                    return { kf: [
+                      REST,
+                      { transform: tf(0, -0.22, i % 2 ? 4 : -4, 1.06), opacity: 1, filter: 'blur(0px)', offset: 0.4 },
+                      { transform: tf(0, 0.04, 0, 0.99), opacity: 1, filter: 'blur(0px)', offset: 0.72 },
+                      REST
+                    ], opt: { duration: 950, delay: i * 85, easing: 'ease-in-out' } };
+                  });
+                },
+                in: function () { return each(function () { return { kf: [REST, REST], opt: { duration: 1 } }; }); }
+              };
+
+              // 3. Chute : les lettres tombent l'une après l'autre puis retombent d'en haut avec un rebond
+              var chute = {
+                hold: 200,
+                out: function () {
+                  return each(function (_, i) { return { kf: [REST, { transform: tf(0, 0.9, rnd(-25, 25), 0.9), opacity: 0, filter: 'blur(4px)' }], opt: { duration: 600, delay: i * 70, easing: 'cubic-bezier(.55,0,1,.45)' } }; });
+                },
+                in: function () {
+                  return each(function (_, i) {
+                    return { kf: [
+                      { transform: tf(0, -1, 0, 1), opacity: 0, filter: 'blur(4px)' },
+                      { transform: tf(0, 0.08, 0, 1), opacity: 1, filter: 'blur(0px)', offset: 0.6 },
+                      { transform: tf(0, -0.04, 0, 1), opacity: 1, filter: 'blur(0px)', offset: 0.82 },
+                      REST
+                    ], opt: { duration: 950, delay: i * 90, easing: 'ease-out' } };
+                  });
+                }
+              };
+
+              // 4. Retournement : les lettres pivotent comme des cartes, l'une après l'autre
+              var flip = function (deg) { return { transform: 'perspective(700px) rotateY(' + deg + 'deg)' }; };
+              var retournement = {
+                hold: 0,
+                out: function () { return each(function (_, i) { return { kf: [flip(0), flip(-90)], opt: { duration: 420, delay: i * 90, easing: 'cubic-bezier(.5,0,.9,.5)' } }; }); },
+                in: function () { return each(function (_, i) { return { kf: [flip(90), flip(0)], opt: { duration: 650, delay: i * 90, easing: 'cubic-bezier(.15,.7,.3,1.2)' } }; }); }
+              };
+
+              var EFFETS = [eclatement, vague, chute, retournement];
+
+              function play(list, fill) {
+                var end = 0;
+                list.forEach(function (o, i) {
+                  var a = L[i].animate(o.kf, Object.assign({ fill: fill }, o.opt));
+                  if (fill === 'forwards') held.push(a);
+                  end = Math.max(end, (o.opt.delay || 0) + o.opt.duration);
+                });
+                return end;
+              }
+              function recompose(effet, first) {
+                held.forEach(function (a) { a.cancel(); });
+                held = [];
+                var end = play(effet.in(first), 'backwards');
+                if (!effet.keepScript) script.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: 900, delay: Math.max(0, end - 350), easing: 'cubic-bezier(.5,0,.2,1)', fill: 'backwards' });
+                return end + 550;
+              }
+              function decompose(effet) {
+                var end = play(effet.out(), 'forwards');
+                if (!effet.keepScript) held.push(script.animate([{ clipPath: SHOW }, { clipPath: HIDE }], { duration: 450, easing: 'ease-in', fill: 'forwards' }));
+                return end;
+              }
+
+              var visible = true, n = 1;
+              if ('IntersectionObserver' in window) {
+                new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(h);
+              }
+              function cycle() {
+                if (!visible || document.hidden) { setTimeout(cycle, 1000); return; }
+                var effet = EFFETS[n++ % EFFETS.length];
+                setTimeout(function () {
+                  setTimeout(cycle, recompose(effet) + 5500);
+                }, decompose(effet) + effet.hold);
+              }
+
+              // Arrivée : « Réseau des restaurants » se resserre, les filets s'ouvrent, BAZAR se compose
+              tag.animate([{ opacity: 0, letterSpacing: '0.45em' }, { opacity: 1, letterSpacing: '0.025em' }], { duration: 1200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+              lines.forEach(function (el) {
+                el.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 900, delay: 500, easing: 'ease-out', fill: 'backwards' });
+              });
+              scatter();
+              setTimeout(cycle, recompose(eclatement, true) + 5000);
+            })();
+          </script>
 
           <p class="mt-10 sm:mt-12 text-base sm:text-lg text-[#F5EFE6]/85 max-w-2xl mx-auto leading-relaxed text-balance">
             Brochettes artisanales au feu de bois, spécialités du terroir et fraîcheur pure :
