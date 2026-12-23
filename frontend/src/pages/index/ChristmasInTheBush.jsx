@@ -22,6 +22,9 @@ const PAYPAL_DONATION_URL = "https://www.paypal.com/ncp/payment/462YTWR7AWK6N";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@OptinetSarlu";
 // Mettre l'identifiant d'une vidéo (ex. "dQw4w9WgXcQ") pour l'afficher sur la page ; vide = bouton vers la chaîne.
 const YOUTUBE_VIDEO_ID = "";
+// Identifiant de la playlist publique « Noël en brousse 2026 » (commence par « PL… »).
+// Prioritaire sur YOUTUBE_VIDEO_ID : toutes les vidéos ajoutées à la playlist apparaissent ici d'elles-mêmes.
+const YOUTUBE_PLAYLIST_ID = "PLcJ8x0MlBdlY";
 const SHARE_IMAGE_PATH = "/noel-en-brousse-2026-partage.jpg";
 // Transfert par alias PI-SPI (plateforme de paiement instantané de la BCEAO).
 // Les QR codes sont ceux générés par chaque application ; chacun contient l'alias indiqué
@@ -1167,10 +1170,12 @@ export default function ChristmasInTheBushPage() {
             <span className="eyebrow">{content.youtubeEyebrow}</span>
             <h3>{content.youtubeTitle}</h3>
           </div>
-          {YOUTUBE_VIDEO_ID ? (
+          {YOUTUBE_PLAYLIST_ID || YOUTUBE_VIDEO_ID ? (
             <div className="christmas-youtube__video">
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}`}
+                src={YOUTUBE_PLAYLIST_ID
+                  ? `https://www.youtube-nocookie.com/embed/videoseries?list=${YOUTUBE_PLAYLIST_ID}`
+                  : `https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}`}
                 title={content.youtubeVideoTitle}
                 loading="lazy"
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
