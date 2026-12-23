@@ -25,6 +25,8 @@ const YOUTUBE_VIDEO_ID = "";
 // Identifiant de la playlist publique « Noël en brousse 2026 » (commence par « PL… »).
 // Prioritaire sur YOUTUBE_VIDEO_ID : toutes les vidéos ajoutées à la playlist apparaissent ici d'elles-mêmes.
 const YOUTUBE_PLAYLIST_ID = "PLcJ8x0MlBdlY";
+const YOUTUBE_PLAYLIST_URL = `https://www.youtube.com/playlist?list=${YOUTUBE_PLAYLIST_ID}`;
+const SITE_API_URL = import.meta.env.VITE_API_URL || "";
 const SHARE_IMAGE_PATH = "/noel-en-brousse-2026-partage.jpg";
 // Transfert par alias PI-SPI (plateforme de paiement instantané de la BCEAO).
 // Les QR codes sont ceux générés par chaque application ; chacun contient l'alias indiqué
@@ -772,6 +774,17 @@ export default function ChristmasInTheBushPage() {
   const [activeFlyerIndex, setActiveFlyerIndex] = useState(0);
   const [activeBackgroundIndex, setActiveBackgroundIndex] = useState(0);
   const [shareStatus, setShareStatus] = useState("");
+  const [youtubeVideos, setYoutubeVideos] = useState([]);
+
+  useEffect(() => {
+    if (!YOUTUBE_PLAYLIST_ID) return undefined;
+    let annule = false;
+    fetch(`${SITE_API_URL}/api/youtube/playlist/${YOUTUBE_PLAYLIST_ID}/`)
+      .then((r) => (r.ok ? r.json() : { videos: [] }))
+      .then((data) => { if (!annule) setYoutubeVideos(Array.isArray(data.videos) ? data.videos.slice(0, 4) : []); })
+      .catch(() => {});
+    return () => { annule = true; };
+  }, []);
   // Photos de la campagne : publications du Journal dans la catégorie « Noël en brousse »
   const [campaignPhotos, setCampaignPhotos] = useState([]);
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -1170,12 +1183,24 @@ export default function ChristmasInTheBushPage() {
             <span className="eyebrow">{content.youtubeEyebrow}</span>
             <h3>{content.youtubeTitle}</h3>
           </div>
-          {YOUTUBE_PLAYLIST_ID || YOUTUBE_VIDEO_ID ? (
+          {youtubeVideos.length ? (
+            <div className="christmas-youtube__grid">
+              {youtubeVideos.map((v) => (
+                <a key={v.id} className="christmas-youtube__card" href={v.url} target="_blank" rel="noreferrer">
+                  <span className="christmas-youtube__thumb">
+                    <img src={v.miniature} alt="" loading="lazy" />
+                    <span className="christmas-youtube__play" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                    </span>
+                  </span>
+                  <span className="christmas-youtube__title">{v.titre}</span>
+                </a>
+              ))}
+            </div>
+          ) : YOUTUBE_VIDEO_ID ? (
             <div className="christmas-youtube__video">
               <iframe
-                src={YOUTUBE_PLAYLIST_ID
-                  ? `https://www.youtube-nocookie.com/embed/videoseries?list=${YOUTUBE_PLAYLIST_ID}`
-                  : `https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}`}
+                src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}`}
                 title={content.youtubeVideoTitle}
                 loading="lazy"
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -1185,7 +1210,7 @@ export default function ChristmasInTheBushPage() {
           ) : null}
           <div className="christmas-youtube__cta">
             <p>{content.youtubeText}</p>
-            <a className="btn christmas-youtube__button" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">
+            <a className="btn christmas-youtube__button" href={YOUTUBE_PLAYLIST_ID ? YOUTUBE_PLAYLIST_URL : YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
               {content.youtubeButton}
             </a>

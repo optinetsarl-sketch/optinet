@@ -24,12 +24,14 @@ from .views import TrackVisiteView, StatsVisitesView
 from .views import RegisterView
 from .views import DonPaygateConfigView, DonPaygateCreateView, DonPaygateStatutView, PaygateCallbackView
 from django.urls import path
+from .youtube_feed import YoutubePlaylistView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
 
 urlpatterns = [
+    path("youtube/playlist/<str:playlist_id>/", YoutubePlaylistView.as_view(), name="youtube-playlist"),
     path("register/", RegisterView.as_view()),
 
     path("login/", TokenObtainPairView.as_view(),),
