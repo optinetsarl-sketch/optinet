@@ -48,6 +48,14 @@ import galArbre6 from "../../assets/galerie-noel/2026-arbre-06-un-village.jpg";
 import merciArbre6 from "../../assets/merci-noel/arbre-06-un-village.jpg";
 import galArbre7 from "../../assets/galerie-noel/2026-arbre-07-makouya-reuni.jpg";
 import merciArbre7 from "../../assets/merci-noel/arbre-07-makouya-reuni.jpg";
+import galMarche1 from "../../assets/galerie-noel/2026-marche-01-bonnets-marche.jpg";
+import merciMarche1 from "../../assets/merci-noel/marche-01-bonnets-marche.jpg";
+import galMarche2 from "../../assets/galerie-noel/2026-marche-02-chants.jpg";
+import merciMarche2 from "../../assets/merci-noel/marche-02-chants.jpg";
+import galMarche3 from "../../assets/galerie-noel/2026-marche-03-fete.jpg";
+import merciMarche3 from "../../assets/merci-noel/marche-03-fete.jpg";
+import galMarche4 from "../../assets/galerie-noel/2026-marche-04-applaudissements.jpg";
+import merciMarche4 from "../../assets/merci-noel/marche-04-applaudissements.jpg";
 import { useLanguage } from "../../context/LanguageContext";
 import { createDonPaygate, getActualites, getDonPaygate, getPaygateConfig } from "../../services/authService";
 import "./christmas.css";
@@ -170,6 +178,10 @@ const GALLERY_PHOTOS = [
   { id: "g26-arbre5", src: galArbre5 },
   { id: "g26-arbre6", src: galArbre6 },
   { id: "g26-arbre7", src: galArbre7 },
+  { id: "g26-marche1", src: galMarche1 },
+  { id: "g26-marche2", src: galMarche2 },
+  { id: "g26-marche3", src: galMarche3 },
+  { id: "g26-marche4", src: galMarche4 },
   { id: "sourires", src: galSourires },
   { id: "remise", src: galRemiseCadeaux },
   { id: "projection", src: galProjection },
@@ -199,6 +211,10 @@ const THANKS_VISUALS = [
   { id: "arbre-5", src: merciArbre5 },
   { id: "arbre-6", src: merciArbre6 },
   { id: "arbre-7", src: merciArbre7 },
+  { id: "marche-1", src: merciMarche1 },
+  { id: "marche-2", src: merciMarche2 },
+  { id: "marche-3", src: merciMarche3 },
+  { id: "marche-4", src: merciMarche4 },
 ];
 
 // Partenaires affichés sur la page (ajouter une entrée par nouveau partenaire)
@@ -367,6 +383,10 @@ const christmasContent = {
       "g26-arbre5": "Grands et petits, tous à table",
       "g26-arbre6": "Un repas, un village, un même sourire",
       "g26-arbre7": "Tout Makouya réuni autour du repas",
+      "g26-marche1": "En bonnets de Noël pour la grande marche",
+      "g26-marche2": "Chanter Noël tous ensemble",
+      "g26-marche3": "Les enfants de Makouya fêtent Noël",
+      "g26-marche4": "Des mains qui applaudissent, des cœurs en fête",
       sourires: "Sourires de Noël", remise: "Remise de cadeaux", projection: "Projection éducative en plein air",
       joie: "Joie partagée au village", ouverture: "Ouverture des cadeaux", cinema: "Cinéma sous la lune",
       emerveillement: "Émerveillement devant l'écran", crepuscule: "Séance au crépuscule"
@@ -595,6 +615,10 @@ const christmasContent = {
       "g26-arbre5": "Young and old, everyone at the table",
       "g26-arbre6": "One meal, one village, one smile",
       "g26-arbre7": "All of Makouya gathered for the meal",
+      "g26-marche1": "In Christmas hats for the big march",
+      "g26-marche2": "Singing Christmas all together",
+      "g26-marche3": "The children of Makouya celebrate Christmas",
+      "g26-marche4": "Clapping hands, joyful hearts",
       sourires: "Christmas smiles", remise: "Gift giving", projection: "Open-air educational screening",
       joie: "Shared joy in the village", ouverture: "Opening the gifts", cinema: "Cinema under the moon",
       emerveillement: "Wonder in front of the screen", crepuscule: "Screening at dusk"
@@ -823,6 +847,10 @@ const christmasContent = {
       "g26-arbre5": "大人小孩，齐聚一堂",
       "g26-arbre6": "一顿饭，一个村庄，同一个笑容",
       "g26-arbre7": "整个马库亚村齐聚共餐",
+      "g26-marche1": "戴着圣诞帽参加大游行",
+      "g26-marche2": "一起唱圣诞歌",
+      "g26-marche3": "马库亚的孩子们欢庆圣诞",
+      "g26-marche4": "鼓掌的双手，欢乐的心",
       sourires: "圣诞笑容", remise: "分发礼物", projection: "户外教育放映",
       joie: "村庄里的欢乐", ouverture: "打开礼物", cinema: "月光下的电影",
       emerveillement: "银幕前的惊喜", crepuscule: "黄昏放映"
