@@ -1893,3 +1893,37 @@ html:has(.donate-dialog[open]) { overflow: hidden; }
 @media (min-width: 901px) {
   .photo-gallery__item:not(.photo-gallery__item--wide) { grid-column: span var(--span, 1); }
 }
+
+/* Merci : visuels bilingues FR / ENG de Noël en brousse 2026 */
+.christmas-thanks__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 23%);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 14px;
+  margin-top: 18px;
+  scrollbar-width: thin;
+}
+.christmas-thanks__card {
+  margin: 0;
+  scroll-snap-align: start;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(11, 60, 109, 0.18);
+  background: #0b3c6d;
+}
+.christmas-thanks__card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+@media (max-width: 900px) {
+  .christmas-thanks__track { grid-auto-columns: minmax(200px, 45%); }
+}
+@media (max-width: 560px) {
+  .christmas-thanks__track { grid-auto-columns: 78%; }
+}

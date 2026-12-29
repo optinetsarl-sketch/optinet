@@ -14,6 +14,26 @@ import galSourires from "../../assets/galerie-noel/07-sourires-de-noel.jpg";
 import galJoieVillage from "../../assets/galerie-noel/08-joie-au-village.jpg";
 import galRemiseCadeaux from "../../assets/galerie-noel/09-remise-de-cadeaux.jpg";
 import galOuvertureCadeaux from "../../assets/galerie-noel/10-ouverture-des-cadeaux.jpg";
+import gal2026GarconBonnet from "../../assets/galerie-noel/2026-01-garcon-bonnet.jpg";
+import gal2026FilletteBonnet from "../../assets/galerie-noel/2026-02-fillette-bonnet.jpg";
+import gal2026GroupeEnfants from "../../assets/galerie-noel/2026-03-groupe-enfants.jpg";
+import gal2026EnfantsBonnets from "../../assets/galerie-noel/2026-04-enfants-bonnets.jpg";
+import gal2026MainsLevees from "../../assets/galerie-noel/2026-05-mains-levees.jpg";
+import gal2026Sourires from "../../assets/galerie-noel/2026-06-sourires.jpg";
+import gal2026Chants from "../../assets/galerie-noel/2026-07-chants.jpg";
+import gal2026ClasseBiblique from "../../assets/galerie-noel/2026-08-classe-biblique.jpg";
+import gal2026PreparationBonnets from "../../assets/galerie-noel/2026-09-preparation-bonnets.jpg";
+import gal2026Repas from "../../assets/galerie-noel/2026-10-repas.jpg";
+import merciGarconBonnet from "../../assets/merci-noel/01-garcon-bonnet.jpg";
+import merciFilletteBonnet from "../../assets/merci-noel/02-fillette-bonnet.jpg";
+import merciGroupeEnfants from "../../assets/merci-noel/03-groupe-enfants.jpg";
+import merciEnfantsBonnets from "../../assets/merci-noel/04-enfants-bonnets.jpg";
+import merciMainsLevees from "../../assets/merci-noel/05-mains-levees.jpg";
+import merciSourires from "../../assets/merci-noel/06-sourires.jpg";
+import merciChants from "../../assets/merci-noel/07-chants.jpg";
+import merciClasseBiblique from "../../assets/merci-noel/08-classe-biblique.jpg";
+import merciPreparationBonnets from "../../assets/merci-noel/09-preparation-bonnets.jpg";
+import merciRepas from "../../assets/merci-noel/10-repas.jpg";
 import { useLanguage } from "../../context/LanguageContext";
 import { createDonPaygate, getActualites, getDonPaygate, getPaygateConfig } from "../../services/authService";
 import "./christmas.css";
@@ -118,6 +138,17 @@ function DonationDialog({ id, open, title, closeLabel, onClose, wide = false, ch
 
 // Photos de la galerie (fournies par OPTINET). Les légendes sont dans galleryCaptions.
 const GALLERY_PHOTOS = [
+  // Noël en brousse 2026, Makouya (24 et 25 décembre 2026)
+  { id: "g26-garcon", src: gal2026GarconBonnet },
+  { id: "g26-fillette", src: gal2026FilletteBonnet },
+  { id: "g26-groupe", src: gal2026GroupeEnfants },
+  { id: "g26-bonnets", src: gal2026EnfantsBonnets },
+  { id: "g26-mains", src: gal2026MainsLevees },
+  { id: "g26-sourires", src: gal2026Sourires },
+  { id: "g26-chants", src: gal2026Chants },
+  { id: "g26-classe", src: gal2026ClasseBiblique },
+  { id: "g26-preparation", src: gal2026PreparationBonnets },
+  { id: "g26-repas", src: gal2026Repas },
   { id: "sourires", src: galSourires },
   { id: "remise", src: galRemiseCadeaux },
   { id: "projection", src: galProjection },
@@ -126,6 +157,20 @@ const GALLERY_PHOTOS = [
   { id: "cinema", src: galCinemaLune },
   { id: "emerveillement", src: galEmerveillement },
   { id: "crepuscule", src: galCrepuscule },
+];
+
+// Visuels de remerciement bilingues FR / ENG (logo OPTINET et petit mot sous la photo)
+const THANKS_VISUALS = [
+  { id: "01-garcon-bonnet", src: merciGarconBonnet },
+  { id: "02-fillette-bonnet", src: merciFilletteBonnet },
+  { id: "03-groupe-enfants", src: merciGroupeEnfants },
+  { id: "04-enfants-bonnets", src: merciEnfantsBonnets },
+  { id: "05-mains-levees", src: merciMainsLevees },
+  { id: "06-sourires", src: merciSourires },
+  { id: "07-chants", src: merciChants },
+  { id: "08-classe-biblique", src: merciClasseBiblique },
+  { id: "09-preparation-bonnets", src: merciPreparationBonnets },
+  { id: "10-repas", src: merciRepas },
 ];
 
 // Partenaires affichés sur la page (ajouter une entrée par nouveau partenaire)
@@ -257,12 +302,16 @@ const christmasContent = {
     infoEyebrow: "Informations du projet",
     infoTitle: "Informations du projet",
     infoItems: [
-      { label: "Date", value: "24 ou 25 décembre 2026" },
+      { label: "Date", value: "24 et 25 décembre 2026" },
       { label: "Pays", value: "Togo" },
-      { label: "Lieu", value: "Communautés rurales / villages du Togo" },
+      { label: "Lieu", value: "Makouya, canton de Kabou, préfecture de Bassar" },
       { label: "Organisateur", value: "OPTINET SARL-U" }
     ],
-    infoNote: "Le village exact sera communiqué ultérieurement lorsqu'il sera officiellement sélectionné.",
+    thanksEyebrow: "Merci",
+    thanksTitle: "Noël en brousse 2026 a eu lieu !",
+    thanksIntro: "Les 24 et 25 décembre 2026, nous avons fêté Noël avec les enfants et les familles de Makouya. Merci à tous nos partenaires, donateurs et bénévoles : ces sourires sont aussi les vôtres.",
+    thanksAlt: "Visuel de remerciement Noël en brousse 2026",
+    infoNote: "Édition 2026 réalisée à Makouya avec notre partenaire local, le Ministère Mission Sur Le Rocher International.",
     partnersEyebrow: "Partenaire",
     partnersTitle: "Notre partenaire local",
     partnersText: "Noël en brousse 2026 est un projet porté par OPTINET SARL-U. Sur le terrain, OPTINET l'organise avec un partenaire local engagé auprès des communautés rurales.",
@@ -273,6 +322,16 @@ const christmasContent = {
     galleryTitle: "Galerie",
     galleryIntro: "Des sourires, du partage et des projections sous les étoiles : l'esprit de Noël en brousse en images.",
     galleryCaptions: {
+      "g26-garcon": "Un bonnet, un sourire : Noël est arrivé à Makouya",
+      "g26-fillette": "Merci d'avoir offert un Noël à chaque enfant",
+      "g26-groupe": "Les enfants de Makouya en bonnets de Noël",
+      "g26-bonnets": "Tout un village en fête",
+      "g26-mains": "Des mains levées pour dire merci",
+      "g26-sourires": "Leurs sourires, notre plus beau cadeau",
+      "g26-chants": "Chanter, danser, partager",
+      "g26-classe": "Devant la classe d'étude biblique",
+      "g26-preparation": "L'équipe prépare les bonnets de Noël",
+      "g26-repas": "Le repas partagé cuit au feu de bois",
       sourires: "Sourires de Noël", remise: "Remise de cadeaux", projection: "Projection éducative en plein air",
       joie: "Joie partagée au village", ouverture: "Ouverture des cadeaux", cinema: "Cinéma sous la lune",
       emerveillement: "Émerveillement devant l'écran", crepuscule: "Séance au crépuscule"
@@ -464,12 +523,16 @@ const christmasContent = {
     infoEyebrow: "Project Information",
     infoTitle: "Project Information",
     infoItems: [
-      { label: "Date", value: "December 24 or 25, 2026" },
+      { label: "Date", value: "December 24 and 25, 2026" },
       { label: "Country", value: "Togo" },
-      { label: "Location", value: "Rural communities / villages in Togo" },
+      { label: "Location", value: "Makouya, Kabou canton, Bassar prefecture" },
       { label: "Organizer", value: "OPTINET SARL-U" }
     ],
-    infoNote: "The exact village will be communicated later when officially selected.",
+    thanksEyebrow: "Thank you",
+    thanksTitle: "Christmas in the Bush 2026 took place!",
+    thanksIntro: "On December 24 and 25, 2026, we celebrated Christmas with the children and families of Makouya. Thank you to all our partners, donors and volunteers: these smiles are yours too.",
+    thanksAlt: "Christmas in the Bush 2026 thank-you visual",
+    infoNote: "The 2026 edition took place in Makouya with our local partner, Ministère Mission Sur Le Rocher International.",
     partnersEyebrow: "Partner",
     partnersTitle: "Our local partner",
     partnersText: "Christmas in the Bush 2026 is a project led by OPTINET SARL-U. On the ground, OPTINET organises it with a local partner committed to rural communities.",
@@ -480,6 +543,16 @@ const christmasContent = {
     galleryTitle: "Gallery",
     galleryIntro: "Smiles, sharing and screenings under the stars: the spirit of Christmas in the Bush in pictures.",
     galleryCaptions: {
+      "g26-garcon": "A hat, a smile: Christmas has come to Makouya",
+      "g26-fillette": "Thank you for giving every child a Christmas",
+      "g26-groupe": "The children of Makouya in Christmas hats",
+      "g26-bonnets": "A whole village celebrating",
+      "g26-mains": "Hands raised to say thank you",
+      "g26-sourires": "Their smiles, our most beautiful gift",
+      "g26-chants": "Singing, dancing, sharing",
+      "g26-classe": "In front of the Bible study classroom",
+      "g26-preparation": "The team preparing the Christmas hats",
+      "g26-repas": "The shared meal cooking over a wood fire",
       sourires: "Christmas smiles", remise: "Gift giving", projection: "Open-air educational screening",
       joie: "Shared joy in the village", ouverture: "Opening the gifts", cinema: "Cinema under the moon",
       emerveillement: "Wonder in front of the screen", crepuscule: "Screening at dusk"
@@ -671,12 +744,16 @@ const christmasContent = {
     infoEyebrow: "项目资料",
     infoTitle: "项目资料",
     infoItems: [
-      { label: "日期", value: "2026年12月24日或25日" },
+      { label: "日期", value: "2026年12月24日和25日" },
       { label: "国家", value: "多哥" },
-      { label: "地点", value: "多哥乡村社区 / 村庄" },
+      { label: "地点", value: "巴萨尔省卡布区马库亚村" },
       { label: "主办方", value: "OPTINET SARL-U" }
     ],
-    infoNote: "具体村庄名称将在正式选定后另行公布。",
+    thanksEyebrow: "感谢",
+    thanksTitle: "丛林圣诞2026 圆满举行！",
+    thanksIntro: "2026年12月24日和25日，我们与马库亚村的孩子和家庭一起欢度圣诞。感谢所有合作伙伴、捐赠者和志愿者：这些笑容也属于你们。",
+    thanksAlt: "丛林圣诞2026 感谢图片",
+    infoNote: "2026 年活动在马库亚村举行，由当地合作伙伴 Ministère Mission Sur Le Rocher International 协办。",
     partnersEyebrow: "合作伙伴",
     partnersTitle: "我们的当地合作伙伴",
     partnersText: "丛林圣诞2026 是由 OPTINET SARL-U 发起的项目。在当地，OPTINET 与一位致力于乡村社区的当地合作伙伴共同组织。",
@@ -687,6 +764,16 @@ const christmasContent = {
     galleryTitle: "相册",
     galleryIntro: "笑容、分享和星空下的放映：用图片呈现丛林圣诞的精神。",
     galleryCaptions: {
+      "g26-garcon": "一顶帽子，一个笑容：圣诞来到了马库亚",
+      "g26-fillette": "感谢您让每个孩子都过上圣诞节",
+      "g26-groupe": "戴着圣诞帽的马库亚孩子们",
+      "g26-bonnets": "全村欢庆",
+      "g26-mains": "举起双手说谢谢",
+      "g26-sourires": "他们的笑容是我们最美的礼物",
+      "g26-chants": "唱歌、跳舞、分享",
+      "g26-classe": "在圣经学习教室前",
+      "g26-preparation": "团队正在准备圣诞帽",
+      "g26-repas": "用柴火烹煮的共享餐食",
       sourires: "圣诞笑容", remise: "分发礼物", projection: "户外教育放映",
       joie: "村庄里的欢乐", ouverture: "打开礼物", cinema: "月光下的电影",
       emerveillement: "银幕前的惊喜", crepuscule: "黄昏放映"
@@ -1066,6 +1153,21 @@ export default function ChristmasInTheBushPage() {
               <strong>{value}</strong>
             </div>
           ))}
+        </section>
+
+        <section id="merci" className="christmas-section christmas-thanks">
+          <div className="section-heading">
+            <span className="eyebrow">{content.thanksEyebrow}</span>
+            <h3>{content.thanksTitle}</h3>
+          </div>
+          <p className="section-intro">{content.thanksIntro}</p>
+          <div className="christmas-thanks__track">
+            {THANKS_VISUALS.map((visual) => (
+              <figure key={visual.id} className="christmas-thanks__card">
+                <img src={visual.src} alt={content.thanksAlt} loading="lazy" width="1080" height="1350" />
+              </figure>
+            ))}
+          </div>
         </section>
 
         <section id="about-project" className="christmas-section">
