@@ -34,6 +34,20 @@ import merciChants from "../../assets/merci-noel/07-chants.jpg";
 import merciClasseBiblique from "../../assets/merci-noel/08-classe-biblique.jpg";
 import merciPreparationBonnets from "../../assets/merci-noel/09-preparation-bonnets.jpg";
 import merciRepas from "../../assets/merci-noel/10-repas.jpg";
+import galArbre1 from "../../assets/galerie-noel/2026-arbre-01-repas-servi.jpg";
+import merciArbre1 from "../../assets/merci-noel/arbre-01-repas-servi.jpg";
+import galArbre2 from "../../assets/galerie-noel/2026-arbre-02-repas-ombre.jpg";
+import merciArbre2 from "../../assets/merci-noel/arbre-02-repas-ombre.jpg";
+import galArbre3 from "../../assets/galerie-noel/2026-arbre-03-plat-chaud.jpg";
+import merciArbre3 from "../../assets/merci-noel/arbre-03-plat-chaud.jpg";
+import galArbre4 from "../../assets/galerie-noel/2026-arbre-04-repas-partage.jpg";
+import merciArbre4 from "../../assets/merci-noel/arbre-04-repas-partage.jpg";
+import galArbre5 from "../../assets/galerie-noel/2026-arbre-05-tous-a-table.jpg";
+import merciArbre5 from "../../assets/merci-noel/arbre-05-tous-a-table.jpg";
+import galArbre6 from "../../assets/galerie-noel/2026-arbre-06-un-village.jpg";
+import merciArbre6 from "../../assets/merci-noel/arbre-06-un-village.jpg";
+import galArbre7 from "../../assets/galerie-noel/2026-arbre-07-makouya-reuni.jpg";
+import merciArbre7 from "../../assets/merci-noel/arbre-07-makouya-reuni.jpg";
 import { useLanguage } from "../../context/LanguageContext";
 import { createDonPaygate, getActualites, getDonPaygate, getPaygateConfig } from "../../services/authService";
 import "./christmas.css";
@@ -149,6 +163,13 @@ const GALLERY_PHOTOS = [
   { id: "g26-classe", src: gal2026ClasseBiblique },
   { id: "g26-preparation", src: gal2026PreparationBonnets },
   { id: "g26-repas", src: gal2026Repas },
+  { id: "g26-arbre1", src: galArbre1 },
+  { id: "g26-arbre2", src: galArbre2 },
+  { id: "g26-arbre3", src: galArbre3 },
+  { id: "g26-arbre4", src: galArbre4 },
+  { id: "g26-arbre5", src: galArbre5 },
+  { id: "g26-arbre6", src: galArbre6 },
+  { id: "g26-arbre7", src: galArbre7 },
   { id: "sourires", src: galSourires },
   { id: "remise", src: galRemiseCadeaux },
   { id: "projection", src: galProjection },
@@ -171,6 +192,13 @@ const THANKS_VISUALS = [
   { id: "08-classe-biblique", src: merciClasseBiblique },
   { id: "09-preparation-bonnets", src: merciPreparationBonnets },
   { id: "10-repas", src: merciRepas },
+  { id: "arbre-1", src: merciArbre1 },
+  { id: "arbre-2", src: merciArbre2 },
+  { id: "arbre-3", src: merciArbre3 },
+  { id: "arbre-4", src: merciArbre4 },
+  { id: "arbre-5", src: merciArbre5 },
+  { id: "arbre-6", src: merciArbre6 },
+  { id: "arbre-7", src: merciArbre7 },
 ];
 
 // Partenaires affichés sur la page (ajouter une entrée par nouveau partenaire)
@@ -332,6 +360,13 @@ const christmasContent = {
       "g26-classe": "Devant la classe d'étude biblique",
       "g26-preparation": "L'équipe prépare les bonnets de Noël",
       "g26-repas": "Le repas partagé cuit au feu de bois",
+      "g26-arbre1": "Le repas de Noël est servi sous les arbres",
+      "g26-arbre2": "Assis ensemble à l'ombre pour le grand repas",
+      "g26-arbre3": "Un plat chaud pour chaque enfant",
+      "g26-arbre4": "Le repas partagé de Noël en brousse",
+      "g26-arbre5": "Grands et petits, tous à table",
+      "g26-arbre6": "Un repas, un village, un même sourire",
+      "g26-arbre7": "Tout Makouya réuni autour du repas",
       sourires: "Sourires de Noël", remise: "Remise de cadeaux", projection: "Projection éducative en plein air",
       joie: "Joie partagée au village", ouverture: "Ouverture des cadeaux", cinema: "Cinéma sous la lune",
       emerveillement: "Émerveillement devant l'écran", crepuscule: "Séance au crépuscule"
@@ -553,6 +588,13 @@ const christmasContent = {
       "g26-classe": "In front of the Bible study classroom",
       "g26-preparation": "The team preparing the Christmas hats",
       "g26-repas": "The shared meal cooking over a wood fire",
+      "g26-arbre1": "The Christmas meal is served under the trees",
+      "g26-arbre2": "Sitting together in the shade for the big meal",
+      "g26-arbre3": "A hot meal for every child",
+      "g26-arbre4": "The shared meal of Christmas in the Bush",
+      "g26-arbre5": "Young and old, everyone at the table",
+      "g26-arbre6": "One meal, one village, one smile",
+      "g26-arbre7": "All of Makouya gathered for the meal",
       sourires: "Christmas smiles", remise: "Gift giving", projection: "Open-air educational screening",
       joie: "Shared joy in the village", ouverture: "Opening the gifts", cinema: "Cinema under the moon",
       emerveillement: "Wonder in front of the screen", crepuscule: "Screening at dusk"
@@ -774,6 +816,13 @@ const christmasContent = {
       "g26-classe": "在圣经学习教室前",
       "g26-preparation": "团队正在准备圣诞帽",
       "g26-repas": "用柴火烹煮的共享餐食",
+      "g26-arbre1": "在树下享用圣诞餐",
+      "g26-arbre2": "一起坐在树荫下吃大餐",
+      "g26-arbre3": "每个孩子都有一份热饭",
+      "g26-arbre4": "丛林圣诞的共享餐",
+      "g26-arbre5": "大人小孩，齐聚一堂",
+      "g26-arbre6": "一顿饭，一个村庄，同一个笑容",
+      "g26-arbre7": "整个马库亚村齐聚共餐",
       sourires: "圣诞笑容", remise: "分发礼物", projection: "户外教育放映",
       joie: "村庄里的欢乐", ouverture: "打开礼物", cinema: "月光下的电影",
       emerveillement: "银幕前的惊喜", crepuscule: "黄昏放映"
